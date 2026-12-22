@@ -779,12 +779,14 @@
             </div>
 
 
-            <!-- Parallax Peek (lateral camera shift) -->
-            <div class="inline-flex items-center gap-1 px-2 py-1 rounded-md surface-sub" role="group" aria-label="Parallax peek camera shift">
+            <!-- 4-Way Parallax Peek (left / up / down / right camera shift) -->
+            <div class="inline-flex items-center gap-1 px-2 py-1 rounded-md surface-sub" role="group" aria-label="4-way parallax peek camera shift">
               <span class="font-medium whitespace-nowrap mr-0.5" data-term="parallaxPeek" tabindex="0">Peek</span>
-              <button id="peekLeftBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Shift camera left for motion parallax">←</button>
+              <button id="peekLeftBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Shift camera left">←</button>
+              <button id="peekUpBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Shift camera up (raise pedestal)">↑</button>
               <button id="peekCenterBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-active" title="Center camera">●</button>
-              <button id="peekRightBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Shift camera right for motion parallax">→</button>
+              <button id="peekDownBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Shift camera down (lower pedestal)">↓</button>
+              <button id="peekRightBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Shift camera right">→</button>
             </div>
 
             <select id="aspectSelect" class="rounded-md px-2 py-1 text-xs" title="Frame Guides">
@@ -884,7 +886,7 @@
             <button id="fdModeDist" class="flex-1 py-1 transition-colors btn-idle" data-term="elementDistMode" tabindex="0">Distance (Move Item)</button>
           </div>
           <input id="focusSlider" type="range" min="0" max="1000" step="1" class="w-full" />
-          <!-- Manual Left/Right & Up/Down position sliders (shown when moving an item!) -->
+          <!-- Manual Left/Right position slider (shown when moving an item!) -->
           <div id="xPosRow" class="hidden adv-only rounded-md border border-[var(--border)] px-2 py-1.5 space-y-1">
             <div class="flex justify-between items-center text-xs text-[var(--muted-foreground)] font-medium">
               <span>← Left</span>
@@ -892,14 +894,6 @@
               <span>Right →</span>
             </div>
             <input id="xPosSlider" type="range" min="-100" max="100" step="1" value="0" class="w-full" aria-label="Horizontal position left to right" />
-          </div>
-          <div id="yPosRow" class="hidden adv-only rounded-md border border-[var(--border)] px-2 py-1.5 space-y-1">
-            <div class="flex justify-between items-center text-xs text-[var(--muted-foreground)] font-medium">
-              <span>↓ Down</span>
-              <span class="font-semibold text-[var(--foreground)]">Vertical</span>
-              <span>Up ↑</span>
-            </div>
-            <input id="yPosSlider" type="range" min="-100" max="100" step="1" value="0" class="w-full" aria-label="Vertical position down to up" />
           </div>
           <div class="flex flex-wrap gap-1" id="fdTargetChips">
             <button data-fd-target="fg" class="px-2 py-0.5 rounded border text-xs btn-idle transition-colors">FG</button>
@@ -1421,7 +1415,7 @@
     focal: { title: 'Focal Length', plain: 'Distance from lens center to sensor when focused on the horizon. Shorter = wider view; longer = tighter optical zoom.', formula: 'Measured in mm (50 mm ≈ natural on Full Frame)', live: (opt) => opt.anamorphic ? `Now: ${opt.f} mm V / ${opt.fHoriz.toFixed(1)} mm H equiv.` : `Now: ${opt.f} mm (${Math.round(opt.fEq)} mm FF equiv.)` },
     subjectDist: { title: 'Focus & Element Distances', plain: 'Focus Distance sets where the lens is razor sharp. Moving closer shrinks DoF rapidly; focusing farther expands DoF toward the horizon.', formula: 'Toggle “Focus” vs “Distance (Move Item)” below.', live: (opt) => `Focus: ${fmtDist(state.focusM)} · DoF: ${fmtDist(opt.dofM)}` },
     focusRingMode: { title: 'Focus Mode (Turn Focus Ring)', plain: 'Moves ONLY the camera’s sharp focus plane — objects stay in place so you can watch them fall in and out of sharpness.', formula: 'Click FG, Subj, BG, H, or ∞ to snap focus.', live: () => `Lens focus: ${fmtDist(state.focusM)}` },
-    elementDistMode: { title: 'Distance Mode (Move Item)', plain: 'Moves the selected item (FG, Subj, or BG) along the 100 m avenue — AND reveals Left↔Right and Down↕Up sliders to nudge its horizontal and vertical position!', formula: 'Pick FG, Subj, or BG, then slide Depth, Horizontal, or Vertical.', live: () => `${state.selectedElement.toUpperCase()}: ${fmtDist(getElementDist(state.selectedElement))}` },
+    elementDistMode: { title: 'Distance Mode (Move Item)', plain: 'Moves the selected item (FG, Subj, or BG) along the 100 m avenue — AND reveals a Left↔Right slider to nudge its horizontal position!', formula: 'Pick FG, Subj, or BG, then slide Depth or Horizontal.', live: () => `${state.selectedElement.toUpperCase()}: ${fmtDist(getElementDist(state.selectedElement))}` },
     deOverlap: { title: 'De-Overlap (One-Shot Horizontal Arrange)', plain: 'Computes real-world Left / Center / Right positions (in metres) so BG, Subject, and FG no longer overlap in your current frame — then leaves them fixed so the Focal Length slider stays 100% optically honest!', formula: 'One-time X nudge (never stretches during zoom).', live: () => `BG x=${state.bgX.toFixed(2)}m · Subj x=${state.heroX.toFixed(2)}m · FG x=${state.fgX.toFixed(2)}m` },
     resetView: { title: 'Reset View (Auto-Frame for Current Lens)', plain: 'Resets FG, Subject, and BG distances AND horizontal spacing so all three items sit clearly visible inside the current sensor and focal length, with focus placed on the Subject.', formula: 'Preserves your sensor, focal length, and f-stop.', live: () => `Hero ${fmtDist(state.heroM)} · FG ${fmtDist(state.fgM)} · BG ${fmtDist(state.bgM)}` },
     infBackground: { title: 'Infinity (∞) Backdrop', plain: 'Changes what sits at optical infinity behind the entire scene — photorealistic clouds, a full-width line-pair test target, a giant Siemens star, or a night sky filled with sharp coloured pinpoint stars.', formula: 'Blur at ∞ = f² ÷ [N × (s − f)]', live: (opt) => `Active: ${state.infBg} · CoC@∞ ${(opt.cocAtInfMm * 1000).toFixed(0)} µm` },
@@ -1451,7 +1445,7 @@
     hintsHelp: { title: 'Glossary Hints Toggle', plain: 'Hide popovers during classroom quizzes, or keep them On while learning.', formula: 'Hover (desktop) · Tap (mobile) · Esc (close)', live: () => state.hintsOn ? 'ON' : 'OFF' },
     themeToggle: { title: 'Colour Scheme (Dyslexia / Light / VGA)', plain: 'Dyslexia (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. Light keeps the classic bright studio look. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'dyslexia' ? 'Active: Dyslexia-Friendly (BDA)' : state.uiTheme === 'light' ? 'Active: Light Studio' : 'Active: VGA High-Contrast (AAA)' },
     depthTarget: { title: 'Symmetrical Depth Target', plain: 'Adds matched receding cues on BOTH sides of the asphalt — a picket fence, low checkered wall, or equally spaced row of trees — stretching through the focus plane so depth-of-field falloff and perspective compression are unmistakable.', formula: 'Placed symmetrically along x = ±1.98 m (trees ±2.55 m).', live: () => state.depthTarget === 'off' ? 'Off' : `Active: ${state.depthTarget}` },
-    parallaxPeek: { title: 'Motion Parallax Peek (← / ● / →)', plain: 'Slides the virtual camera slightly left or right (±0.42 m) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving your brain a natural 3D depth cue.', formula: 'Screen shift ∝ (x − camX) ÷ z', live: () => Math.abs(state.camX) < 0.02 ? 'Centered (0.00 m)' : `Shifted ${state.camX > 0 ? 'right' : 'left'} (${state.camX > 0 ? '+' : ''}${state.camX.toFixed(2)} m)` },
+    parallaxPeek: { title: '4-Way Motion Parallax Peek (← ↑ ● ↓ →)', plain: 'Shifts the virtual camera left/right (±0.42 m) or up/down (±0.38 m pedestal height) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving a true 3D depth cue. Click an active arrow again or ● to re-center.', formula: 'Shift ∝ (x − camX) ÷ z and (y − eyeHeight) ÷ z', live: () => (Math.abs(state.camX) < 0.02 && Math.abs(state.camY) < 0.02) ? 'Centered (0.00 m, 0.00 m)' : `X ${state.camX >= 0 ? '+' : ''}${state.camX.toFixed(2)} m · Y ${state.camY >= 0 ? '+' : ''}${state.camY.toFixed(2)} m` },
     uiMode: { title: 'Base / Advanced / Study Mode', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks presets, receding depth targets, parallax peek, test charts, Anamorphic, Peaking, and Hero Height. Study opens the self-guided worksheet & challenge generator alongside all controls so you can learn by doing and export a printable PDF.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Worksheet (self-guided)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
   };
 
@@ -1466,12 +1460,11 @@
     focusM: 2.0, fgM: 1.2, heroM: 2.0, bgM: 16.0,
     heroHeightM: 1.72,
     fgX: 0.48, heroX: -0.18, bgX: -1.65,
-    fgY: 0, heroY: 0, bgY: 0,
     fdMode: 'focus', selectedElement: 'hero',
     units: 'm', stopMode: 'f', cocMode: '1500', customCocUm: 29,
     blades: 0, aspect: '1.7778', lockFraming: false, lockedHeroHeightFraction: 0.56,
     anamorphic: false, squeeze: 2.0,
-    depthTarget: 'off', camX: 0, camXTarget: 0, camAnimId: null,
+    depthTarget: 'off', camX: 0, camXTarget: 0, camY: 0, camYTarget: 0, camAnimId: null,
     peaking: false, peakingStyle: 'outline', peakingColor: 'magenta',
     lighting: 'daylight', fgType: 'linepair', subjectType: 'female', bgType: 'avenue',
     infBg: 'sky', // 'sky' | 'linepairs' | 'siemens' | 'stars'
@@ -1493,8 +1486,6 @@
   const getElementDist = (el) => el === 'fg' ? state.fgM : el === 'bg' ? state.bgM : state.heroM;
   const getElementX = (el) => el === 'fg' ? state.fgX : el === 'bg' ? state.bgX : state.heroX;
   const setElementX = (el, val) => { if (el === 'fg') state.fgX = val; else if (el === 'bg') state.bgX = val; else state.heroX = val; };
-  const getElementY = (el) => el === 'fg' ? state.fgY : el === 'bg' ? state.bgY : state.heroY;
-  const setElementY = (el, val) => { if (el === 'fg') state.fgY = val; else if (el === 'bg') state.bgY = val; else state.heroY = val; };
 
   function computeOptics(cfg = state) {
     const sensor = getSensor(cfg.sensorId), diag = Math.hypot(sensor.w, sensor.h), cropFactor = FF_DIAG / diag;
@@ -1554,8 +1545,8 @@
     state.fgM = +Math.max(0.55, Math.min(10, state.heroM * 0.44)).toFixed(2);
     state.bgM = +Math.max(state.heroM * 2.8, Math.min(85, Math.max(12, state.heroM * 4.2))).toFixed(1);
     state.focusM = state.heroM;
-    state.fgY = 0; state.heroY = 0; state.bgY = 0;
     state.camX = 0; state.camXTarget = 0;
+    state.camY = 0; state.camYTarget = 0;
     state.lockFraming = false;
     state.fdMode = 'focus';
     state.activePreset = null;
@@ -1800,7 +1791,7 @@
     const showLines = state.hfPattern === 'all' || state.hfPattern === 'lines';
     const showStars = state.hfPattern === 'all' || state.hfPattern === 'stars';
 
-    const eyeHeight = 1.48;
+    const eyeHeight = 1.48 + state.camY;
     const tanH = Math.tan((opt.hFOV * Math.PI) / 360), tanV = Math.tan((opt.vFOV * Math.PI) / 360);
     const horizonY = fy + fh * 0.53;
     const proj = (xM, yM, zM) => {
@@ -2108,10 +2099,10 @@
       }});
     } else if (state.bgType === 'siemens') {
       // Giant Siemens Star Billboard Wall filling a large portion of the deep background
-      drawList.push({ z: state.bgM, draw: (c) => drawSiemensWallAt(c, state.bgX, state.bgM, 7.6, 5.2, proj, pal, state.bgY) });
+      drawList.push({ z: state.bgM, draw: (c) => drawSiemensWallAt(c, state.bgX, state.bgM, 7.6, 5.2, proj, pal, 0) });
     } else if (state.bgType === 'linepair') {
       // Giant Wide Line-Pair Chart Wall filling a large portion of the deep background
-      drawList.push({ z: state.bgM, draw: (c) => drawLinePairWallAt(c, state.bgX, state.bgM, 8.8, 5.2, proj, pal, state.bgY) });
+      drawList.push({ z: state.bgM, draw: (c) => drawLinePairWallAt(c, state.bgX, state.bgM, 8.8, 5.2, proj, pal, 0) });
     } else if (state.bgType === 'avenue' || state.bgType === 'figure') {
       // Stepped city buildings: lowest in front (4.6–5.6 m) rising taller behind even after perspective foreshortening (h/z: 0.27 → 0.65)
       [
@@ -2132,7 +2123,7 @@
         });
       } else {
         // Dedicated full-detail older gentleman Human Figure standing on the city avenue
-        drawList.push({ z: state.bgM, draw: (c) => drawBgHumanFigure(c, proj(state.bgX, state.bgY, state.bgM), pal, hazeAlpha(state.bgM)) });
+        drawList.push({ z: state.bgM, draw: (c) => drawBgHumanFigure(c, proj(state.bgX, 0, state.bgM), pal, hazeAlpha(state.bgM)) });
       }
     }
 
@@ -2251,23 +2242,23 @@
       }
     }
 
-    // 5. Hero Subject at real world (state.heroX, state.heroY, state.heroM), scaled around its base
+    // 5. Hero Subject at real world (state.heroX, 0, state.heroM), scaled around its base
     const heroScale = state.heroHeightM / HERO_BASE_HEIGHT_M;
-    const heroAnchor = proj(state.heroX, state.heroY, state.heroM);
+    const heroAnchor = proj(state.heroX, 0, state.heroM);
     const scaledHeroAnchor = { ...heroAnchor, s: heroAnchor.s * heroScale };
     drawPlaneWithBlur(ctx, w, h, dpr, blurPxFor(state.heroM), state.peaking, inFocus(state.heroM), sq, (c) => {
       if (state.subjectType === 'female') drawFemaleFigure(c, scaledHeroAnchor, pal);
       else if (state.subjectType === 'male') drawMaleFigure(c, scaledHeroAnchor, pal, 0, false);
-      else if (state.subjectType === 'chart') drawSiemensChartAt(c, proj(state.heroX, 1.38 * heroScale + state.heroY, state.heroM), heroAnchor, 1.42 * heroScale, 1.04 * heroScale);
-      else if (state.subjectType === 'linepair') drawLinePairChartAt(c, proj(state.heroX, 1.38 * heroScale + state.heroY, state.heroM), heroAnchor, 1.50 * heroScale, 1.04 * heroScale);
+      else if (state.subjectType === 'chart') drawSiemensChartAt(c, proj(state.heroX, 1.38 * heroScale, state.heroM), heroAnchor, 1.42 * heroScale, 1.04 * heroScale);
+      else if (state.subjectType === 'linepair') drawLinePairChartAt(c, proj(state.heroX, 1.38 * heroScale, state.heroM), heroAnchor, 1.50 * heroScale, 1.04 * heroScale);
       else if (state.subjectType === 'camera') drawCinemaRig(c, scaledHeroAnchor, pal);
       else drawStudioBust(c, scaledHeroAnchor, pal);
     });
 
-    // 6. Foreground Prop at real world (state.fgX, state.fgY, state.fgM)
-    const fgAnchor = proj(state.fgX, state.fgY, state.fgM);
+    // 6. Foreground Prop at real world (state.fgX, 0, state.fgM)
+    const fgAnchor = proj(state.fgX, 0, state.fgM);
     if (state.fgType !== 'none') {
-      const fgMid = proj(state.fgX, 1.24 + state.fgY, state.fgM);
+      const fgMid = proj(state.fgX, 1.24, state.fgM);
       drawPlaneWithBlur(ctx, w, h, dpr, blurPxFor(state.fgM), state.peaking, inFocus(state.fgM), sq, (c) => {
         if (state.fgType === 'clapper') drawClapperSlate(c, fgMid, fgAnchor);
         else if (state.fgType === 'siemens') drawSiemensChartAt(c, fgMid, fgAnchor, 0.58, 0.44);
@@ -2276,9 +2267,9 @@
       });
     }
 
-    const heroMid = proj(state.heroX, 1.44 * heroScale + state.heroY, state.heroM);
-    const bgMid = proj(state.bgX, 1.48 + state.bgY, state.bgM);
-    const fgMidHit = proj(state.fgX, 1.24 + state.fgY, state.fgM);
+    const heroMid = proj(state.heroX, 1.44 * heroScale, state.heroM);
+    const bgMid = proj(state.bgX, 1.48, state.bgM);
+    const fgMidHit = proj(state.fgX, 1.24, state.fgM);
     if (captureHits) {
       const baseScale = Math.max(fw / (2 * tanH), fh / (2 * tanV));
       state.vfGeom = { fx, fy, fw, fh, horizonY, eyeHeight, baseScale };
@@ -2295,8 +2286,8 @@
       const hTopY = Math.min(heroMid.y - 0.32 * hs, heroAnchor.y - 1.76 * hs);
       state.hitRegions.push({ id: 'hero', label: 'Subj', dist: state.heroM, x: heroMid.x, y: heroMid.y, r: Math.max(30, 0.34 * hs), bx0: heroAnchor.x - hwHalf, by0: hTopY, bx1: heroAnchor.x + hwRight, by1: heroAnchor.y + 8 });
       if (state.bgType !== 'sweep' && state.bgType !== 'bokehwall') {
-        const bgTopY = proj(state.bgX, 1.8 + state.bgY, state.bgM).y;
-        const bgBotY = proj(state.bgX, state.bgY, state.bgM).y;
+        const bgTopY = proj(state.bgX, 1.8, state.bgM).y;
+        const bgBotY = proj(state.bgX, 0, state.bgM).y;
         const bwHalf = Math.max(26, (state.bgType === 'siemens' || state.bgType === 'linepair' ? 4.2 : 0.36) * bgMid.s);
         state.hitRegions.push({ id: 'bg', label: 'BG', dist: state.bgM, x: bgMid.x, y: bgMid.y, r: Math.max(26, 0.32 * bgMid.s), bx0: bgMid.x - bwHalf, by0: Math.min(bgTopY, bgMid.y - 26), bx1: bgMid.x + bwHalf, by1: Math.max(bgBotY + 6, bgMid.y + 26) });
       }
@@ -4183,7 +4174,7 @@
   // =========================================================
   function renderAll() {
     const opt = computeOptics();
-    ['focalSlider', 'focusSlider', 'xPosSlider', 'yPosSlider', 'apertureSlider', 'sensorSlider', 'customCocSlider', 'heroHeightSlider'].forEach(id => { const el = document.getElementById(id); if (el) paintRangeFill(el); });
+    ['focalSlider', 'focusSlider', 'xPosSlider', 'apertureSlider', 'sensorSlider', 'customCocSlider', 'heroHeightSlider'].forEach(id => { const el = document.getElementById(id); if (el) paintRangeFill(el); });
     document.getElementById('heroHeightVal').textContent = `${state.heroHeightM.toFixed(2)} m`;
     document.getElementById('sensorDimsLabel').textContent = `${opt.sensor.w.toFixed(1)}×${opt.sensor.h.toFixed(1)} mm`;
     document.getElementById('cropLabel').textContent = `Crop ${opt.cropFactor.toFixed(2)}×`;
@@ -4202,7 +4193,7 @@
     document.getElementById('peakingOptions').classList.toggle('hidden', !state.peaking);
 
     // Subtle indicator in Base mode if any advanced optical tools are active behind the scenes
-    const advCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.lockFraming ? 1 : 0) + (Math.abs(state.camXTarget) > 0.01 ? 1 : 0);
+    const advCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.lockFraming ? 1 : 0) + ((Math.abs(state.camXTarget) > 0.01 || Math.abs(state.camYTarget) > 0.01) ? 1 : 0);
     const badgeEl = document.getElementById('advActiveBadge');
     if (state.uiMode === 'base' && advCount > 0) {
       badgeEl.textContent = `${advCount} on`;
@@ -4211,16 +4202,18 @@
       badgeEl.classList.add('hidden');
     }
 
-    // Parallax Peek button highlight sync
+    // 4-Way Parallax Peek button highlight sync
+    const isCentered = Math.abs(state.camXTarget) <= 0.05 && Math.abs(state.camYTarget) <= 0.05;
     document.getElementById('peekLeftBtn').className = `px-2 py-0.5 rounded border text-xs ${state.camXTarget < -0.05 ? 'btn-active' : 'btn-idle'}`;
-    document.getElementById('peekCenterBtn').className = `px-2 py-0.5 rounded border text-xs ${Math.abs(state.camXTarget) <= 0.05 ? 'btn-active' : 'btn-idle'}`;
+    document.getElementById('peekUpBtn').className = `px-2 py-0.5 rounded border text-xs ${state.camYTarget > 0.05 ? 'btn-active' : 'btn-idle'}`;
+    document.getElementById('peekCenterBtn').className = `px-2 py-0.5 rounded border text-xs ${isCentered ? 'btn-active' : 'btn-idle'}`;
+    document.getElementById('peekDownBtn').className = `px-2 py-0.5 rounded border text-xs ${state.camYTarget < -0.05 ? 'btn-active' : 'btn-idle'}`;
     document.getElementById('peekRightBtn').className = `px-2 py-0.5 rounded border text-xs ${state.camXTarget > 0.05 ? 'btn-active' : 'btn-idle'}`;
 
     const isFocus = state.fdMode === 'focus';
     document.getElementById('fdModeFocus').className = `flex-1 py-1 transition-colors ${isFocus ? 'btn-active' : 'btn-idle'}`;
     document.getElementById('fdModeDist').className = `flex-1 py-1 transition-colors ${!isFocus ? 'btn-active' : 'btn-idle'}`;
     document.getElementById('xPosRow').classList.toggle('hidden', isFocus);
-    document.getElementById('yPosRow').classList.toggle('hidden', isFocus);
     if (isFocus) {
       document.getElementById('distLabel').textContent = 'Focus Distance';
       document.getElementById('focusVal').textContent = fmtDist(state.focusM);
@@ -4300,8 +4293,6 @@
     document.getElementById('focusSlider').value = distToSlider(state.fdMode === 'focus' ? state.focusM : getElementDist(state.selectedElement));
     const maxSpan = Math.max(1.2, getElementDist(state.selectedElement) * 0.65);
     document.getElementById('xPosSlider').value = Math.round(Math.max(-100, Math.min(100, (getElementX(state.selectedElement) / maxSpan) * 100)));
-    const maxYSpan = Math.max(0.8, Math.min(3.5, getElementDist(state.selectedElement) * 0.45));
-    document.getElementById('yPosSlider').value = Math.round(Math.max(-100, Math.min(100, (getElementY(state.selectedElement) / maxYSpan) * 100)));
     document.getElementById('lockFramingChk').checked = state.lockFraming;
     document.getElementById('peakingChk').checked = state.peaking;
     document.getElementById('peakingStyleSelect').value = state.peakingStyle;
@@ -4350,10 +4341,10 @@
     if (state.rackAnimId) { cancelAnimationFrame(state.rackAnimId); state.rackAnimId = null; }
     state.sensorId = p.sensor; state.focalMm = p.focal; state.apIdx = nearestApertureIdx(p.ap);
     state.heroM = p.hero; state.fgM = p.fg; state.bgM = p.bg;
-    state.fgY = 0; state.heroY = 0; state.bgY = 0;
     state.lighting = p.lighting; state.fgType = p.fgType; state.subjectType = p.subjectType; state.bgType = p.bgType; state.infBg = p.infBg || 'sky'; state.hfPattern = p.hfPattern || 'all';
     state.anamorphic = !!p.ana; state.squeeze = p.squeeze || 2.0;
     state.camX = 0; state.camXTarget = 0;
+    state.camY = 0; state.camYTarget = 0;
     state.lockFraming = false; state.fdMode = 'focus'; state.selectedElement = 'hero'; state.activePreset = p.id;
     state.focusM = p.focus === 'hyperfocal' ? computeOptics().H_m : p.focus;
     deOverlapItems(true); syncControlsFromState(); renderAll();
@@ -4517,12 +4508,6 @@
       setElementX(state.selectedElement, +(pct * maxSpan).toFixed(2));
       state.activePreset = null; renderAll();
     });
-    document.getElementById('yPosSlider').addEventListener('input', (e) => {
-      const pct = parseFloat(e.target.value) / 100;
-      const maxYSpan = Math.max(0.8, Math.min(3.5, getElementDist(state.selectedElement) * 0.45));
-      setElementY(state.selectedElement, +(pct * maxYSpan).toFixed(2));
-      state.activePreset = null; renderAll();
-    });
     document.querySelectorAll('#fdTargetChips button').forEach(btn => btn.addEventListener('click', () => {
       const tgt = btn.dataset.fdTarget;
       if (state.fdMode === 'focus') {
@@ -4551,23 +4536,27 @@
     document.getElementById('anaChk').addEventListener('change', (e) => { state.anamorphic = e.target.checked; state.activePreset = null; renderAll(); });
     document.getElementById('anaSqueezeSelect').addEventListener('change', (e) => { state.squeeze = parseFloat(e.target.value); state.activePreset = null; renderAll(); });
     document.getElementById('depthTargetSelect').addEventListener('change', (e) => { state.depthTarget = e.target.value; renderAll(); });
-    const peekCameraTo = (targetX, durationMs = 320) => {
+    const peekCameraTo = (targetX, targetY, durationMs = 320) => {
       if (state.camAnimId) cancelAnimationFrame(state.camAnimId);
       state.camXTarget = targetX;
-      const startX = state.camX, t0 = performance.now();
+      state.camYTarget = targetY;
+      const startX = state.camX, startY = state.camY, t0 = performance.now();
       const step = (now) => {
         const p = Math.min(1, (now - t0) / durationMs);
         const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         state.camX = startX + (targetX - startX) * ease;
+        state.camY = startY + (targetY - startY) * ease;
         renderAll();
         if (p < 1) state.camAnimId = requestAnimationFrame(step);
-        else { state.camX = targetX; state.camAnimId = null; }
+        else { state.camX = targetX; state.camY = targetY; state.camAnimId = null; }
       };
       state.camAnimId = requestAnimationFrame(step);
     };
-    document.getElementById('peekLeftBtn').addEventListener('click', () => peekCameraTo(-0.42));
-    document.getElementById('peekCenterBtn').addEventListener('click', () => peekCameraTo(0));
-    document.getElementById('peekRightBtn').addEventListener('click', () => peekCameraTo(0.42));
+    document.getElementById('peekLeftBtn').addEventListener('click', () => peekCameraTo(state.camXTarget < -0.05 ? 0 : -0.42, state.camYTarget));
+    document.getElementById('peekRightBtn').addEventListener('click', () => peekCameraTo(state.camXTarget > 0.05 ? 0 : 0.42, state.camYTarget));
+    document.getElementById('peekUpBtn').addEventListener('click', () => peekCameraTo(state.camXTarget, state.camYTarget > 0.05 ? 0 : 0.38));
+    document.getElementById('peekDownBtn').addEventListener('click', () => peekCameraTo(state.camXTarget, state.camYTarget < -0.05 ? 0 : -0.38));
+    document.getElementById('peekCenterBtn').addEventListener('click', () => peekCameraTo(0, 0));
     document.getElementById('peakingChk').addEventListener('change', (e) => { state.peaking = e.target.checked; renderAll(); });
     document.getElementById('peakingStyleSelect').addEventListener('change', (e) => { state.peakingStyle = e.target.value; renderAll(); });
     document.getElementById('bladeSelect').addEventListener('change', (e) => { state.blades = parseInt(e.target.value, 10); renderAll(); });
@@ -4974,7 +4963,6 @@
       if (typeof p.anamorphic === 'boolean') state.anamorphic = p.anamorphic;
       if (typeof p.squeeze === 'number') state.squeeze = p.squeeze;
       if (p.pinA) state.snapshotA = { ...state, ...p.pinA };
-      state.fgY = 0; state.heroY = 0; state.bgY = 0;
       state.fdMode = 'focus';
       state.activePreset = null;
       deOverlapItems(true);
