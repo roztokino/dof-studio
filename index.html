@@ -737,12 +737,12 @@
             </label>
 
             <label class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium">Extras / Markers</span>
-              <select id="extrasSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="both" selected>Bollards, Lamps &amp; Flags</option>
-                <option value="markers">Distance Flags Only</option>
-                <option value="lights">Lamps &amp; Traffic Only</option>
-                <option value="clean">Minimal (Clean)</option>
+              <span class="text-[var(--muted-foreground)] font-medium" data-term="depthTarget" tabindex="0">Depth Target</span>
+              <select id="depthTargetSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]" aria-label="Symmetrical receding depth target">
+                <option value="off" selected>Off</option>
+                <option value="fence">Picket Fence</option>
+                <option value="wall">Low Checkered Wall</option>
+                <option value="trees">Equally Spaced Trees</option>
               </select>
             </label>
           </div>
@@ -782,15 +782,6 @@
               <button id="anaLearnBtn" class="px-1.5 py-0.5 rounded border text-xs btn-idle transition-colors" aria-label="Read CML anamorphic lens debate">Learn more</button>
             </div>
 
-            <!-- Continuous Receding Depth Target -->
-            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md surface-sub">
-              <span class="font-medium whitespace-nowrap" data-term="depthTarget" tabindex="0">Depth Target</span>
-              <select id="depthTargetSelect" class="rounded px-1.5 py-0.5 text-xs" aria-label="Continuous receding depth target">
-                <option value="fence" selected>Receding Picket Fence</option>
-                <option value="wall">Check / Brick Wall</option>
-                <option value="off">Off</option>
-              </select>
-            </label>
 
             <!-- Parallax Peek (lateral camera shift) -->
             <div class="inline-flex items-center gap-1 px-2 py-1 rounded-md surface-sub" role="group" aria-label="Parallax peek camera shift">
@@ -1387,42 +1378,42 @@
   const PRESETS = [
     {
       id: 'avenue', label: 'City Avenue (1–100m)', sensor: 'ff', focal: 35, ap: 2.8, focus: 2.0, hero: 2.0, fg: 1.2, bg: 16.0,
-      lighting: 'daylight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', extras: 'both', ana: false, squeeze: 2.0,
+      lighting: 'daylight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', ana: false, squeeze: 2.0,
       lesson: 'Line-pair targets at BG, 36 m, and 75 m plus infinity pinpoints and colourful LED matrices make even subtle defocus or diffraction softening immediately obvious.'
     },
     {
       id: 'anamorphic', label: 'Anamorphic 2×', sensor: 's35', focal: 50, ap: 2.0, focus: 3.2, hero: 3.2, fg: 1.35, bg: 18.0,
-      lighting: 'twilight', fgType: 'lantern', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', extras: 'both', ana: true, squeeze: 2.0,
+      lighting: 'twilight', fgType: 'lantern', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', ana: true, squeeze: 2.0,
       lesson: 'Starfield pinpoints, LEDs, car headlights, and streetlamps stretch into tall 2:1 oval bokeh with subtle cyan streaks while the 50 mm vertical DoF stays intact.'
     },
     {
       id: 'stars', label: 'Night Sky & LEDs (∞)', sensor: 'ff', focal: 35, ap: 1.4, focus: 10000, hero: 3.5, fg: 1.4, bg: 18.0,
-      lighting: 'twilight', fgType: 'lantern', subjectType: 'male', bgType: 'avenue', infBg: 'stars', hfPattern: 'all', extras: 'both', ana: false, squeeze: 2.0,
+      lighting: 'twilight', fgType: 'lantern', subjectType: 'male', bgType: 'avenue', infBg: 'stars', hfPattern: 'all', ana: false, squeeze: 2.0,
       lesson: 'Focused at ∞, the multi-ray coloured stars and wide 75 m line-pair target snap razor sharp while the foreground lantern and portrait soften. Try dragging focus back to H!'
     },
     {
       id: 'chart', label: 'Resolution Chart', sensor: 's35', focal: 50, ap: 2.0, focus: 2.8, hero: 2.8, fg: 1.25, bg: 14.0,
-      lighting: 'studio', fgType: 'clapper', subjectType: 'chart', bgType: 'linepair', infBg: 'siemens', hfPattern: 'lines', extras: 'markers', ana: false, squeeze: 2.0,
+      lighting: 'studio', fgType: 'clapper', subjectType: 'chart', bgType: 'linepair', infBg: 'siemens', hfPattern: 'lines', ana: false, squeeze: 2.0,
       lesson: 'Large Siemens stars and wide vertical/horizontal line-pair targets at FG, Subject, BG, and ∞ isolate optical sharpness and f/16–f/22 diffraction softening.'
     },
     {
       id: 'portrait_m', label: 'Male Portrait', sensor: 'ff', focal: 85, ap: 1.4, focus: 3.0, hero: 3.0, fg: 1.3, bg: 16.0,
-      lighting: 'golden', fgType: 'foliage', subjectType: 'male', bgType: 'bokehwall', hfPattern: 'leds', extras: 'both', ana: false, squeeze: 2.0,
+      lighting: 'golden', fgType: 'foliage', subjectType: 'male', bgType: 'bokehwall', hfPattern: 'leds', ana: false, squeeze: 2.0,
       lesson: 'Detailed 2.5D shading, stubble texture, glasses, hair strands, and catchlights make millimetre-thin f/1.4 focus planes unmistakable.'
     },
     {
       id: 'rack', label: 'Rack Focus', sensor: 's35', focal: 75, ap: 2.0, focus: 1.35, hero: 3.8, fg: 1.35, bg: 18.0,
-      lighting: 'twilight', fgType: 'lantern', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', extras: 'both', ana: false, squeeze: 2.0, autoRack: true,
+      lighting: 'twilight', fgType: 'lantern', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', ana: false, squeeze: 2.0, autoRack: true,
       lesson: 'Click “⇄ Pull” in Scene Distances & Rack Focus to sweep sharpness smoothly between the foreground lantern and the hero portrait.'
     },
     {
       id: 'landscape', label: 'Hyperfocal', sensor: 'ff', focal: 24, ap: 11, focus: 'hyperfocal', hero: 4.0, fg: 1.35, bg: 28.0,
-      lighting: 'daylight', fgType: 'foliage', subjectType: 'camera', bgType: 'trees', hfPattern: 'all', extras: 'both', ana: false, squeeze: 2.0,
+      lighting: 'daylight', fgType: 'foliage', subjectType: 'camera', bgType: 'trees', hfPattern: 'all', ana: false, squeeze: 2.0,
       lesson: 'Focusing at H keeps everything from H/2 straight through the 75 m line-pair target and sky pinpoints acceptably sharp.'
     },
     {
       id: 'diffraction', label: 'Diffraction Limit', sensor: 'mft', focal: 25, ap: 22, focus: 3.5, hero: 3.5, fg: 1.4, bg: 16.0,
-      lighting: 'studio', fgType: 'clapper', subjectType: 'chart', bgType: 'arches', hfPattern: 'lines', extras: 'markers', ana: false, squeeze: 2.0,
+      lighting: 'studio', fgType: 'clapper', subjectType: 'chart', bgType: 'arches', hfPattern: 'lines', ana: false, squeeze: 2.0,
       lesson: 'At f/22 on Micro Four Thirds, the Airy disc exceeds CoC — watch the finest stripes on the line-pair charts soften across the frame.'
     }
   ];
@@ -1463,7 +1454,7 @@
     presets: { title: 'Example Presets (Teaching Scenarios)', plain: 'One-click starting-point setups — not browser history or saved tabs. Picking one loads a matched sensor, lens, lighting mood, and test targets to illustrate a specific concept right away. Tweak any slider and the preset clears automatically.', formula: '8 curated setups for classroom exploration.', live: () => { const p = PRESETS.find(x => x.id === state.activePreset); return p ? `Active: ${p.label}` : 'Custom setup (no preset active)'; } },
     hintsHelp: { title: 'Glossary Hints Toggle', plain: 'Hide popovers during classroom quizzes, or keep them On while learning.', formula: 'Hover (desktop) · Tap (mobile) · Esc (close)', live: () => state.hintsOn ? 'ON' : 'OFF' },
     themeToggle: { title: 'Colour Scheme (Dyslexia / Light / VGA)', plain: 'Dyslexia (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. Light keeps the classic bright studio look. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'dyslexia' ? 'Active: Dyslexia-Friendly (BDA)' : state.uiTheme === 'light' ? 'Active: Light Studio' : 'Active: VGA High-Contrast (AAA)' },
-    depthTarget: { title: 'Receding Depth Target', plain: 'A continuous receding surface (picket fence or check/brick wall from ~0.9 m to 16 m) stretching straight through the focus plane so you can watch crisp detail melt smoothly into near and far blur.', formula: 'Sliced into depth strips blurred per local z.', live: () => `Active: ${state.depthTarget}` },
+    depthTarget: { title: 'Symmetrical Depth Target', plain: 'Adds matched receding cues on BOTH sides of the asphalt — a picket fence, low checkered wall, or equally spaced row of trees — stretching through the focus plane so depth-of-field falloff and perspective compression are unmistakable.', formula: 'Placed symmetrically along x = ±1.98 m (trees ±2.55 m).', live: () => state.depthTarget === 'off' ? 'Off' : `Active: ${state.depthTarget}` },
     parallaxPeek: { title: 'Motion Parallax Peek (← / ● / →)', plain: 'Slides the virtual camera slightly left or right (±0.42 m) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving your brain a natural 3D depth cue.', formula: 'Screen shift ∝ (x − camX) ÷ z', live: () => Math.abs(state.camX) < 0.02 ? 'Centered (0.00 m)' : `Shifted ${state.camX > 0 ? 'right' : 'left'} (${state.camX > 0 ? '+' : ''}${state.camX.toFixed(2)} m)` },
     uiMode: { title: 'Base / Advanced / Study Mode', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks presets, receding depth targets, parallax peek, test charts, Anamorphic, Peaking, and Hero Height. Study opens the self-guided worksheet & challenge generator alongside all controls so you can learn by doing and export a printable PDF.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Worksheet (self-guided)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
   };
@@ -1484,12 +1475,11 @@
     units: 'm', stopMode: 'f', cocMode: '1500', customCocUm: 29,
     blades: 0, aspect: '1.7778', lockFraming: false, lockedHeroHeightFraction: 0.56,
     anamorphic: false, squeeze: 2.0,
-    depthTarget: 'fence', camX: 0, camXTarget: 0, camAnimId: null,
+    depthTarget: 'off', camX: 0, camXTarget: 0, camAnimId: null,
     peaking: false, peakingStyle: 'outline', peakingColor: 'magenta',
     lighting: 'daylight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue',
     infBg: 'sky', // 'sky' | 'linepairs' | 'siemens' | 'stars'
     hfPattern: 'all', // 'all' | 'lines' | 'leds' | 'stars' | 'off'
-    extras: 'both',
     sensorAlign: 'center', hintsOn: true, fullscreen: false,
     activeTab: 'stage', activePreset: null, snapshotA: null,
     rackPair: 'fg-hero', rackAnimId: null, hoverCurveDist: null,
@@ -1813,8 +1803,6 @@
     const showLines = state.hfPattern === 'all' || state.hfPattern === 'lines';
     const showLeds  = state.hfPattern === 'all' || state.hfPattern === 'leds';
     const showStars = state.hfPattern === 'all' || state.hfPattern === 'stars';
-    const showMarkers = state.extras === 'both' || state.extras === 'markers';
-    const showLights  = state.extras === 'both' || state.extras === 'lights';
 
     const eyeHeight = 1.48;
     const tanH = Math.tan((opt.hFOV * Math.PI) / 360), tanV = Math.tan((opt.vFOV * Math.PI) / 360);
@@ -2084,18 +2072,6 @@
         });
         ctx.restore();
       });
-      // Calibrated metre ticks painted subtly along right curb edge when markers enabled
-      if (showMarkers) {
-        ctx.save();
-        ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
-        for (const mz of [1, 2, 3, 5, 8, 12, 20]) {
-          const tp = proj(1.72, 0.01, mz);
-          if (tp.y <= horizonY + 2 || tp.y >= fy + fh - 6) continue;
-          ctx.fillStyle = pal.darkScene ? 'rgba(255,255,255,0.58)' : 'rgba(15,23,42,0.62)';
-          ctx.fillText(`${mz}m`, tp.x - 10, tp.y);
-        }
-        ctx.restore();
-      }
       // Subtle atmospheric horizon perspective blend
       const hh = Math.max(12, (fy + fh - horizonY) * 0.22);
       const hazeGrad = ctx.createLinearGradient(0, horizonY, 0, horizonY + hh);
@@ -2150,7 +2126,7 @@
         if (state.bgType === 'trees') drawList.push({ z: tz + 2, draw: (c) => draw25DTree(c, tz + 2, i % 2 === 0 ? 3.1 : -3.1, 4.6 + ((i + 1) % 3) * 0.6, proj, pal, hazeAlpha(tz)) });
       });
 
-      if (showLights || state.bgType === 'avenue') {
+      if (state.bgType === 'avenue') {
         [{ x: -0.95, z: 68, toward: true, col: '#cbd5e1' }, { x: 1.05, z: 44, toward: false, col: '#b91c1c' }, { x: -0.92, z: Math.max(8, state.bgM + 6), toward: true, col: '#2563eb' }].forEach(car => {
           drawList.push({ z: car.z, draw: (c) => draw25DCar(c, car, proj, pal, hazeAlpha(car.z)) });
           drawList.push({ z: car.z - 0.1, directBokeh: true, draw: (c) => {
@@ -2158,15 +2134,15 @@
           }});
         });
       }
-      if (showLights) {
-        [11, 23, 39, 58].forEach((lz, i) => {
-          const lx = i % 2 === 0 ? -2.25 : 2.25;
-          drawList.push({ z: lz, draw: (c) => drawStreetLamp(c, lx, lz, proj, pal) });
-          drawList.push({ z: lz - 0.05, directBokeh: true, draw: (c) => drawBokehBulb(c, proj(lx + (lx < 0 ? 0.35 : -0.35), 4.1, lz), bokehRadiusPx(lz, 190), pal.lampGlow, pal.darkScene, w, h, sq, state.anamorphic) });
-        });
-      }
-      if (showLights || showMarkers) {
-        [1.5, 2.5, 3.8, 5.5, 8, 12, 18, 28, 45, 70].forEach(bz => drawList.push({ z: bz, draw: (c) => drawBollard(c, 2.05, bz, proj, pal) }));
+    }
+
+    // Symmetrical Equally Spaced Trees Depth Target (works across avenue & studio sweep!)
+    if (state.depthTarget === 'trees') {
+      const bgWallBlock = state.bgType === 'bokehwall' || state.bgType === 'siemens' || state.bgType === 'linepair';
+      const maxTreeZ = bgWallBlock ? Math.max(3.0, state.bgM - 0.8) : 48.0;
+      for (let tz = 2.5; tz <= maxTreeZ; tz += 3.5) {
+        drawList.push({ z: tz, draw: (c) => draw25DTree(c, tz, -2.55, 4.1, proj, pal, hazeAlpha(tz)) });
+        drawList.push({ z: tz, draw: (c) => draw25DTree(c, tz, 2.55, 4.1, proj, pal, hazeAlpha(tz)) });
       }
     }
 
@@ -2205,20 +2181,18 @@
       else drawPlaneWithBlur(ctx, w, h, dpr, blurPxFor(item.z), state.peaking && (Math.abs(item.z - state.bgM) < 1.2 || (showLines && (item.z === 36 || item.z === 75))), inFocus(item.z), sq, item.draw);
     });
 
-    // 4b. Continuous Receding Depth Targets (sliced far-to-near and blurred per local z!)
-    const dtMode = state.depthTarget || 'fence';
-    const bgIsSolidWall = state.bgType === 'bokehwall' || state.bgType === 'siemens' || state.bgType === 'linepair';
-    const maxTargetZ = bgIsSolidWall ? Math.max(2.0, Math.min(16.0, state.bgM - 0.35)) : 16.0;
-    const targetStops = [0.85, 1.0, 1.18, 1.38, 1.62, 1.9, 2.25, 2.68, 3.2, 3.85, 4.65, 5.6, 6.8, 8.2, 10.0, 12.0, 14.0, 16.0];
-    const quadPoly = (c, pts) => {
-      c.beginPath(); c.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
-      c.closePath();
-    };
-    if (dtMode !== 'off') {
-      const drawFence = dtMode === 'fence';
-      const drawWall  = dtMode === 'wall';
-      const wallX = -1.78;
+    // 4b. Continuous Symmetrical Receding Depth Targets (both sides of the asphalt, blurred per local z!)
+    const dtMode = state.depthTarget || 'off';
+    if (dtMode === 'fence' || dtMode === 'wall') {
+      const bgIsSolidWall = state.bgType === 'bokehwall' || state.bgType === 'siemens' || state.bgType === 'linepair';
+      const maxTargetZ = bgIsSolidWall ? Math.max(2.0, Math.min(20.0, state.bgM - 0.35)) : 20.0;
+      const targetStops = [0.85, 1.0, 1.18, 1.38, 1.62, 1.9, 2.25, 2.68, 3.2, 3.85, 4.65, 5.6, 6.8, 8.2, 10.0, 12.2, 14.8, 17.4, 20.0];
+      const quadPoly = (c, pts) => {
+        c.beginPath(); c.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+        c.closePath();
+      };
+      const sides = [-1.98, 1.98];
 
       for (let i = targetStops.length - 2; i >= 0; i--) {
         const z0 = targetStops[i], z1 = targetStops[i + 1];
@@ -2229,60 +2203,69 @@
         const segPeaking = state.peaking && inFocus(zMid);
 
         drawPlaneWithBlur(ctx, w, h, dpr, bPx, segPeaking, inFocus(zMid), sq, (c) => {
-          // A) Continuous Receding Picket Fence (left side)
-          if (drawFence) {
-            const p0b = proj(wallX, 0, z0), p1b = proj(wallX, 0, zz1);
-            const railCol = pal.darkScene ? '#64748b' : '#cbd5e1';
-            const railDark = pal.darkScene ? '#334155' : '#94a3b8';
-            // Contact shadow along fence base
-            c.fillStyle = pal.shadow;
-            quadPoly(c, [proj(wallX - 0.12, 0, z0), proj(wallX - 0.12, 0, zz1), proj(wallX + 0.24, 0, zz1), proj(wallX + 0.24, 0, z0)]); c.fill();
-            // Horizontal rails
-            [[0.20, 0.29], [0.72, 0.81]].forEach(([ry0, ry1]) => {
-              c.fillStyle = railDark;
-              quadPoly(c, [proj(wallX, ry0, z0), proj(wallX, ry0, zz1), proj(wallX, ry1, zz1), proj(wallX, ry1, z0)]); c.fill();
-            });
-            // Vertical slats every 0.26 m with subtle 2.5D shading + pointed tips
-            const spacing = 0.26, pFirst = Math.ceil(z0 / spacing) * spacing;
-            for (let pz = pFirst; pz < zz1; pz += spacing) {
-              const wM = 0.115;
-              const bL = proj(wallX, 0.02, pz), bR = proj(wallX, 0.02, pz + wM);
-              const tR = proj(wallX, 0.94, pz + wM), tTip = proj(wallX, 1.06, pz + wM * 0.5), tL = proj(wallX, 0.94, pz);
-              c.fillStyle = (Math.round(pz / spacing) % 2 === 0) ? (pal.darkScene ? '#cbd5e1' : '#f8fafc') : railCol;
-              c.beginPath(); c.moveTo(bL.x, bL.y); c.lineTo(bR.x, bR.y); c.lineTo(tR.x, tR.y); c.lineTo(tTip.x, tTip.y); c.lineTo(tL.x, tL.y); c.closePath();
-              c.fill();
-              c.strokeStyle = '#1e293b'; c.lineWidth = Math.max(0.6, 0.012 * p0b.s); c.stroke();
-            }
-          }
-
-          // C) Continuous Checkered / Brick Calibration Wall (left side)
-          if (drawWall) {
-            const wallH = 1.12;
-            c.fillStyle = pal.shadow;
-            quadPoly(c, [proj(wallX - 0.10, 0, z0), proj(wallX - 0.10, 0, zz1), proj(wallX + 0.30, 0, zz1), proj(wallX + 0.30, 0, z0)]); c.fill();
-            const cols = 4, stepZ = 0.26;
-            const zStart = Math.floor(z0 / stepZ) * stepZ;
-            for (let wz = zStart; wz < zz1; wz += stepZ) {
-              const wa = Math.max(z0, wz), wb = Math.min(zz1, wz + stepZ);
-              if (wb <= wa + 0.002) continue;
-              const colIdx = Math.round(wz / stepZ);
-              for (let row = 0; row < cols; row++) {
-                const y0 = (row / cols) * wallH, y1 = ((row + 1) / cols) * wallH;
-                const isCheck = (row >= 2); // upper half: high-contrast black/white checks; lower half: brick
-                if (isCheck) {
-                  c.fillStyle = (row + colIdx) % 2 === 0 ? '#0f172a' : (pal.darkScene ? '#cbd5e1' : '#f8fafc');
-                } else {
-                  const brickShift = (row % 2) * (stepZ * 0.5);
-                  c.fillStyle = (Math.floor((wz + brickShift) / stepZ) % 2 === 0) ? '#9a3412' : '#b45309';
-                }
-                quadPoly(c, [proj(wallX, y0, wa), proj(wallX, y0, wb), proj(wallX, y1, wb), proj(wallX, y1, wa)]);
+          sides.forEach((wallX) => {
+            const inward = wallX < 0 ? 1 : -1;
+            if (dtMode === 'fence') {
+              const p0b = proj(wallX, 0, z0);
+              const railCol = pal.darkScene ? '#64748b' : '#cbd5e1';
+              const railDark = pal.darkScene ? '#334155' : '#94a3b8';
+              // Grounded contact shadow flanking each side of the asphalt
+              c.fillStyle = pal.shadow;
+              quadPoly(c, [
+                proj(wallX - inward * 0.10, 0, z0),
+                proj(wallX - inward * 0.10, 0, zz1),
+                proj(wallX + inward * 0.22, 0, zz1),
+                proj(wallX + inward * 0.22, 0, z0)
+              ]); c.fill();
+              // Horizontal rails
+              [[0.20, 0.29], [0.72, 0.81]].forEach(([ry0, ry1]) => {
+                c.fillStyle = railDark;
+                quadPoly(c, [proj(wallX, ry0, z0), proj(wallX, ry0, zz1), proj(wallX, ry1, zz1), proj(wallX, ry1, z0)]); c.fill();
+              });
+              // Vertical slats every 0.26 m with subtle 2.5D shading + pointed tips
+              const spacing = 0.26, pFirst = Math.ceil(z0 / spacing) * spacing;
+              for (let pz = pFirst; pz < zz1; pz += spacing) {
+                const wM = 0.115;
+                const bL = proj(wallX, 0.02, pz), bR = proj(wallX, 0.02, pz + wM);
+                const tR = proj(wallX, 0.94, pz + wM), tTip = proj(wallX, 1.06, pz + wM * 0.5), tL = proj(wallX, 0.94, pz);
+                c.fillStyle = (Math.round(pz / spacing) % 2 === 0) ? (pal.darkScene ? '#cbd5e1' : '#f8fafc') : railCol;
+                c.beginPath(); c.moveTo(bL.x, bL.y); c.lineTo(bR.x, bR.y); c.lineTo(tR.x, tR.y); c.lineTo(tTip.x, tTip.y); c.lineTo(tL.x, tL.y); c.closePath();
                 c.fill();
-                c.strokeStyle = isCheck ? 'rgba(15,23,42,0.45)' : 'rgba(241,245,249,0.55)';
-                c.lineWidth = Math.max(0.5, 0.008 * proj(wallX, y0, wa).s);
-                c.stroke();
+                c.strokeStyle = '#1e293b'; c.lineWidth = Math.max(0.6, 0.012 * p0b.s); c.stroke();
               }
+            } else if (dtMode === 'wall') {
+              // Low checkered calibration wall symmetrically lining both sides of the asphalt
+              const wallH = 0.78;
+              c.fillStyle = pal.shadow;
+              quadPoly(c, [
+                proj(wallX - inward * 0.08, 0, z0),
+                proj(wallX - inward * 0.08, 0, zz1),
+                proj(wallX + inward * 0.24, 0, zz1),
+                proj(wallX + inward * 0.24, 0, z0)
+              ]); c.fill();
+              const rows = 3, stepZ = 0.26;
+              const zStart = Math.floor(z0 / stepZ) * stepZ;
+              for (let wz = zStart; wz < zz1; wz += stepZ) {
+                const wa = Math.max(z0, wz), wb = Math.min(zz1, wz + stepZ);
+                if (wb <= wa + 0.002) continue;
+                const colIdx = Math.round(wz / stepZ);
+                for (let row = 0; row < rows; row++) {
+                  const y0 = (row / rows) * wallH, y1 = ((row + 1) / rows) * wallH;
+                  c.fillStyle = (row + colIdx) % 2 === 0 ? '#0f172a' : (pal.darkScene ? '#cbd5e1' : '#f8fafc');
+                  quadPoly(c, [proj(wallX, y0, wa), proj(wallX, y0, wb), proj(wallX, y1, wb), proj(wallX, y1, wa)]);
+                  c.fill();
+                  c.strokeStyle = 'rgba(15,23,42,0.35)';
+                  c.lineWidth = Math.max(0.5, 0.007 * proj(wallX, y0, wa).s);
+                  c.stroke();
+                }
+              }
+              // Crisp cap ledge along top of low wall
+              c.strokeStyle = pal.darkScene ? '#94a3b8' : '#334155';
+              c.lineWidth = Math.max(1, 0.02 * proj(wallX, wallH, z0).s);
+              const cap0 = proj(wallX, wallH, z0), cap1 = proj(wallX, wallH, zz1);
+              c.beginPath(); c.moveTo(cap0.x, cap0.y); c.lineTo(cap1.x, cap1.y); c.stroke();
             }
-          }
+          });
         });
       }
     }
@@ -2322,32 +2305,6 @@
       if (state.fgType !== 'none') state.hitRegions.push({ id: 'fg', label: 'FG', dist: state.fgM, x: fgMidHit.x, y: fgMidHit.y, r: Math.max(24, 0.2 * fgMidHit.s) });
       state.hitRegions.push({ id: 'hero', label: 'Subj', dist: state.heroM, x: heroMid.x, y: heroMid.y, r: Math.max(28, 0.34 * heroMid.s * heroScale) });
       if (state.bgType !== 'sweep' && state.bgType !== 'bokehwall') state.hitRegions.push({ id: 'bg', label: 'BG', dist: state.bgM, x: bgMid.x, y: bgMid.y, r: Math.max(26, 0.3 * bgMid.s) });
-    }
-
-    // Distance marker flags (non-overlapping stagger)
-    if (showMarkers) {
-      ctx.font = '600 12px ui-monospace, SFMono-Regular, monospace';
-      const rawFlags = [
-        ...(state.bgType !== 'sweep' && state.bgType !== 'bokehwall' ? [{ lbl: `BG ${fmtDist(state.bgM, true)}`, x: bgMid.x, y: proj(state.bgX, 0.08 + state.bgY, state.bgM).y, col: '#8b5cf6' }] : []),
-        { lbl: `SUBJ ${fmtDist(state.heroM, true)}`, x: heroAnchor.x, y: heroAnchor.y - 6, col: '#0ea5e9' },
-        ...(state.fgType !== 'none' ? [{ lbl: `FG ${fmtDist(state.fgM, true)}`, x: fgAnchor.x, y: fgAnchor.y - 6, col: '#f59e0b' }] : []),
-      ].filter(f => f.x > fx - 10 && f.x < fx + fw + 10).map(f => {
-        const tw = ctx.measureText(f.lbl).width + 12;
-        return { ...f, tw, th: 20, px: Math.max(fx + tw / 2 + 8, Math.min(fx + fw - tw / 2 - 8, f.x)), py: Math.max(fy + 30, Math.min(fy + fh - 40, f.y - 22)) };
-      });
-      const placed = [];
-      rawFlags.forEach(fl => {
-        let tries = 0;
-        while (tries < 5 && placed.some(o => Math.abs(o.px - fl.px) < (o.tw + fl.tw) / 2 + 6 && Math.abs(o.py - fl.py) < fl.th + 5)) { fl.py -= fl.th + 6; tries++; }
-        placed.push(fl);
-      });
-      placed.forEach(fl => {
-        ctx.strokeStyle = fl.col; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(fl.px, fl.py + fl.th); ctx.lineTo(fl.px, Math.min(fy + fh - 8, fl.y + 8)); ctx.stroke();
-        ctx.fillStyle = pal.flagBg; ctx.beginPath(); ctx.roundRect(fl.px - fl.tw / 2, fl.py, fl.tw, fl.th, 4); ctx.fill();
-        ctx.strokeStyle = fl.col; ctx.lineWidth = 1.2; ctx.stroke();
-        ctx.fillStyle = pal.flagFg; ctx.textAlign = 'center'; ctx.fillText(fl.lbl, fl.px, fl.py + 14);
-      });
-      ctx.textAlign = 'left';
     }
 
     ctx.restore();
@@ -2829,17 +2786,6 @@
     ctx.fillStyle = pal.darkScene ? '#1f2937' : '#93c5fd';
     ctx.beginPath(); ctx.moveTo(base.x - cw * 0.31, base.y - ch * 0.62); ctx.lineTo(base.x - cw * 0.24, base.y - ch * 0.9); ctx.lineTo(base.x + cw * 0.24, base.y - ch * 0.9); ctx.lineTo(base.x + cw * 0.31, base.y - ch * 0.62); ctx.closePath(); ctx.fill();
     applyHaze(ctx, pal, haze * 0.65, base.x - cw * 0.5, base.y - ch, cw, ch);
-  }
-  function drawStreetLamp(ctx, x, z, proj, pal) {
-    const base = proj(x, 0, z), top = proj(x, 4.15, z), s = base.s, armX = proj(x + (x < 0 ? 0.35 : -0.35), 4.15, z).x;
-    ctx.strokeStyle = pal.lampMetal; ctx.lineWidth = Math.max(1.5, 0.08 * s); ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y); ctx.lineTo(armX, top.y); ctx.stroke();
-  }
-  function drawBollard(ctx, x, z, proj, pal) {
-    const base = proj(x, 0, z), s = base.s, bh = 0.85 * s, bw = Math.max(2, 0.14 * s); if (bh < 3) return;
-    ctx.fillStyle = pal.shadow; ctx.beginPath(); ctx.ellipse(base.x + bw * 0.6, base.y, bw * 1.1, Math.max(1, bw * 0.25), 0, 0, Math.PI * 2); ctx.fill();
-    const bg = ctx.createLinearGradient(base.x - bw / 2, 0, base.x + bw / 2, 0); bg.addColorStop(0, '#475569'); bg.addColorStop(0.5, '#cbd5e1'); bg.addColorStop(1, '#1e293b');
-    ctx.fillStyle = bg; ctx.fillRect(base.x - bw / 2, base.y - bh, bw, bh);
-    ctx.fillStyle = '#f59e0b'; ctx.fillRect(base.x - bw / 2, base.y - bh * 0.82, bw, Math.max(1.5, bh * 0.12));
   }
   function drawBokehBulb(ctx, p, rawR, col, darkScene, w, h, squeeze = 1.0, showStreak = false) {
     if (p.x < -120 || p.x > w + 120 || p.y < -80 || p.y > h + 80) return;
@@ -3360,7 +3306,6 @@
     document.getElementById('bgSelect').value = state.bgType;
     document.getElementById('infBgSelect').value = state.infBg;
     document.getElementById('hfPatternSelect').value = state.hfPattern;
-    document.getElementById('extrasSelect').value = state.extras;
   }
 
   function pullFocusTo(targetM, durationMs = 1050) {
@@ -3393,7 +3338,7 @@
     state.sensorId = p.sensor; state.focalMm = p.focal; state.apIdx = nearestApertureIdx(p.ap);
     state.heroM = p.hero; state.fgM = p.fg; state.bgM = p.bg;
     state.fgY = 0; state.heroY = 0; state.bgY = 0;
-    state.lighting = p.lighting; state.fgType = p.fgType; state.subjectType = p.subjectType; state.bgType = p.bgType; state.infBg = p.infBg || 'sky'; state.hfPattern = p.hfPattern || 'all'; state.extras = p.extras;
+    state.lighting = p.lighting; state.fgType = p.fgType; state.subjectType = p.subjectType; state.bgType = p.bgType; state.infBg = p.infBg || 'sky'; state.hfPattern = p.hfPattern || 'all';
     state.anamorphic = !!p.ana; state.squeeze = p.squeeze || 2.0;
     state.camX = 0; state.camXTarget = 0;
     state.lockFraming = false; state.fdMode = 'focus'; state.selectedElement = 'hero'; state.activePreset = p.id;
@@ -3578,7 +3523,6 @@
     document.getElementById('bgSelect').addEventListener('change', (e) => { state.bgType = e.target.value; renderAll(); });
     document.getElementById('infBgSelect').addEventListener('change', (e) => { state.infBg = e.target.value; renderAll(); });
     document.getElementById('hfPatternSelect').addEventListener('change', (e) => { state.hfPattern = e.target.value; renderAll(); });
-    document.getElementById('extrasSelect').addEventListener('change', (e) => { state.extras = e.target.value; renderAll(); });
     document.getElementById('anaChk').addEventListener('change', (e) => { state.anamorphic = e.target.checked; state.activePreset = null; renderAll(); });
     document.getElementById('anaSqueezeSelect').addEventListener('change', (e) => { state.squeeze = parseFloat(e.target.value); state.activePreset = null; renderAll(); });
     document.getElementById('depthTargetSelect').addEventListener('change', (e) => { state.depthTarget = e.target.value; renderAll(); });
