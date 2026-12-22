@@ -704,7 +704,7 @@
               <span class="text-[var(--muted-foreground)] font-medium">Deep Background</span>
               <select id="bgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
                 <option value="avenue" selected>City Avenue &amp; Traffic</option>
-                <option value="figure">Detailed Human Figure</option>
+                <option value="figure">Human Figure</option>
                 <option value="siemens">Siemens Star Wall (Large)</option>
                 <option value="linepair">Line-Pair Chart Wall (Large)</option>
                 <option value="bokehwall">Bokeh Light Wall</option>
@@ -725,11 +725,10 @@
             <label class="flex flex-col gap-1 text-xs min-w-0">
               <span class="text-[var(--muted-foreground)] font-medium" data-term="hfPatterns" tabindex="0">High-Freq Patterns</span>
               <select id="hfPatternSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="all" selected>All (Wide Lines + LEDs + Stars)</option>
+                <option value="all">Lines + Stars (∞)</option>
                 <option value="lines">Wide Line-Pair Targets</option>
-                <option value="leds">Colour LED Matrix</option>
                 <option value="stars">Starfield / Pinpoints (∞)</option>
-                <option value="off">Off</option>
+                <option value="off" selected>Off</option>
               </select>
             </label>
 
@@ -1375,18 +1374,18 @@
   const PRESETS = [
     {
       id: 'avenue', label: 'City Avenue (1–100m)', sensor: 'ff', focal: 35, ap: 2.8, focus: 2.0, hero: 2.0, fg: 1.2, bg: 16.0,
-      lighting: 'daylight', fgType: 'linepair', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', ana: false, squeeze: 2.0,
-      lesson: 'Line-pair targets at FG, BG, 36 m, and 75 m plus infinity pinpoints and colourful LED matrices make even subtle defocus or diffraction softening immediately obvious.'
+      lighting: 'daylight', fgType: 'linepair', subjectType: 'female', bgType: 'avenue', hfPattern: 'off', ana: false, squeeze: 2.0,
+      lesson: 'Stepped buildings (low front to tall towers) and receding cars with small circular headlights make distance and DoF falloff easy to read without clutter.'
     },
     {
       id: 'anamorphic', label: 'Anamorphic 2×', sensor: 's35', focal: 50, ap: 2.0, focus: 3.2, hero: 3.2, fg: 1.35, bg: 18.0,
-      lighting: 'twilight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', ana: true, squeeze: 2.0,
-      lesson: 'Starfield pinpoints, LEDs, and car headlights stretch into tall 2:1 oval bokeh with subtle cyan streaks while the 50 mm vertical DoF stays intact.'
+      lighting: 'twilight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'stars', ana: true, squeeze: 2.0,
+      lesson: 'Starfield pinpoints and car headlights stretch into tall 2:1 oval bokeh with subtle cyan streaks while the 50 mm vertical DoF stays intact.'
     },
     {
-      id: 'stars', label: 'Night Sky & LEDs (∞)', sensor: 'ff', focal: 35, ap: 1.4, focus: 10000, hero: 3.5, fg: 1.4, bg: 18.0,
-      lighting: 'twilight', fgType: 'clapper', subjectType: 'male', bgType: 'avenue', infBg: 'stars', hfPattern: 'all', ana: false, squeeze: 2.0,
-      lesson: 'Focused at ∞, the multi-ray coloured stars and wide 75 m line-pair target snap razor sharp while the foreground clapperboard and portrait soften. Try dragging focus back to H!'
+      id: 'stars', label: 'Night Sky & Cars (∞)', sensor: 'ff', focal: 35, ap: 1.4, focus: 10000, hero: 3.5, fg: 1.4, bg: 18.0,
+      lighting: 'twilight', fgType: 'clapper', subjectType: 'male', bgType: 'avenue', infBg: 'stars', hfPattern: 'stars', ana: false, squeeze: 2.0,
+      lesson: 'Focused at ∞, the multi-ray coloured stars snap razor sharp while the foreground clapperboard and portrait soften. Try dragging focus back to H!'
     },
     {
       id: 'chart', label: 'Resolution Chart', sensor: 's35', focal: 50, ap: 2.0, focus: 2.8, hero: 2.8, fg: 1.25, bg: 14.0,
@@ -1395,18 +1394,18 @@
     },
     {
       id: 'portrait_m', label: 'Skater Portrait', sensor: 'ff', focal: 85, ap: 1.4, focus: 3.0, hero: 3.0, fg: 1.3, bg: 16.0,
-      lighting: 'golden', fgType: 'none', subjectType: 'male', bgType: 'bokehwall', hfPattern: 'leds', ana: false, squeeze: 2.0,
-      lesson: 'Swept hair strands, eye catchlights, overshirt seams, tee stripes, and the skateboard’s deck graphic, maple plies, trucks, and urethane wheels make millimetre-thin f/1.4 focus planes unmistakable.'
+      lighting: 'golden', fgType: 'none', subjectType: 'male', bgType: 'bokehwall', hfPattern: 'off', ana: false, squeeze: 2.0,
+      lesson: 'Swept hair strands, eye catchlights, overshirt seams, tee stripes, and the skateboard’s deck graphic, trucks, and wheels stand out against point-sized Bokeh Light Wall dots.'
     },
     {
       id: 'rack', label: 'Rack Focus', sensor: 's35', focal: 75, ap: 2.0, focus: 1.35, hero: 3.8, fg: 1.35, bg: 18.0,
-      lighting: 'twilight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', ana: false, squeeze: 2.0, autoRack: true,
+      lighting: 'twilight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'off', ana: false, squeeze: 2.0, autoRack: true,
       lesson: 'Click “⇄ Pull” in Scene Distances & Rack Focus (or double-click anywhere on the image) to sweep sharpness smoothly between the foreground clapperboard and the hero portrait.'
     },
     {
       id: 'landscape', label: 'Hyperfocal', sensor: 'ff', focal: 24, ap: 11, focus: 'hyperfocal', hero: 4.0, fg: 1.35, bg: 28.0,
-      lighting: 'daylight', fgType: 'linepair', subjectType: 'camera', bgType: 'avenue', hfPattern: 'all', ana: false, squeeze: 2.0,
-      lesson: 'Focusing at H keeps everything from H/2 straight through the 75 m line-pair target and sky pinpoints acceptably sharp.'
+      lighting: 'daylight', fgType: 'linepair', subjectType: 'camera', bgType: 'avenue', hfPattern: 'off', ana: false, squeeze: 2.0,
+      lesson: 'Focusing at H keeps everything from H/2 straight through the distant city towers and horizon acceptably sharp.'
     },
     {
       id: 'diffraction', label: 'Diffraction Limit', sensor: 'mft', focal: 25, ap: 22, focus: 3.5, hero: 3.5, fg: 1.4, bg: 16.0,
@@ -1426,7 +1425,7 @@
     deOverlap: { title: 'De-Overlap (One-Shot Horizontal Arrange)', plain: 'Computes real-world Left / Center / Right positions (in metres) so BG, Subject, and FG no longer overlap in your current frame — then leaves them fixed so the Focal Length slider stays 100% optically honest!', formula: 'One-time X nudge (never stretches during zoom).', live: () => `BG x=${state.bgX.toFixed(2)}m · Subj x=${state.heroX.toFixed(2)}m · FG x=${state.fgX.toFixed(2)}m` },
     resetView: { title: 'Reset View (Auto-Frame for Current Lens)', plain: 'Resets FG, Subject, and BG distances AND horizontal spacing so all three items sit clearly visible inside the current sensor and focal length, with focus placed on the Subject.', formula: 'Preserves your sensor, focal length, and f-stop.', live: () => `Hero ${fmtDist(state.heroM)} · FG ${fmtDist(state.fgM)} · BG ${fmtDist(state.bgM)}` },
     infBackground: { title: 'Infinity (∞) Backdrop', plain: 'Changes what sits at optical infinity behind the entire scene — photorealistic clouds, a full-width line-pair test target, a giant Siemens star, or a night sky filled with sharp coloured pinpoint stars.', formula: 'Blur at ∞ = f² ÷ [N × (s − f)]', live: (opt) => `Active: ${state.infBg} · CoC@∞ ${(opt.cocAtInfMm * 1000).toFixed(0)} µm` },
-    hfPatterns: { title: 'High-Frequency Optical Patterns', plain: 'Fine repeating details (wide alternating black/white line pairs, colourful pinpoint LEDs, and tiny sky stars) vanish the moment blur exceeds a couple of pixels — making DoF limits and diffraction far easier to spot!', formula: 'Placed at BG, 36 m, 75 m, and ∞ (sky).', live: () => `Active: ${state.hfPattern}` },
+    hfPatterns: { title: 'High-Frequency Optical Patterns', plain: 'Optional fine repeating details (wide alternating black/white line pairs and tiny sky stars) vanish the moment blur exceeds a couple of pixels — making DoF limits and diffraction easier to spot. For colourful pinpoint bokeh discs, choose “Bokeh Light Wall” under Deep Background.', formula: 'Line pairs at 36 m & 75 m; stars at ∞ (sky).', live: () => `Active: ${state.hfPattern}` },
     aperture: { title: 'Aperture (f-stop)', plain: 'How wide the iris opens to admit light. Smaller f-number (f/1.4) = wider opening = blurrier background.', formula: 'N = focal length ÷ pupil diameter', live: (opt) => `${opt.f} ÷ ${opt.pupilMm.toFixed(1)} = f/${opt.N.toFixed(1)}` },
     tStop: { title: 'T-stop (Transmission Stop)', plain: 'Cinema rating accounting for light lost in the glass. Depth of field still follows geometric f-stop.', formula: 'T = f ÷ √(transmission)', live: (opt) => `Labelled ${fmtStop(opt.N)} · DoF uses f/${opt.N.toFixed(1)}` },
     pupil: { title: 'Entrance Pupil (Ø)', plain: 'Apparent width of the iris opening seen from the front — directly controls physical bokeh circle size.', formula: 'Ø = f ÷ N', live: (opt) => `Now: ${opt.pupilMm.toFixed(1)} mm` },
@@ -1476,7 +1475,7 @@
     peaking: false, peakingStyle: 'outline', peakingColor: 'magenta',
     lighting: 'daylight', fgType: 'linepair', subjectType: 'female', bgType: 'avenue',
     infBg: 'sky', // 'sky' | 'linepairs' | 'siemens' | 'stars'
-    hfPattern: 'all', // 'all' | 'lines' | 'leds' | 'stars' | 'off'
+    hfPattern: 'off', // 'all' | 'lines' | 'stars' | 'off'
     sensorAlign: 'center', hintsOn: true, fullscreen: false,
     activeTab: 'stage', activePreset: null, snapshotA: null,
     rackPair: 'fg-hero', rackAnimId: null, hoverCurveDist: null,
@@ -1799,7 +1798,6 @@
     const hazeAlpha = (z) => Math.min(pal.atmAlpha, Math.max(0, (z - 14) / 110) * pal.atmAlpha);
 
     const showLines = state.hfPattern === 'all' || state.hfPattern === 'lines';
-    const showLeds  = state.hfPattern === 'all' || state.hfPattern === 'leds';
     const showStars = state.hfPattern === 'all' || state.hfPattern === 'stars';
 
     const eyeHeight = 1.48;
@@ -2079,14 +2077,14 @@
       ctx.fillRect(fx, horizonY, fw, hh);
     }
 
-    // 3. Distant Horizon Mountains & Skyline (90 m) — hide behind ∞ test targets & clean backdrops
+    // 3. Distant Horizon Mountains & Skyline (90 m) — shown for City Avenue & Human Figure
     const isInfTarget = state.infBg === 'linepairs' || state.infBg === 'siemens';
-    if (!isInfTarget && state.bgType === 'avenue') {
+    if (!isInfTarget && (state.bgType === 'avenue' || state.bgType === 'figure')) {
       drawPlaneWithBlur(ctx, w, h, dpr, blurPxFor(90), state.peaking, inFocus(90), sq, (c) => {
         c.fillStyle = pal.mountain; c.beginPath(); c.moveTo(fx, horizonY + 2);
         [[-55, 7], [-38, 13], [-24, 8], [-11, 17], [3, 9], [16, 15], [32, 8], [48, 14], [65, 6]].forEach(([mx, my]) => { const p = proj(mx, my, 95); c.lineTo(p.x, p.y); });
         c.lineTo(fx + fw, horizonY + 2); c.closePath(); c.fill();
-        [[-22, 5, 22], [-15, 4.5, 31], [-8, 5, 19], [6, 5.5, 28], [13, 4.5, 35], [20, 5, 24]].forEach(([bx, bw, bh]) => {
+        [[-22, 5, 28], [-15, 4.5, 38], [-8, 5, 24], [6, 5.5, 34], [13, 4.5, 42], [20, 5, 30]].forEach(([bx, bw, bh]) => {
           const tl = proj(bx - bw / 2, bh, 82), br = proj(bx + bw / 2, 0, 82);
           c.fillStyle = pal.darkScene ? '#1b2135' : '#6f859c'; c.fillRect(tl.x, tl.y, br.x - tl.x, Math.max(2, horizonY - tl.y));
         });
@@ -2098,11 +2096,14 @@
 
     if (state.bgType === 'bokehwall') {
       drawList.push({ z: state.bgM, directBokeh: true, draw: (c) => {
-        const tl = proj(-10, 4.5, state.bgM), br = proj(10, 0.2, state.bgM);
+        const tl = proj(-10, 4.6, state.bgM), br = proj(10, 0.2, state.bgM);
         c.fillStyle = pal.darkScene ? '#0b0f19' : '#1e293b'; c.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
         const palette = ['#ffcf56', '#ffffff', '#38bdf8', '#fb923c', '#f472b6', '#a7f3d0'];
-        for (let row = 0; row < 5; row++) for (let col = 0; col < 11; col++) {
-          drawBokehBulb(c, proj(-7.0 + col * 1.4 + (row % 2 ? 0.3 : -0.2), 0.7 + row * 0.72, state.bgM), bokehRadiusPx(state.bgM, 130), palette[(row * 11 + col) % palette.length], true, w, h, sq, state.anamorphic && row === 2 && col % 3 === 1);
+        // Dense grid of tiny point-sized LED dots (22 mm radius) for dramatic pinpoint→bokeh transitions
+        for (let row = 0; row < 7; row++) for (let col = 0; col < 17; col++) {
+          const lx = -7.2 + col * 0.9 + (row % 2 ? 0.22 : -0.22);
+          const ly = 0.55 + row * 0.60;
+          drawBokehBulb(c, proj(lx, ly, state.bgM), bokehRadiusPx(state.bgM, 22), palette[(row * 17 + col) % palette.length], true, w, h, sq, state.anamorphic && row === 3 && col % 4 === 1);
         }
       }});
     } else if (state.bgType === 'siemens') {
@@ -2111,20 +2112,28 @@
     } else if (state.bgType === 'linepair') {
       // Giant Wide Line-Pair Chart Wall filling a large portion of the deep background
       drawList.push({ z: state.bgM, draw: (c) => drawLinePairWallAt(c, state.bgX, state.bgM, 8.8, 5.2, proj, pal, state.bgY) });
-    } else if (state.bgType === 'avenue') {
-      // City Avenue & Traffic: buildings + cars only (smaller headlights so DoF changes read clearly, no stray trees or human figure)
-      [{ x: -6.8, z: 64, w: 6.2, h: 17, side: 'L', alt: true }, { x: 6.8, z: 60, w: 6.0, h: 19, side: 'R', alt: false }, { x: -6.6, z: 42, w: 6.0, h: 14, side: 'L', alt: false }, { x: 6.6, z: 38, w: 6.0, h: 15, side: 'R', alt: true }, { x: -6.4, z: 22, w: 5.8, h: 11, side: 'L', alt: true }, { x: 6.4, z: 25, w: 5.8, h: 12, side: 'R', alt: false }].forEach(b =>
-        drawList.push({ z: b.z, draw: (c) => draw25DBuilding(c, b, proj, pal, hazeAlpha(b.z)) }));
+    } else if (state.bgType === 'avenue' || state.bgType === 'figure') {
+      // Stepped city buildings: lowest in front (4.6–5.6 m) rising taller behind even after perspective foreshortening (h/z: 0.27 → 0.65)
+      [
+        { x: -6.8, z: 64, w: 6.2, h: 35, side: 'L', alt: true },
+        { x:  6.8, z: 60, w: 6.0, h: 36, side: 'R', alt: false },
+        { x: -6.6, z: 42, w: 6.0, h: 14.5, side: 'L', alt: false },
+        { x:  6.6, z: 38, w: 6.0, h: 14.0, side: 'R', alt: true },
+        { x: -6.4, z: 22, w: 5.8, h: 4.6, side: 'L', alt: true },
+        { x:  6.4, z: 25, w: 5.8, h: 5.6, side: 'R', alt: false }
+      ].forEach(b => drawList.push({ z: b.z, draw: (c) => draw25DBuilding(c, b, proj, pal, hazeAlpha(b.z)) }));
 
-      [{ x: -0.95, z: 68, toward: true, col: '#cbd5e1' }, { x: 1.05, z: 44, toward: false, col: '#b91c1c' }, { x: -0.92, z: Math.max(8, state.bgM + 6), toward: true, col: '#2563eb' }].forEach(car => {
-        drawList.push({ z: car.z, draw: (c) => draw25DCar(c, car, proj, pal, hazeAlpha(car.z)) });
-        drawList.push({ z: car.z - 0.1, directBokeh: true, draw: (c) => {
-          [-0.6, 0.6].forEach(ox => drawBokehBulb(c, proj(car.x + ox, 0.68, car.z), bokehRadiusPx(car.z, car.toward ? 52 : 42), car.toward ? '#fff5cc' : '#ff3b30', pal.darkScene || car.toward, w, h, sq, state.anamorphic));
-        }});
-      });
-    } else if (state.bgType === 'figure') {
-      // Dedicated detailed 2.5D Deep Background human figure at real world (state.bgX, state.bgY, state.bgM)
-      drawList.push({ z: state.bgM, draw: (c) => drawBgHumanFigure(c, proj(state.bgX, state.bgY, state.bgM), pal, hazeAlpha(state.bgM)) });
+      if (state.bgType === 'avenue') {
+        [{ x: -0.95, z: 68, toward: true, col: '#cbd5e1' }, { x: 1.05, z: 44, toward: false, col: '#b91c1c' }, { x: -0.92, z: Math.max(8, state.bgM + 6), toward: true, col: '#2563eb' }].forEach(car => {
+          drawList.push({ z: car.z, draw: (c) => draw25DCar(c, car, proj, pal, hazeAlpha(car.z)) });
+          drawList.push({ z: car.z - 0.1, directBokeh: true, draw: (c) => {
+            [-0.6, 0.6].forEach(ox => drawBokehBulb(c, proj(car.x + ox, 0.68, car.z), bokehRadiusPx(car.z, car.toward ? 52 : 42), car.toward ? '#fff5cc' : '#ff3b30', pal.darkScene || car.toward, w, h, sq, state.anamorphic));
+          }});
+        });
+      } else {
+        // Dedicated full-detail older gentleman Human Figure standing on the city avenue
+        drawList.push({ z: state.bgM, draw: (c) => drawBgHumanFigure(c, proj(state.bgX, state.bgY, state.bgM), pal, hazeAlpha(state.bgM)) });
+      }
     }
 
     // Symmetrical Equally Spaced Trees Depth Target (works across avenue & studio sweep!)
@@ -2137,28 +2146,14 @@
       }
     }
 
-    // LARGE / WIDE HIGH-FREQUENCY LINE-PAIR TARGETS at BG, 36 m, and 75 m!
-    if (showLines && state.bgType !== 'linepair' && state.bgType !== 'siemens') {
-      drawList.push({ z: state.bgM + 0.5, draw: (c) => drawLinePairBoard(c, state.bgX + (state.bgX > 0 ? -1.45 : 1.45), state.bgM + 0.5, 2.3, 1.75, proj, pal) });
-      if (state.bgType !== 'sweep' && state.bgType !== 'figure') {
-        drawList.push({ z: 36, draw: (c) => drawLinePairBoard(c, 3.1, 36, 4.9, 3.4, proj, pal) });
-        drawList.push({ z: 75, draw: (c) => drawLinePairBoard(c, -3.8, 75, 9.6, 6.4, proj, pal) });
+    // Optional wide high-frequency line-pair targets (never blocks avenue cars or stands beside the human figure)
+    if (showLines) {
+      if (state.bgType === 'sweep') {
+        drawList.push({ z: state.bgM + 0.5, draw: (c) => drawLinePairBoard(c, state.bgX + (state.bgX > 0 ? -1.45 : 1.45), state.bgM + 0.5, 2.3, 1.75, proj, pal) });
+      } else if (state.bgType === 'avenue') {
+        drawList.push({ z: 36, draw: (c) => drawLinePairBoard(c, 3.9, 36, 4.9, 3.4, proj, pal) });
+        drawList.push({ z: 75, draw: (c) => drawLinePairBoard(c, -4.4, 75, 9.6, 6.4, proj, pal) });
       }
-    }
-
-    // HIGH-FREQUENCY COLOUR LED PINPOINT STRINGS at BG, 32 m, and 65 m!
-    if (showLeds) {
-      const ledCols = ['#ff2d55', '#ff9500', '#ffe600', '#34c759', '#00f5ff', '#3b82f6', '#d946ef'];
-      [{ z: state.bgM + 0.2, y: 2.95, span: 5.0, n: 11, sz: 72 }, { z: 32, y: 4.5, span: 8.4, n: 13, sz: 95 }, { z: 65, y: 7.4, span: 15, n: 15, sz: 130 }].forEach(row => {
-        if ((state.bgType === 'sweep' || state.bgType === 'figure') && row.z > 25) return;
-        drawList.push({ z: row.z, directBokeh: true, draw: (c) => {
-          for (let i = 0; i < row.n; i++) {
-            const x = -row.span / 2 + (i / (row.n - 1)) * row.span;
-            const col = ledCols[i % ledCols.length];
-            drawBokehBulb(c, proj(x, row.y, row.z), Math.min(24, bokehRadiusPx(row.z, row.sz)), col, true, w, h, sq, state.anamorphic && i % 4 === 0);
-          }
-        }});
-      });
     }
 
     drawList.sort((a, b) => b.z - a.z);
@@ -3275,7 +3270,7 @@
     if (haze > 0.02) applyHaze(ctx, pal, haze * 0.7, cx - 0.32 * s, footY - 1.78 * s, 0.68 * s, 1.78 * s);
   }
 
-  // ---- DETAILED 2.5D DEEP BACKGROUND HUMAN FIGURE (FIELD COAT, SCARF & RANGEFINDER CAMERA) ----
+  // ---- DETAILED 2.5D DEEP BACKGROUND HUMAN FIGURE (OLDER GENTLEMAN: SILVER HAIR, BEARD, TWEED COAT & CANE) ----
   function drawBgHumanFigure(ctx, anchor, pal, haze = 0) {
     const s = anchor.s, cx = anchor.x, footY = anchor.y;
     if (1.74 * s < 8) return;
@@ -3284,331 +3279,363 @@
     // Ground cast shadow
     ctx.fillStyle = pal.shadow;
     ctx.beginPath();
-    ctx.ellipse(cx + 0.14 * s, footY + 0.01 * s, 0.40 * s, 0.058 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 0.16 * s, footY + 0.01 * s, 0.44 * s, 0.058 * s, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Cognac leather ankle boots with dark rubber soles & subtle laces
-    const drawBoot = (bx, dir) => {
-      const by = footY - 0.012 * s;
-      const bg = ctx.createLinearGradient(bx - 0.06 * s, 0, bx + 0.06 * s, 0);
-      bg.addColorStop(0, '#a1622a'); bg.addColorStop(0.55, '#7c4519'); bg.addColorStop(1, '#4a260c');
-      ctx.fillStyle = bg;
+    // Dark espresso leather brogues / lace-up boots with welted soles
+    const drawShoe = (bx, dir) => {
+      const by = footY - 0.010 * s;
+      const sg = ctx.createLinearGradient(bx - 0.06 * s, 0, bx + 0.06 * s, 0);
+      sg.addColorStop(0, '#5c3a21'); sg.addColorStop(0.55, '#3b2414'); sg.addColorStop(1, '#1e1209');
+      ctx.fillStyle = sg;
       ctx.beginPath();
-      ctx.moveTo(bx - 0.048 * s, by - 0.115 * s);
-      ctx.lineTo(bx + 0.048 * s, by - 0.115 * s);
-      ctx.lineTo(bx + (dir > 0 ? 0.088 : 0.052) * s, by - 0.028 * s);
-      ctx.lineTo(bx - (dir < 0 ? 0.088 : 0.052) * s, by - 0.028 * s);
+      ctx.moveTo(bx - 0.048 * s, by - 0.095 * s);
+      ctx.lineTo(bx + 0.048 * s, by - 0.095 * s);
+      ctx.lineTo(bx + (dir > 0 ? 0.092 : 0.052) * s, by - 0.026 * s);
+      ctx.lineTo(bx - (dir < 0 ? 0.092 : 0.052) * s, by - 0.026 * s);
       ctx.closePath();
       ctx.fill();
-      // Dark welt & heel sole
-      ctx.fillStyle = '#1f1814';
+      ctx.fillStyle = '#14100d';
       ctx.beginPath();
-      ctx.roundRect(bx - (dir < 0 ? 0.090 : 0.054) * s, by - 0.030 * s, 0.144 * s, 0.028 * s, 0.008 * s);
+      ctx.roundRect(bx - (dir < 0 ? 0.094 : 0.054) * s, by - 0.028 * s, 0.148 * s, 0.026 * s, 0.008 * s);
       ctx.fill();
       if (fine) {
-        ctx.strokeStyle = '#361b08';
+        ctx.strokeStyle = '#1a0f08';
         ctx.lineWidth = Math.max(0.7, 0.006 * s);
         for (let i = 0; i < 3; i++) {
-          const ly = by - (0.056 + i * 0.017) * s;
+          const ly = by - (0.050 + i * 0.014) * s;
           ctx.beginPath();
           ctx.moveTo(bx - 0.016 * s + dir * 0.008 * s, ly);
-          ctx.lineTo(bx + 0.020 * s + dir * 0.008 * s, ly);
+          ctx.lineTo(bx + 0.022 * s + dir * 0.008 * s, ly);
           ctx.stroke();
         }
       }
     };
-    drawBoot(cx - 0.098 * s, -1);
-    drawBoot(cx + 0.098 * s, 1);
+    drawShoe(cx - 0.102 * s, -1);
+    drawShoe(cx + 0.102 * s, 1);
 
-    // Charcoal slim tailored trousers (2.5D cylindrical shading per leg)
+    // Warm charcoal-grey tailored wool trousers (2.5D shading + center crease lines)
     const drawTrouser = (xOut, xIn, xAO, xAI, lightL) => {
       const xMin = Math.min(xOut, xIn), xMax = Math.max(xOut, xIn);
       const tg = ctx.createLinearGradient(cx + xMin * s, 0, cx + xMax * s, 0);
-      if (lightL) { tg.addColorStop(0, '#475569'); tg.addColorStop(0.5, '#2b3444'); tg.addColorStop(1, '#141923'); }
-      else { tg.addColorStop(0, '#141923'); tg.addColorStop(0.5, '#2b3444'); tg.addColorStop(1, '#0f141d'); }
+      if (lightL) { tg.addColorStop(0, '#6b7280'); tg.addColorStop(0.5, '#4b5563'); tg.addColorStop(1, '#262d36'); }
+      else { tg.addColorStop(0, '#262d36'); tg.addColorStop(0.5, '#4b5563'); tg.addColorStop(1, '#1f242c'); }
       ctx.fillStyle = tg;
       ctx.beginPath();
       ctx.moveTo(cx + xOut * s, footY - 0.72 * s);
       ctx.lineTo(cx + xIn * s, footY - 0.72 * s);
-      ctx.lineTo(cx + xAI * s, footY - 0.11 * s);
-      ctx.lineTo(cx + xAO * s, footY - 0.11 * s);
+      ctx.lineTo(cx + xAI * s, footY - 0.095 * s);
+      ctx.lineTo(cx + xAO * s, footY - 0.095 * s);
       ctx.closePath();
       ctx.fill();
+      if (fine) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = Math.max(0.7, 0.006 * s);
+        const mxTop = (xOut + xIn) * 0.5, mxBot = (xAO + xAI) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(cx + mxTop * s, footY - 0.60 * s);
+        ctx.lineTo(cx + mxBot * s, footY - 0.10 * s);
+        ctx.stroke();
+      }
     };
-    drawTrouser(-0.145, -0.012, -0.132, -0.044, true);
-    drawTrouser(0.145, 0.012, 0.132, 0.044, false);
+    drawTrouser(-0.152, -0.014, -0.138, -0.046, true);
+    drawTrouser(0.152, 0.014, 0.138, 0.046, false);
 
-    // Back layered hair mass behind shoulders/scarf
-    const headY = footY - 1.545 * s, headR = 0.118 * s;
-    const hairBackG = ctx.createLinearGradient(cx - 0.19 * s, 0, cx + 0.19 * s, 0);
-    hairBackG.addColorStop(0, '#5a2b1c'); hairBackG.addColorStop(0.5, '#3f1c12'); hairBackG.addColorStop(1, '#24100a');
-    ctx.fillStyle = hairBackG;
+    // Classic walnut walking cane (drawn behind right hand gripping the crook handle)
+    const caneX = cx + 0.255 * s;
+    const handleY = footY - 0.84 * s;
+    ctx.strokeStyle = '#4a2c16';
+    ctx.lineWidth = Math.max(1.5, 0.021 * s);
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(cx - 0.145 * s, footY - 1.56 * s);
-    ctx.bezierCurveTo(cx - 0.22 * s, footY - 1.44 * s, cx - 0.21 * s, footY - 1.31 * s, cx - 0.135 * s, footY - 1.28 * s);
-    ctx.lineTo(cx + 0.135 * s, footY - 1.28 * s);
-    ctx.bezierCurveTo(cx + 0.21 * s, footY - 1.31 * s, cx + 0.22 * s, footY - 1.44 * s, cx + 0.145 * s, footY - 1.56 * s);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(caneX, handleY + 0.02 * s);
+    ctx.lineTo(caneX + 0.025 * s, footY - 0.015 * s);
+    ctx.stroke();
+    // Rubber ferrule tip grounded at footY
+    ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = Math.max(1.6, 0.024 * s);
+    ctx.beginPath();
+    ctx.moveTo(caneX + 0.023 * s, footY - 0.038 * s);
+    ctx.lineTo(caneX + 0.026 * s, footY - 0.008 * s);
+    ctx.stroke();
+    // Brass collar below crook handle
+    ctx.strokeStyle = '#eab308';
+    ctx.lineWidth = Math.max(1.5, 0.024 * s);
+    ctx.lineCap = 'butt';
+    ctx.beginPath();
+    ctx.moveTo(caneX, handleY + 0.036 * s);
+    ctx.lineTo(caneX, handleY + 0.056 * s);
+    ctx.stroke();
+    // Curved walnut crook handle
+    ctx.strokeStyle = '#5c381e';
+    ctx.lineWidth = Math.max(1.8, 0.024 * s);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(caneX - 0.034 * s, handleY + 0.018 * s, 0.034 * s, -Math.PI, 0);
+    ctx.stroke();
+    ctx.lineCap = 'butt';
 
-    // Arms & cuffs (both relaxed, natural hands)
-    const coatL = '#d99e4e', coatM = '#b97a2e', coatD = '#754614';
-    const drawArm = (side) => {
-      const ag = ctx.createLinearGradient(cx + side * 0.26 * s, 0, cx + side * 0.16 * s, 0);
-      ag.addColorStop(0, coatL); ag.addColorStop(0.55, coatM); ag.addColorStop(1, coatD);
-      ctx.fillStyle = ag;
-      ctx.beginPath();
-      ctx.moveTo(cx + side * 0.185 * s, footY - 1.325 * s);
-      ctx.quadraticCurveTo(cx + side * 0.258 * s, footY - 1.26 * s, cx + side * 0.260 * s, footY - 1.04 * s);
-      ctx.quadraticCurveTo(cx + side * 0.252 * s, footY - 0.90 * s, cx + side * 0.228 * s, footY - 0.785 * s);
-      ctx.lineTo(cx + side * 0.166 * s, footY - 0.79 * s);
-      ctx.quadraticCurveTo(cx + side * 0.182 * s, footY - 0.96 * s, cx + side * 0.168 * s, footY - 1.16 * s);
-      ctx.closePath();
-      ctx.fill();
-      // Cuff strap + hand
-      ctx.fillStyle = coatD;
-      ctx.fillRect(cx + (side > 0 ? 0.164 : -0.232) * s, footY - 0.815 * s, 0.068 * s, 0.028 * s);
-      const hg = ctx.createRadialGradient(cx + side * 0.205 * s, footY - 0.755 * s, 0.005 * s, cx + side * 0.198 * s, footY - 0.742 * s, 0.052 * s);
-      hg.addColorStop(0, pal.skinLight); hg.addColorStop(0.6, pal.skin); hg.addColorStop(1, pal.skinDark);
-      ctx.fillStyle = hg;
-      ctx.beginPath();
-      ctx.ellipse(cx + side * 0.198 * s, footY - 0.742 * s, 0.028 * s, 0.046 * s, side * 0.08, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(cx + side * 0.172 * s, footY - 0.755 * s, 0.013 * s, 0.024 * s, -side * 0.35, 0, Math.PI * 2);
-      ctx.fill();
-    };
-    drawArm(-1);
-    drawArm(1);
-
-    // Structured belted ochre/camel field coat (mid-thigh length)
-    const coatG = ctx.createLinearGradient(cx - 0.22 * s, 0, cx + 0.22 * s, 0);
-    coatG.addColorStop(0, coatL); coatG.addColorStop(0.45, coatM); coatG.addColorStop(0.88, '#8d561c'); coatG.addColorStop(1, coatD);
-    ctx.fillStyle = coatG;
+    // Arms & cuffs in olive-brown tweed wool
+    const coatL = '#7c7054', coatM = '#5b513b', coatD = '#352f22';
+    // Viewer's left arm relaxed down by his side
+    const lArmG = ctx.createLinearGradient(cx - 0.27 * s, 0, cx - 0.16 * s, 0);
+    lArmG.addColorStop(0, coatL); lArmG.addColorStop(0.55, coatM); lArmG.addColorStop(1, coatD);
+    ctx.fillStyle = lArmG;
     ctx.beginPath();
     ctx.moveTo(cx - 0.195 * s, footY - 1.325 * s);
-    ctx.quadraticCurveTo(cx - 0.135 * s, footY - 1.375 * s, cx - 0.070 * s, footY - 1.375 * s);
-    ctx.lineTo(cx + 0.070 * s, footY - 1.375 * s);
-    ctx.quadraticCurveTo(cx + 0.135 * s, footY - 1.375 * s, cx + 0.195 * s, footY - 1.325 * s);
-    ctx.quadraticCurveTo(cx + 0.175 * s, footY - 1.04 * s, cx + 0.205 * s, footY - 0.62 * s);
-    ctx.lineTo(cx - 0.205 * s, footY - 0.62 * s);
-    ctx.quadraticCurveTo(cx - 0.175 * s, footY - 1.04 * s, cx - 0.195 * s, footY - 1.325 * s);
+    ctx.quadraticCurveTo(cx - 0.270 * s, footY - 1.25 * s, cx - 0.272 * s, footY - 1.03 * s);
+    ctx.quadraticCurveTo(cx - 0.264 * s, footY - 0.89 * s, cx - 0.238 * s, footY - 0.785 * s);
+    ctx.lineTo(cx - 0.172 * s, footY - 0.79 * s);
+    ctx.quadraticCurveTo(cx - 0.190 * s, footY - 0.96 * s, cx - 0.174 * s, footY - 1.16 * s);
     ctx.closePath();
     ctx.fill();
+    ctx.fillStyle = coatD;
+    ctx.fillRect(cx - 0.242 * s, footY - 0.814 * s, 0.072 * s, 0.026 * s);
+    const lhg = ctx.createRadialGradient(cx - 0.212 * s, footY - 0.755 * s, 0.005 * s, cx - 0.205 * s, footY - 0.742 * s, 0.052 * s);
+    lhg.addColorStop(0, pal.skinLight); lhg.addColorStop(0.6, pal.skin); lhg.addColorStop(1, pal.skinDark);
+    ctx.fillStyle = lhg;
+    ctx.beginPath(); ctx.ellipse(cx - 0.205 * s, footY - 0.742 * s, 0.029 * s, 0.046 * s, -0.06, 0, Math.PI * 2); ctx.fill();
 
-    // Inner dark charcoal turtleneck V
-    ctx.fillStyle = '#1f2937';
+    // Viewer's right arm reaching naturally onto the curved cane handle
+    const rArmG = ctx.createLinearGradient(cx + 0.17 * s, 0, cx + 0.28 * s, 0);
+    rArmG.addColorStop(0, coatD); rArmG.addColorStop(0.45, coatM); rArmG.addColorStop(1, coatL);
+    ctx.fillStyle = rArmG;
     ctx.beginPath();
-    ctx.moveTo(cx - 0.068 * s, footY - 1.375 * s);
-    ctx.lineTo(cx, footY - 1.16 * s);
-    ctx.lineTo(cx + 0.068 * s, footY - 1.375 * s);
+    ctx.moveTo(cx + 0.195 * s, footY - 1.325 * s);
+    ctx.quadraticCurveTo(cx + 0.275 * s, footY - 1.25 * s, cx + 0.276 * s, footY - 1.03 * s);
+    ctx.lineTo(cx + 0.258 * s, footY - 0.825 * s);
+    ctx.lineTo(cx + 0.192 * s, footY - 0.830 * s);
+    ctx.quadraticCurveTo(cx + 0.196 * s, footY - 0.99 * s, cx + 0.174 * s, footY - 1.16 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = coatD;
+    ctx.fillRect(cx + 0.190 * s, footY - 0.856 * s, 0.070 * s, 0.026 * s);
+    // Hand resting atop the walnut cane handle
+    const rhg = ctx.createRadialGradient(caneX - 0.03 * s, handleY - 0.015 * s, 0.005 * s, caneX - 0.024 * s, handleY - 0.006 * s, 0.050 * s);
+    rhg.addColorStop(0, pal.skinLight); rhg.addColorStop(0.6, pal.skin); rhg.addColorStop(1, pal.skinDark);
+    ctx.fillStyle = rhg;
+    ctx.beginPath(); ctx.ellipse(caneX - 0.026 * s, handleY - 0.008 * s, 0.034 * s, 0.029 * s, -0.05, 0, Math.PI * 2); ctx.fill();
+
+    // Knee-length olive-brown tweed overcoat (slightly broader dignified build)
+    const coatG = ctx.createLinearGradient(cx - 0.23 * s, 0, cx + 0.23 * s, 0);
+    coatG.addColorStop(0, coatL); coatG.addColorStop(0.45, coatM); coatG.addColorStop(0.88, '#463e2d'); coatG.addColorStop(1, coatD);
+    ctx.fillStyle = coatG;
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.212 * s, footY - 1.320 * s);
+    ctx.quadraticCurveTo(cx - 0.148 * s, footY - 1.375 * s, cx - 0.074 * s, footY - 1.375 * s);
+    ctx.lineTo(cx + 0.074 * s, footY - 1.375 * s);
+    ctx.quadraticCurveTo(cx + 0.148 * s, footY - 1.375 * s, cx + 0.212 * s, footY - 1.320 * s);
+    ctx.lineTo(cx + 0.222 * s, footY - 0.56 * s);
+    ctx.lineTo(cx - 0.222 * s, footY - 0.56 * s);
     ctx.closePath();
     ctx.fill();
 
-    // Lapels, waist belt, patch pockets & horn buttons
+    // Fine vertical herringbone tweed weave (high-frequency DoF texture cue!)
     if (fine) {
-      // Wide coat lapels
-      ctx.fillStyle = '#9c6221';
+      ctx.strokeStyle = 'rgba(255,248,225,0.09)';
+      ctx.lineWidth = Math.max(0.6, 0.005 * s);
+      for (let k = -4; k <= 4; k++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + k * 0.044 * s, footY - 1.32 * s);
+        ctx.lineTo(cx + k * 0.046 * s, footY - 0.58 * s);
+        ctx.stroke();
+      }
+    }
+
+    // Oatmeal knit sweater V + crisp navy-and-mustard tartan scarf tucked inside lapels
+    ctx.fillStyle = '#e5dcc8';
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.072 * s, footY - 1.375 * s);
+    ctx.lineTo(cx, footY - 1.13 * s);
+    ctx.lineTo(cx + 0.072 * s, footY - 1.375 * s);
+    ctx.closePath();
+    ctx.fill();
+    // Tartan scarf inner layer
+    ctx.fillStyle = '#1e3a5f';
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.056 * s, footY - 1.375 * s);
+    ctx.lineTo(cx, footY - 1.19 * s);
+    ctx.lineTo(cx + 0.056 * s, footY - 1.375 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#eab308';
+    ctx.lineWidth = Math.max(0.8, 0.008 * s);
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.036 * s, footY - 1.365 * s); ctx.lineTo(cx + 0.022 * s, footY - 1.24 * s);
+    ctx.moveTo(cx + 0.036 * s, footY - 1.365 * s); ctx.lineTo(cx - 0.022 * s, footY - 1.24 * s);
+    ctx.stroke();
+
+    // Wide notched lapels, tortoiseshell buttons & flap pockets
+    if (fine) {
+      ctx.fillStyle = '#4d4431';
       ctx.beginPath();
-      ctx.moveTo(cx - 0.070 * s, footY - 1.375 * s);
-      ctx.lineTo(cx - 0.132 * s, footY - 1.29 * s);
-      ctx.lineTo(cx - 0.056 * s, footY - 1.15 * s);
-      ctx.lineTo(cx, footY - 1.16 * s);
+      ctx.moveTo(cx - 0.074 * s, footY - 1.375 * s);
+      ctx.lineTo(cx - 0.145 * s, footY - 1.28 * s);
+      ctx.lineTo(cx - 0.062 * s, footY - 1.12 * s);
+      ctx.lineTo(cx, footY - 1.13 * s);
       ctx.closePath();
-      ctx.moveTo(cx + 0.070 * s, footY - 1.375 * s);
-      ctx.lineTo(cx + 0.132 * s, footY - 1.29 * s);
-      ctx.lineTo(cx + 0.056 * s, footY - 1.15 * s);
-      ctx.lineTo(cx, footY - 1.16 * s);
+      ctx.moveTo(cx + 0.074 * s, footY - 1.375 * s);
+      ctx.lineTo(cx + 0.145 * s, footY - 1.28 * s);
+      ctx.lineTo(cx + 0.062 * s, footY - 1.12 * s);
+      ctx.lineTo(cx, footY - 1.13 * s);
       ctx.closePath();
       ctx.fill();
-      // Double-breasted button rows
-      ctx.fillStyle = '#2d1c10';
-      [1.08, 0.96, 0.80].forEach(by => {
-        ctx.beginPath();
-        ctx.arc(cx - 0.048 * s, footY - by * s, Math.max(1.0, 0.009 * s), 0, Math.PI * 2);
-        ctx.arc(cx + 0.048 * s, footY - by * s, Math.max(1.0, 0.009 * s), 0, Math.PI * 2);
-        ctx.fill();
-      });
-      // Center seam + front patch pockets
-      ctx.strokeStyle = 'rgba(65,36,10,0.45)';
+      // Center seam + dark tortoiseshell buttons
+      ctx.strokeStyle = 'rgba(28,24,18,0.5)';
       ctx.lineWidth = Math.max(0.7, 0.006 * s);
-      ctx.beginPath(); ctx.moveTo(cx, footY - 1.16 * s); ctx.lineTo(cx, footY - 0.625 * s); ctx.stroke();
-      [-0.14, 0.068].forEach(px => {
-        ctx.fillStyle = '#9c6221';
-        ctx.beginPath(); ctx.roundRect(cx + px * s, footY - 0.82 * s, 0.074 * s, 0.088 * s, 0.007 * s); ctx.fill();
-        ctx.fillStyle = coatD; ctx.fillRect(cx + px * s, footY - 0.824 * s, 0.074 * s, 0.020 * s);
+      ctx.beginPath(); ctx.moveTo(cx, footY - 1.13 * s); ctx.lineTo(cx, footY - 0.565 * s); ctx.stroke();
+      ctx.fillStyle = '#291c12';
+      [1.04, 0.90, 0.76].forEach(by => {
+        ctx.beginPath(); ctx.arc(cx - 0.024 * s, footY - by * s, Math.max(1.1, 0.010 * s), 0, Math.PI * 2); ctx.fill();
       });
-      // Waist tie belt + brass buckle
-      ctx.fillStyle = coatD;
-      ctx.fillRect(cx - 0.172 * s, footY - 0.905 * s, 0.344 * s, 0.036 * s);
-      ctx.fillStyle = '#fbbf24';
-      ctx.beginPath(); ctx.roundRect(cx - 0.026 * s, footY - 0.910 * s, 0.052 * s, 0.046 * s, 0.006 * s); ctx.fill();
-      ctx.fillStyle = coatD; ctx.fillRect(cx - 0.012 * s, footY - 0.898 * s, 0.024 * s, 0.022 * s);
+      // Lower flap pockets
+      [-0.155, 0.075].forEach(px => {
+        ctx.fillStyle = coatD;
+        ctx.fillRect(cx + px * s, footY - 0.86 * s, 0.080 * s, 0.022 * s);
+      });
     }
-
-    // Draped crimson knit scarf around collar with hanging fringed tail
-    ctx.fillStyle = '#881337';
-    ctx.beginPath();
-    ctx.roundRect(cx - 0.105 * s, footY - 1.395 * s, 0.210 * s, 0.072 * s, 0.030 * s);
-    ctx.fill();
-    const scTailG = ctx.createLinearGradient(cx - 0.09 * s, 0, cx - 0.01 * s, 0);
-    scTailG.addColorStop(0, '#be123c'); scTailG.addColorStop(1, '#6f112d');
-    ctx.fillStyle = scTailG;
-    ctx.beginPath();
-    ctx.roundRect(cx - 0.095 * s, footY - 1.345 * s, 0.072 * s, 0.24 * s, 0.014 * s);
-    ctx.fill();
-    if (fine) {
-      ctx.strokeStyle = 'rgba(255,215,220,0.22)';
-      ctx.lineWidth = Math.max(0.6, 0.005 * s);
-      for (let i = 0; i < 4; i++) {
-        const fx = cx - (0.088 - i * 0.018) * s;
-        ctx.beginPath(); ctx.moveTo(fx, footY - 1.105 * s); ctx.lineTo(fx, footY - 1.078 * s); ctx.stroke();
-      }
-      ctx.strokeStyle = 'rgba(255,225,230,0.18)';
-      for (let i = -3; i <= 3; i++) {
-        ctx.beginPath(); ctx.moveTo(cx + i * 0.024 * s, footY - 1.392 * s); ctx.lineTo(cx + i * 0.020 * s, footY - 1.326 * s); ctx.stroke();
-      }
-    }
-
-    // Crossbody vintage rangefinder camera on stitched leather strap (sharp DoF target!)
-    ctx.strokeStyle = '#4a2912';
-    ctx.lineWidth = Math.max(1.2, 0.017 * s);
-    ctx.beginPath();
-    ctx.moveTo(cx + 0.095 * s, footY - 1.35 * s);
-    ctx.lineTo(cx - 0.03 * s, footY - 1.05 * s);
-    ctx.lineTo(cx - 0.145 * s, footY - 0.87 * s);
-    ctx.stroke();
-    // Camera body
-    const camX = cx + 0.012 * s, camY = footY - 1.035 * s;
-    const camW = 0.135 * s, camH = 0.082 * s;
-    ctx.fillStyle = 'rgba(15,23,42,0.28)';
-    ctx.beginPath(); ctx.roundRect(camX - camW / 2 + 0.008 * s, camY - camH / 2 + 0.008 * s, camW, camH, 0.010 * s); ctx.fill();
-    // Leather wrap lower body + brushed silver top plate
-    ctx.fillStyle = '#18181b';
-    ctx.beginPath(); ctx.roundRect(camX - camW / 2, camY - camH / 2, camW, camH, 0.010 * s); ctx.fill();
-    const topPlateG = ctx.createLinearGradient(camX - camW / 2, 0, camX + camW / 2, 0);
-    topPlateG.addColorStop(0, '#f1f5f9'); topPlateG.addColorStop(0.55, '#cbd5e1'); topPlateG.addColorStop(1, '#64748b');
-    ctx.fillStyle = topPlateG;
-    ctx.beginPath(); ctx.roundRect(camX - camW / 2, camY - camH / 2, camW, camH * 0.30, [0.010 * s, 0.010 * s, 0, 0]); ctx.fill();
-    // Optical viewfinder window & shutter button
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(camX - camW * 0.34, camY - camH * 0.42, camW * 0.18, camH * 0.15);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(camX + camW * 0.24, camY - camH * 0.57, camW * 0.14, camH * 0.10);
-    // Multi-coated camera lens barrel + blue-green glass specular dot!
-    const lr = camH * 0.37;
-    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(camX + 0.004 * s, camY + 0.008 * s, lr * 1.16, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(camX + 0.004 * s, camY + 0.008 * s, lr, 0, Math.PI * 2); ctx.fill();
-    const glG = ctx.createRadialGradient(camX - lr * 0.2, camY - lr * 0.12, lr * 0.08, camX + 0.004 * s, camY + 0.008 * s, lr * 0.78);
-    glG.addColorStop(0, '#38bdf8'); glG.addColorStop(0.5, '#0f3d56'); glG.addColorStop(1, '#020617');
-    ctx.fillStyle = glG; ctx.beginPath(); ctx.arc(camX + 0.004 * s, camY + 0.008 * s, lr * 0.78, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(camX - lr * 0.20, camY - lr * 0.14, Math.max(0.8, lr * 0.18), 0, Math.PI * 2); ctx.fill();
 
     // Shoulder rim highlights matching lighting mood
     ctx.strokeStyle = pal.rimA;
     ctx.lineWidth = Math.max(1.2, 0.015 * s);
-    ctx.beginPath(); ctx.moveTo(cx - 0.19 * s, footY - 1.325 * s); ctx.quadraticCurveTo(cx - 0.135 * s, footY - 1.375 * s, cx - 0.072 * s, footY - 1.375 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 0.205 * s, footY - 1.320 * s); ctx.quadraticCurveTo(cx - 0.148 * s, footY - 1.375 * s, cx - 0.074 * s, footY - 1.375 * s); ctx.stroke();
     ctx.strokeStyle = pal.rimB;
-    ctx.beginPath(); ctx.moveTo(cx + 0.19 * s, footY - 1.325 * s); ctx.quadraticCurveTo(cx + 0.135 * s, footY - 1.375 * s, cx + 0.072 * s, footY - 1.375 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 0.205 * s, footY - 1.320 * s); ctx.quadraticCurveTo(cx + 0.148 * s, footY - 1.375 * s, cx + 0.074 * s, footY - 1.375 * s); ctx.stroke();
 
     // Neck with soft jaw shadow
-    const ng = ctx.createLinearGradient(cx - 0.05 * s, 0, cx + 0.05 * s, 0);
+    const headY = footY - 1.545 * s, headR = 0.122 * s;
+    const ng = ctx.createLinearGradient(cx - 0.056 * s, 0, cx + 0.056 * s, 0);
     ng.addColorStop(0, pal.skinLight); ng.addColorStop(0.55, pal.skin); ng.addColorStop(1, pal.skinDark);
     ctx.fillStyle = ng;
-    ctx.fillRect(cx - 0.048 * s, footY - 1.455 * s, 0.096 * s, 0.08 * s);
+    ctx.fillRect(cx - 0.055 * s, footY - 1.455 * s, 0.110 * s, 0.085 * s);
     ctx.fillStyle = 'rgba(40,22,14,0.28)';
-    ctx.beginPath(); ctx.ellipse(cx, footY - 1.430 * s, 0.050 * s, 0.028 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx, footY - 1.430 * s, 0.056 * s, 0.030 * s, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Inner-shaded ears + tiny gold studs
+    // Inner-shaded ears
     ctx.fillStyle = pal.skin;
     ctx.beginPath();
-    ctx.ellipse(cx - headR * 0.85, headY + headR * 0.06, headR * 0.125, headR * 0.22, -0.08, 0, Math.PI * 2);
-    ctx.ellipse(cx + headR * 0.85, headY + headR * 0.06, headR * 0.125, headR * 0.22, 0.08, 0, Math.PI * 2);
+    ctx.ellipse(cx - headR * 0.87, headY + headR * 0.04, headR * 0.135, headR * 0.25, -0.06, 0, Math.PI * 2);
+    ctx.ellipse(cx + headR * 0.87, headY + headR * 0.04, headR * 0.135, headR * 0.25, 0.06, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = pal.skinDark;
     ctx.beginPath();
-    ctx.ellipse(cx - headR * 0.84, headY + headR * 0.07, headR * 0.06, headR * 0.12, -0.08, 0, Math.PI * 2);
-    ctx.ellipse(cx + headR * 0.84, headY + headR * 0.07, headR * 0.06, headR * 0.12, 0.08, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fde68a';
-    ctx.beginPath();
-    ctx.arc(cx - headR * 0.86, headY + headR * 0.22, Math.max(0.9, headR * 0.065), 0, Math.PI * 2);
-    ctx.arc(cx + headR * 0.86, headY + headR * 0.22, Math.max(0.9, headR * 0.065), 0, Math.PI * 2);
+    ctx.ellipse(cx - headR * 0.86, headY + headR * 0.05, headR * 0.065, headR * 0.14, -0.06, 0, Math.PI * 2);
+    ctx.ellipse(cx + headR * 0.86, headY + headR * 0.05, headR * 0.065, headR * 0.14, 0.06, 0, Math.PI * 2);
     ctx.fill();
 
-    // Sculpted youthful head (warm radial gradient)
-    const hg = ctx.createRadialGradient(cx - headR * 0.28, headY - headR * 0.25, headR * 0.08, cx, headY, headR * 1.18);
-    hg.addColorStop(0, pal.skinLight); hg.addColorStop(0.55, pal.skin); hg.addColorStop(1, pal.skinDark);
+    // Distinguished older head contour (warm sculpted skin + smooth forehead crown)
+    const hg = ctx.createRadialGradient(cx - headR * 0.26, headY - headR * 0.30, headR * 0.08, cx, headY, headR * 1.18);
+    hg.addColorStop(0, pal.skinLight); hg.addColorStop(0.58, pal.skin); hg.addColorStop(1, pal.skinDark);
     ctx.fillStyle = hg;
     ctx.beginPath();
-    ctx.moveTo(cx, headY - headR * 1.02);
-    ctx.bezierCurveTo(cx + headR * 0.72, headY - headR * 1.02, cx + headR * 0.86, headY - headR * 0.36, cx + headR * 0.82, headY + headR * 0.14);
-    ctx.bezierCurveTo(cx + headR * 0.78, headY + headR * 0.62, cx + headR * 0.42, headY + headR * 1.01, cx, headY + headR * 1.04);
-    ctx.bezierCurveTo(cx - headR * 0.42, headY + headR * 1.01, cx - headR * 0.78, headY + headR * 0.62, cx - headR * 0.82, headY + headR * 0.14);
-    ctx.bezierCurveTo(cx - headR * 0.86, headY - headR * 0.36, cx - headR * 0.72, headY - headR * 1.02, cx, headY - headR * 1.02);
+    ctx.moveTo(cx, headY - headR * 1.04);
+    ctx.bezierCurveTo(cx + headR * 0.72, headY - headR * 1.04, cx + headR * 0.88, headY - headR * 0.36, cx + headR * 0.84, headY + headR * 0.16);
+    ctx.bezierCurveTo(cx + headR * 0.80, headY + headR * 0.68, cx + headR * 0.44, headY + headR * 1.04, cx, headY + headR * 1.07);
+    ctx.bezierCurveTo(cx - headR * 0.44, headY + headR * 1.04, cx - headR * 0.80, headY + headR * 0.68, cx - headR * 0.84, headY + headR * 0.16);
+    ctx.bezierCurveTo(cx - headR * 0.88, headY - headR * 0.36, cx - headR * 0.72, headY - headR * 1.04, cx, headY - headR * 1.04);
     ctx.closePath();
     ctx.fill();
 
-    // Full-detail facial features (eyebrows, eyes with catchlights, nose, smile)
-    if (headR > 3.5) {
-      const ey = headY - headR * 0.02, ex = headR * 0.32;
-      ctx.fillStyle = 'rgba(215,105,90,0.14)';
-      ctx.beginPath();
-      ctx.ellipse(cx - headR * 0.44, headY + headR * 0.24, headR * 0.17, headR * 0.095, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx + headR * 0.44, headY + headR * 0.24, headR * 0.17, headR * 0.095, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#3d1c12';
-      ctx.lineWidth = Math.max(0.9, headR * 0.072);
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(cx - ex - headR * 0.18, ey - headR * 0.21); ctx.quadraticCurveTo(cx - ex, ey - headR * 0.29, cx - ex + headR * 0.16, ey - headR * 0.21);
-      ctx.moveTo(cx + ex - headR * 0.16, ey - headR * 0.21); ctx.quadraticCurveTo(cx + ex, ey - headR * 0.29, cx + ex + headR * 0.18, ey - headR * 0.21);
-      ctx.stroke();
-      [-ex, ex].forEach(ox => {
-        ctx.fillStyle = '#fdfcfb'; ctx.beginPath(); ctx.ellipse(cx + ox, ey, headR * 0.14, headR * 0.084, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#3f5a40'; ctx.beginPath(); ctx.arc(cx + ox, ey, Math.max(0.8, headR * 0.072), 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0e1116'; ctx.beginPath(); ctx.arc(cx + ox, ey, Math.max(0.6, headR * 0.039), 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx + ox - headR * 0.028, ey - headR * 0.028, Math.max(0.5, headR * 0.025), 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#26120c'; ctx.lineWidth = Math.max(0.8, headR * 0.035);
-        ctx.beginPath(); ctx.moveTo(cx + ox - headR * 0.15, ey - headR * 0.015); ctx.quadraticCurveTo(cx + ox, ey - headR * 0.105, cx + ox + headR * 0.15, ey - headR * 0.015); ctx.stroke();
-      });
-      ctx.strokeStyle = 'rgba(255,242,232,0.42)'; ctx.lineWidth = Math.max(0.8, headR * 0.055);
-      ctx.beginPath(); ctx.moveTo(cx, headY - headR * 0.11); ctx.lineTo(cx, headY + headR * 0.22); ctx.stroke();
-      ctx.fillStyle = 'rgba(92,50,34,0.26)';
-      ctx.beginPath(); ctx.ellipse(cx, headY + headR * 0.26, headR * 0.12, headR * 0.045, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#9f3b4a';
-      ctx.beginPath(); ctx.ellipse(cx, headY + headR * 0.48, headR * 0.19, headR * 0.068, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(255,220,224,0.48)';
-      ctx.beginPath(); ctx.ellipse(cx, headY + headR * 0.505, headR * 0.10, headR * 0.024, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.lineCap = 'butt';
-    }
-
-    // Layered textured dark-auburn wavy bob + glossy strand highlights
-    const hairG = ctx.createLinearGradient(cx - headR, headY - headR * 1.15, cx + headR, headY + headR * 0.3);
-    hairG.addColorStop(0, '#6c3422'); hairG.addColorStop(0.5, '#462014'); hairG.addColorStop(1, '#220f09');
-    ctx.fillStyle = hairG;
+    // Receding silver-white hair along temples and sides (classic distinguished short cut, NO bangs!)
+    const silverG = ctx.createLinearGradient(cx - headR, headY - headR * 0.8, cx + headR, headY + headR * 0.2);
+    silverG.addColorStop(0, '#f1f5f9'); silverG.addColorStop(0.5, '#cbd5e1'); silverG.addColorStop(1, '#64748b');
+    ctx.fillStyle = silverG;
+    // Left temple tuft
     ctx.beginPath();
-    ctx.moveTo(cx - headR * 0.92, headY + headR * 0.12);
-    ctx.quadraticCurveTo(cx - headR * 1.10, headY - headR * 0.72, cx - headR * 0.56, headY - headR * 1.10);
-    ctx.quadraticCurveTo(cx, headY - headR * 1.32, cx + headR * 0.56, headY - headR * 1.10);
-    ctx.quadraticCurveTo(cx + headR * 1.10, headY - headR * 0.72, cx + headR * 0.92, headY + headR * 0.12);
-    ctx.lineTo(cx + headR * 0.80, headY - headR * 0.14);
-    ctx.quadraticCurveTo(cx + headR * 0.42, headY - headR * 0.58, cx - headR * 0.06, headY - headR * 0.52);
-    ctx.quadraticCurveTo(cx - headR * 0.52, headY - headR * 0.46, cx - headR * 0.80, headY - headR * 0.08);
+    ctx.moveTo(cx - headR * 0.84, headY + headR * 0.06);
+    ctx.quadraticCurveTo(cx - headR * 1.04, headY - headR * 0.42, cx - headR * 0.80, headY - headR * 0.82);
+    ctx.quadraticCurveTo(cx - headR * 0.56, headY - headR * 0.86, cx - headR * 0.58, headY - headR * 0.56);
+    ctx.quadraticCurveTo(cx - headR * 0.72, headY - headR * 0.26, cx - headR * 0.74, headY + headR * 0.14);
     ctx.closePath();
     ctx.fill();
+    // Right temple tuft
+    ctx.beginPath();
+    ctx.moveTo(cx + headR * 0.84, headY + headR * 0.06);
+    ctx.quadraticCurveTo(cx + headR * 1.04, headY - headR * 0.42, cx + headR * 0.80, headY - headR * 0.82);
+    ctx.quadraticCurveTo(cx + headR * 0.56, headY - headR * 0.86, cx + headR * 0.58, headY - headR * 0.56);
+    ctx.quadraticCurveTo(cx + headR * 0.72, headY - headR * 0.26, cx + headR * 0.74, headY + headR * 0.14);
+    ctx.closePath();
+    ctx.fill();
+    // Thin brushed silver crest along top crown
+    ctx.fillStyle = 'rgba(226,232,240,0.68)';
+    ctx.beginPath();
+    ctx.ellipse(cx, headY - headR * 0.90, headR * 0.46, headR * 0.13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sculpted neat trimmed silver-grey beard & moustache hugging jawline cleanly
+    const beardG = ctx.createLinearGradient(cx - headR * 0.7, headY + headR * 0.3, cx + headR * 0.7, headY + headR * 1.05);
+    beardG.addColorStop(0, '#e2e8f0'); beardG.addColorStop(0.55, '#cbd5e1'); beardG.addColorStop(1, '#94a3b8');
+    ctx.fillStyle = beardG;
+    ctx.beginPath();
+    ctx.moveTo(cx - headR * 0.76, headY + headR * 0.10);
+    ctx.quadraticCurveTo(cx - headR * 0.84, headY + headR * 0.68, cx - headR * 0.44, headY + headR * 1.00);
+    ctx.quadraticCurveTo(cx, headY + headR * 1.15, cx + headR * 0.44, headY + headR * 1.00);
+    ctx.quadraticCurveTo(cx + headR * 0.84, headY + headR * 0.68, cx + headR * 0.76, headY + headR * 0.10);
+    ctx.quadraticCurveTo(cx + headR * 0.58, headY + headR * 0.46, cx + headR * 0.30, headY + headR * 0.50);
+    ctx.quadraticCurveTo(cx, headY + headR * 0.42, cx - headR * 0.30, headY + headR * 0.50);
+    ctx.quadraticCurveTo(cx - headR * 0.58, headY + headR * 0.46, cx - headR * 0.76, headY + headR * 0.10);
+    ctx.closePath();
+    ctx.fill();
+    // Beard subtle texture strokes
     if (headR > 3.5) {
-      ctx.strokeStyle = 'rgba(245,198,162,0.36)';
-      ctx.lineWidth = Math.max(0.7, headR * 0.030);
-      [-0.48, -0.18, 0.22, 0.52].forEach(f => {
+      ctx.strokeStyle = 'rgba(100,116,139,0.42)';
+      ctx.lineWidth = Math.max(0.6, headR * 0.025);
+      [-0.36, -0.18, 0, 0.18, 0.36].forEach(bx => {
         ctx.beginPath();
-        ctx.moveTo(cx + f * headR * 0.85, headY - headR * 0.92);
-        ctx.quadraticCurveTo(cx + f * headR * 1.12, headY - headR * 0.25, cx + f * headR * 0.94, headY + headR * 0.65);
+        ctx.moveTo(cx + bx * headR, headY + headR * 0.64);
+        ctx.lineTo(cx + bx * headR * 0.86, headY + headR * 0.96);
         ctx.stroke();
       });
     }
 
-    if (haze > 0.02) applyHaze(ctx, pal, haze * 0.65, cx - 0.32 * s, footY - 1.76 * s, 0.64 * s, 1.76 * s);
+    // Age character lines & detailed facial micro-features
+    if (headR > 3.5) {
+      const ey = headY - headR * 0.03, ex = headR * 0.32;
+      // Gentle forehead character lines
+      ctx.strokeStyle = 'rgba(110,66,46,0.22)';
+      ctx.lineWidth = Math.max(0.6, headR * 0.026);
+      ctx.beginPath();
+      ctx.moveTo(cx - headR * 0.30, headY - headR * 0.58); ctx.quadraticCurveTo(cx, headY - headR * 0.62, cx + headR * 0.30, headY - headR * 0.58);
+      ctx.moveTo(cx - headR * 0.22, headY - headR * 0.45); ctx.quadraticCurveTo(cx, headY - headR * 0.48, cx + headR * 0.22, headY - headR * 0.45);
+      ctx.stroke();
+      // Expressive thicker silver-grey eyebrows
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = Math.max(1.1, headR * 0.105);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - ex - headR * 0.19, ey - headR * 0.21); ctx.quadraticCurveTo(cx - ex, ey - headR * 0.29, cx - ex + headR * 0.17, ey - headR * 0.22);
+      ctx.moveTo(cx + ex - headR * 0.17, ey - headR * 0.22); ctx.quadraticCurveTo(cx + ex, ey - headR * 0.29, cx + ex + headR * 0.19, ey - headR * 0.21);
+      ctx.stroke();
+      // Eyes: sclera + slate-blue iris + pupil + dual crisp catchlights + subtle smile lines
+      [-ex, ex].forEach(ox => {
+        ctx.fillStyle = '#fdfcfb'; ctx.beginPath(); ctx.ellipse(cx + ox, ey, headR * 0.135, headR * 0.078, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#476a85'; ctx.beginPath(); ctx.arc(cx + ox, ey, Math.max(0.8, headR * 0.068), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0e1116'; ctx.beginPath(); ctx.arc(cx + ox, ey, Math.max(0.6, headR * 0.036), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx + ox - headR * 0.026, ey - headR * 0.025, Math.max(0.5, headR * 0.024), 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(0.7, headR * 0.032);
+        ctx.beginPath(); ctx.moveTo(cx + ox - headR * 0.14, ey - headR * 0.015); ctx.quadraticCurveTo(cx + ox, ey - headR * 0.095, cx + ox + headR * 0.14, ey - headR * 0.015); ctx.stroke();
+      });
+      // Soft nose bridge highlight + sculpted tip shadow
+      ctx.strokeStyle = 'rgba(255,242,232,0.40)'; ctx.lineWidth = Math.max(0.8, headR * 0.060);
+      ctx.beginPath(); ctx.moveTo(cx, headY - headR * 0.11); ctx.lineTo(cx, headY + headR * 0.24); ctx.stroke();
+      ctx.fillStyle = 'rgba(92,50,34,0.28)';
+      ctx.beginPath(); ctx.ellipse(cx, headY + headR * 0.28, headR * 0.14, headR * 0.052, 0, 0, Math.PI * 2); ctx.fill();
+      // Full silver-white moustache curving cleanly over warm friendly smile
+      ctx.fillStyle = '#f1f5f9';
+      ctx.beginPath();
+      ctx.moveTo(cx, headY + headR * 0.36);
+      ctx.quadraticCurveTo(cx - headR * 0.26, headY + headR * 0.35, cx - headR * 0.38, headY + headR * 0.50);
+      ctx.quadraticCurveTo(cx - headR * 0.18, headY + headR * 0.48, cx, headY + headR * 0.46);
+      ctx.quadraticCurveTo(cx + headR * 0.18, headY + headR * 0.48, cx + headR * 0.38, headY + headR * 0.50);
+      ctx.quadraticCurveTo(cx + headR * 0.26, headY + headR * 0.35, cx, headY + headR * 0.36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(130,68,58,0.72)'; ctx.lineWidth = Math.max(0.8, headR * 0.045);
+      ctx.beginPath(); ctx.moveTo(cx - headR * 0.18, headY + headR * 0.54); ctx.quadraticCurveTo(cx, headY + headR * 0.62, cx + headR * 0.18, headY + headR * 0.54); ctx.stroke();
+      ctx.lineCap = 'butt';
+    }
+
+    if (haze > 0.02) applyHaze(ctx, pal, haze * 0.65, cx - 0.34 * s, footY - 1.76 * s, 0.72 * s, 1.76 * s);
   }
 
   // ---- EXISTING 2.5D ENVIRONMENT HELPERS ----
@@ -3623,7 +3650,7 @@
     ctx.fillStyle = pal.bldgTrim; ctx.fillRect(tl.x - 2, tl.y, (br.x - tl.x) + 4, Math.max(2, 0.45 * br.s));
     const sNT = proj(faceX, b.h, zNear), sNB = proj(faceX, 0, zNear), sFT = proj(faceX, b.h, zFar), sFB = proj(faceX, 0, zFar);
     ctx.fillStyle = b.alt ? pal.bldgSideB : pal.bldgSide; ctx.beginPath(); ctx.moveTo(sNT.x, sNT.y); ctx.lineTo(sFT.x, sFT.y); ctx.lineTo(sFB.x, sFB.y); ctx.lineTo(sNB.x, sNB.y); ctx.closePath(); ctx.fill();
-    const cols = 3, rows = Math.max(3, Math.floor(b.h / 2.6)), ww = (br.x - tl.x) / (cols * 2 + 1), wh = (br.y - tl.y) / (rows * 2 + 1.5);
+    const cols = 3, rows = Math.max(2, Math.floor(b.h / 2.6)), ww = (br.x - tl.x) / (cols * 2 + 1), wh = (br.y - tl.y) / (rows * 2 + 1.5);
     for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
       ctx.fillStyle = (!pal.darkScene || ((r * 7 + k * 3 + Math.round(b.z)) % 3 !== 0)) ? pal.bldgWin : '#131624';
       ctx.fillRect(tl.x + ww * (k * 2 + 1), tl.y + wh * (r * 2 + 1.2), Math.max(1.2, ww), Math.max(1.2, wh));
