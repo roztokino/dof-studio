@@ -939,7 +939,6 @@
               <option value="daylight" selected>Bright Daylight</option>
               <option value="studio">Neutral Studio</option>
               <option value="golden">Golden Hour</option>
-              <option value="twilight">Twilight Avenue</option>
             </select>
           </label>
 
@@ -949,7 +948,8 @@
               <option value="linepair" selected>Line-Pair Chart (Large)</option>
               <option value="siemens">Siemens Star (Large)</option>
               <option value="clapper">Clapper &amp; Slate</option>
-              <option value="glass">Wine Glass &amp; Bottle</option>
+              <option value="lightbulb">Lightbulb</option>
+              <option value="candle">Candle</option>
               <option value="none">None</option>
             </select>
           </label>
@@ -1057,6 +1057,12 @@
         <!-- Drawer 3: Lens & Monitoring (collapsed by default) -->
         <div id="lensMonBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
           <div class="flex flex-wrap items-center gap-2">
+            <!-- 1. Stop Label (f/ | T) FIRST -->
+            <div class="btn-seg-wrap text-xs" role="group" aria-label="Stop Label">
+              <button id="modeF" class="px-2.5 py-1 transition-colors btn-active" data-term="aperture">f/</button>
+              <button id="modeT" class="px-2.5 py-1 transition-colors btn-idle" data-term="tStop">T</button>
+            </div>
+
             <!-- Anamorphic -->
             <div class="inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card">
               <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
@@ -1085,10 +1091,10 @@
               </select>
             </label>
 
-            <!-- Frame Guides / Aspect Ratio -->
+            <!-- Aspect Ratio -->
             <label class="inline-flex items-center gap-1">
-              <span class="text-[var(--muted-foreground)] font-medium">Frame</span>
-              <select id="aspectSelect" class="rounded-md px-2 py-1 text-xs" title="Frame Guides">
+              <span class="text-[var(--muted-foreground)] font-medium">Aspect Ratio</span>
+              <select id="aspectSelect" class="rounded-md px-2 py-1 text-xs" title="Aspect Ratio">
                 <option value="native">Native Gate</option>
                 <option value="1.7778" selected>16:9</option>
                 <option value="1.85">1.85:1</option>
@@ -1097,13 +1103,41 @@
               </select>
             </label>
 
-            <!-- Stop Label (f/ | T) moved from header -->
-            <div class="btn-seg-wrap text-xs" role="group" aria-label="Stop Label">
-              <button id="modeF" class="px-2.5 py-1 transition-colors btn-active" data-term="aperture">f/</button>
-              <button id="modeT" class="px-2.5 py-1 transition-colors btn-idle" data-term="tStop">T</button>
+            <!-- Focus Peaking -->
+            <div class="inline-flex flex-wrap items-center gap-1.5">
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card cursor-pointer select-none">
+                <input id="peakingChk" type="checkbox" class="accent-[#2563eb]" />
+                <span class="font-medium" data-term="peaking" tabindex="0">Peaking</span>
+              </label>
+              <div id="peakingOptions" class="hidden flex items-center gap-1.5">
+                <select id="peakingStyleSelect" class="rounded-md px-2 py-1 text-xs">
+                  <option value="outline" selected>Neon Outline</option>
+                  <option value="zebra">Zebra Stripes</option>
+                  <option value="both">Outline + Zebra</option>
+                </select>
+                <div class="flex items-center gap-1" id="peakingSwatches" role="group" aria-label="Peaking colour"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Camera Dolly (3×3 cross pad moved into Lens & Monitoring) -->
+            <div class="inline-flex items-center gap-2 px-2 py-1 rounded-md border border-[var(--border)] surface-card" role="group" aria-label="Camera Dolly 4-way movement">
+              <span class="font-medium whitespace-nowrap" data-term="parallaxPeek" tabindex="0">Camera Dolly</span>
+              <div class="grid grid-cols-3 gap-0.5 items-center justify-items-center shrink-0">
+                <span></span>
+                <button id="peekUpBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera up (raise pedestal)" aria-label="Move camera up">↑</button>
+                <span></span>
+                <button id="peekLeftBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera left" aria-label="Move camera left">←</button>
+                <button id="peekCenterBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-active" title="Center camera" aria-label="Center camera">●</button>
+                <button id="peekRightBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera right" aria-label="Move camera right">→</button>
+                <span></span>
+                <button id="peekDownBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera down (lower pedestal)" aria-label="Move camera down">↓</button>
+                <span></span>
+              </div>
             </div>
 
-            <!-- Compare: Shot A vs. Live -->
+            <!-- Compare: Shot A vs. Live (LAST) -->
             <button id="shotASaveBtn" type="button" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="compareA" tabindex="0">
               <span class="w-2 h-2 rounded-full bg-slate-400"></span>
               <span>Save Shot A</span>
@@ -1114,22 +1148,6 @@
               <button id="shotASwapBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-active font-semibold" title="Swap Shot A with the live setup">⇄ Swap</button>
               <button id="shotAUpdateBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Overwrite Shot A with current live setup">Update</button>
               <button id="shotAClearBtn" type="button" class="px-1.5 py-0.5 rounded border text-xs btn-idle" title="Clear Shot A" aria-label="Clear Shot A">×</button>
-            </div>
-          </div>
-
-          <!-- Focus Peaking -->
-          <div class="flex flex-wrap items-center gap-1.5">
-            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card cursor-pointer select-none">
-              <input id="peakingChk" type="checkbox" class="accent-[#2563eb]" />
-              <span class="font-medium" data-term="peaking" tabindex="0">Peaking</span>
-            </label>
-            <div id="peakingOptions" class="hidden flex items-center gap-1.5">
-              <select id="peakingStyleSelect" class="rounded-md px-2 py-1 text-xs">
-                <option value="outline" selected>Neon Outline</option>
-                <option value="zebra">Zebra Stripes</option>
-                <option value="both">Outline + Zebra</option>
-              </select>
-              <div class="flex items-center gap-1" id="peakingSwatches" role="group" aria-label="Peaking colour"></div>
             </div>
           </div>
         </div>
@@ -1273,8 +1291,8 @@
           <div class="space-y-0.5">
             <input id="sensorSlider" type="range" min="0" max="9" step="1" class="w-full" aria-label="Sensor size from large to small" />
             <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
-              <span>Large (65mm)</span>
-              <span>Small (Phone)</span>
+              <span>Large</span>
+              <span>Small</span>
             </div>
           </div>
           <select id="cocModeSelect" class="w-full rounded-md px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-[#2563eb] adv-only">
@@ -1433,24 +1451,6 @@
           </div>
         </section>
 
-        <section class="adv-only surface-card rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3" role="group" aria-label="Camera Dolly 4-way movement">
-          <div class="min-w-0">
-            <span class="text-xs font-semibold text-[var(--foreground)] block" data-term="parallaxPeek" tabindex="0">Camera Dolly</span>
-            <span class="text-[11px] text-[var(--muted-foreground)] block leading-tight">Shift camera L/R &amp; U/D</span>
-          </div>
-          <div class="grid grid-cols-3 gap-0.5 items-center justify-items-center shrink-0">
-            <span></span>
-            <button id="peekUpBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera up (raise pedestal)" aria-label="Move camera up">↑</button>
-            <span></span>
-            <button id="peekLeftBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera left" aria-label="Move camera left">←</button>
-            <button id="peekCenterBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-active" title="Center camera" aria-label="Center camera">●</button>
-            <button id="peekRightBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera right" aria-label="Move camera right">→</button>
-            <span></span>
-            <button id="peekDownBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera down (lower pedestal)" aria-label="Move camera down">↓</button>
-            <span></span>
-          </div>
-        </section>
-
         <section id="compareCard" class="hidden surface-card rounded-xl p-3.5 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
@@ -1573,12 +1573,12 @@
     },
     {
       id: 'anamorphic', label: 'Anamorphic 2×', sensor: 's35', focal: 50, ap: 2.0, focus: 3.2, hero: 3.2, fg: 1.35, bg: 18.0,
-      lighting: 'twilight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'stars', ana: true, squeeze: 2.0,
+      lighting: 'golden', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'stars', ana: true, squeeze: 2.0,
       lesson: 'Starfield pinpoints and car headlights stretch into tall 2:1 oval bokeh with subtle cyan streaks while the 50 mm vertical DoF stays intact.'
     },
     {
       id: 'stars', label: 'Night Sky & Cars (∞)', sensor: 'ff', focal: 35, ap: 1.4, focus: 10000, hero: 3.5, fg: 1.4, bg: 18.0,
-      lighting: 'twilight', fgType: 'clapper', subjectType: 'male', bgType: 'avenue', infBg: 'stars', hfPattern: 'stars', ana: false, squeeze: 2.0,
+      lighting: 'golden', fgType: 'clapper', subjectType: 'male', bgType: 'avenue', infBg: 'stars', hfPattern: 'stars', ana: false, squeeze: 2.0,
       lesson: 'Focused at ∞, the multi-ray coloured stars snap razor sharp while the foreground clapperboard and portrait soften. Try dragging focus back to H!'
     },
     {
@@ -1593,7 +1593,7 @@
     },
     {
       id: 'rack', label: 'Rack Focus', sensor: 's35', focal: 75, ap: 2.0, focus: 1.35, hero: 3.8, fg: 1.35, bg: 18.0,
-      lighting: 'twilight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'off', ana: false, squeeze: 2.0, autoRack: true,
+      lighting: 'golden', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'off', ana: false, squeeze: 2.0, autoRack: true,
       lesson: 'Click “⇄ Pull” in Scene Distances & Rack Focus (or double-click anywhere on the image) to sweep sharpness smoothly between the foreground clapperboard and the hero portrait.'
     },
     {
@@ -1786,15 +1786,6 @@
       coat: '#262328', coatLight: '#4f464e', rimA: '#fde68a', rimB: '#fb923c', skin: '#c28360', skinLight: '#f8d2b2', skinDark: '#623c28',
       frameBg: '#271e1a', flagBg: 'rgba(28,25,23,0.88)', flagFg: '#fef3c7', hudBg: 'rgba(20,16,14,0.78)', hudFg: '#fffbeb',
       guideCol: 'rgba(255,255,255,0.22)', borderCol: 'rgba(255,255,255,0.5)', atmAlpha: 0.50
-    },
-    twilight: {
-      skyTop: '#080e1c', skyMid: '#15223d', skyHor: '#c47047', hazeCol: '#24293d', mountain: '#161b2c',
-      roadTop: '#232634', roadBot: '#0d0f17', sidewalk: '#323244', curb: '#535163', laneLine: 'rgba(255,214,150,0.45)', shadow: 'rgba(0,0,0,0.55)',
-      darkScene: true, bldgFront: '#282d40', bldgSide: '#191d2b', bldgWin: '#ffd285', bldgTrim: '#3f455e', bldgFrontB: '#302b3c', bldgSideB: '#1d1a26',
-      treeLight: '#243a3c', treeDark: '#0f1c1e', trunk: '#1f1918', lampMetal: '#111520', lampGlow: '#ffe4a8',
-      coat: '#1e2433', coatLight: '#3b4a69', rimA: '#7dd3fc', rimB: '#f59e78', skin: '#9a6d5c', skinLight: '#d8ab96', skinDark: '#472c22',
-      frameBg: '#090b10', flagBg: 'rgba(15,23,42,0.9)', flagFg: '#f8fafc', hudBg: 'rgba(0,0,0,0.68)', hudFg: '#ffffff',
-      guideCol: 'rgba(255,255,255,0.18)', borderCol: 'rgba(255,255,255,0.45)', atmAlpha: 0.42
     }
   };
 
@@ -2116,22 +2107,14 @@
         skyGrad.addColorStop(0, '#1e5aa8'); skyGrad.addColorStop(0.45, '#5b9fe3'); skyGrad.addColorStop(0.82, '#b8d7f5'); skyGrad.addColorStop(1, '#e6eef7');
       } else if (state.lighting === 'golden') {
         skyGrad.addColorStop(0, '#2c4170'); skyGrad.addColorStop(0.38, '#9b6f8a'); skyGrad.addColorStop(0.74, '#e89e64'); skyGrad.addColorStop(1, '#ffd999');
-      } else if (state.lighting === 'twilight') {
-        skyGrad.addColorStop(0, '#070c1c'); skyGrad.addColorStop(0.55, '#13203d'); skyGrad.addColorStop(0.88, '#2b3d63'); skyGrad.addColorStop(1, '#4c597a');
       } else {
         skyGrad.addColorStop(0, pal.skyTop); skyGrad.addColorStop(0.58, pal.skyMid); skyGrad.addColorStop(1, pal.skyHor);
       }
       ctx.fillStyle = skyGrad; ctx.fillRect(fx, fy, fw, horizonY - fy + 2);
 
-      // Sun/Moon & Multi-Layer Photorealistic Cumulus + Cirrus Clouds at ∞
+      // Sun & Multi-Layer Photorealistic Cumulus + Cirrus Clouds at ∞
       drawPlaneWithBlur(ctx, w, h, dpr, infBlur * 0.72, state.peaking, inFocus(Infinity), sq, (c) => {
-        if (state.lighting === 'twilight') {
-          const m = proj(-18, 17, 110);
-          const mg = c.createRadialGradient(m.x, m.y, 4, m.x, m.y, Math.max(36, m.s * 6));
-          mg.addColorStop(0, 'rgba(255,248,225,0.96)'); mg.addColorStop(0.35, 'rgba(210,224,255,0.28)'); mg.addColorStop(1, 'rgba(210,224,255,0)');
-          c.fillStyle = mg; c.beginPath(); c.arc(m.x, m.y, Math.max(36, m.s * 6), 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#fff9e6'; c.beginPath(); c.arc(m.x, m.y, Math.max(8, m.s * 1.9), 0, Math.PI * 2); c.fill();
-        } else if (state.lighting === 'golden' || state.lighting === 'daylight') {
+        if (state.lighting === 'golden' || state.lighting === 'daylight') {
           const sx = state.lighting === 'golden' ? 2 : 16, sy = state.lighting === 'golden' ? 6.5 : 19;
           const sun = proj(sx, sy, 110), sr = Math.max(70, sun.s * (state.lighting === 'golden' ? 20 : 14));
           const sg = c.createRadialGradient(sun.x, sun.y, 3, sun.x, sun.y, sr);
@@ -2146,7 +2129,7 @@
         if (state.lighting !== 'studio') {
           const skyH = horizonY - fy;
           // High wispy cirrus streaks
-          const cirrusCol = state.lighting === 'twilight' ? 'rgba(175,195,230,0.12)' : state.lighting === 'golden' ? 'rgba(255,220,185,0.34)' : 'rgba(255,255,255,0.36)';
+          const cirrusCol = state.lighting === 'golden' ? 'rgba(255,220,185,0.34)' : 'rgba(255,255,255,0.36)';
           [[0.12, 0.16, 0.28], [0.42, 0.10, 0.34], [0.68, 0.20, 0.26], [0.85, 0.14, 0.20]].forEach(([cfx, cfy, cw]) => {
             const cx = fx + cfx * fw, cy = fy + cfy * skyH, wpx = cw * fw;
             const cg = c.createLinearGradient(cx - wpx / 2, cy, cx + wpx / 2, cy);
@@ -2156,9 +2139,9 @@
           });
 
           // Volumetric layered cumulus cloud banks (sunlit top, cool shaded underside)
-          const litTop = state.lighting === 'twilight' ? 'rgba(115,135,175,0.36)' : state.lighting === 'golden' ? 'rgba(255,226,184,0.88)' : 'rgba(255,255,255,0.92)';
-          const midCol = state.lighting === 'twilight' ? 'rgba(58,72,108,0.42)' : state.lighting === 'golden' ? 'rgba(222,146,120,0.72)' : 'rgba(218,230,244,0.82)';
-          const baseCol = state.lighting === 'twilight' ? 'rgba(25,35,58,0.52)' : state.lighting === 'golden' ? 'rgba(128,96,122,0.56)' : 'rgba(138,162,192,0.56)';
+          const litTop = state.lighting === 'golden' ? 'rgba(255,226,184,0.88)' : 'rgba(255,255,255,0.92)';
+          const midCol = state.lighting === 'golden' ? 'rgba(222,146,120,0.72)' : 'rgba(218,230,244,0.82)';
+          const baseCol = state.lighting === 'golden' ? 'rgba(128,96,122,0.56)' : 'rgba(138,162,192,0.56)';
           const banks = [
             { x: 0.18, y: 0.56, s: 1.05 },
             { x: 0.50, y: 0.44, s: 1.25 },
@@ -2463,7 +2446,8 @@
         if (state.fgType === 'clapper') drawClapperSlate(c, fgMid, fgAnchor);
         else if (state.fgType === 'siemens') drawSiemensChartAt(c, fgMid, fgAnchor, 0.58, 0.44);
         else if (state.fgType === 'linepair') drawLinePairChartAt(c, fgMid, fgAnchor, 0.64, 0.46);
-        else if (state.fgType === 'glass') drawGlassBottle(c, fgMid, fgAnchor);
+        else if (state.fgType === 'lightbulb') drawLightbulb(c, fgMid, fgAnchor);
+        else if (state.fgType === 'candle') drawCandle(c, fgMid, fgAnchor);
       });
     }
 
@@ -4080,15 +4064,301 @@
     });
     ctx.restore();
   }
-  function drawGlassBottle(ctx, mid, base) {
+  function drawLightbulb(ctx, mid, base) {
     const s = mid.s, cx = mid.x, cy = mid.y;
-    ctx.fillStyle = '#334155'; ctx.fillRect(cx - 0.18 * s, cy + 0.16 * s, 0.36 * s, base.y - (cy + 0.16 * s));
-    const bg = ctx.createLinearGradient(cx - 0.095 * s, 0, cx + 0.015 * s, 0); bg.addColorStop(0, '#166534'); bg.addColorStop(0.4, '#22c55e'); bg.addColorStop(1, '#052e16');
-    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(cx - 0.095 * s, cy - 0.08 * s, 0.11 * s, 0.24 * s, 6); ctx.fill(); ctx.fillRect(cx - 0.06 * s, cy - 0.20 * s, 0.04 * s, 0.13 * s);
-    ctx.fillStyle = '#fef3c7'; ctx.fillRect(cx - 0.09 * s, cy + 0.02 * s, 0.10 * s, 0.08 * s);
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = Math.max(1.2, 0.01 * s); ctx.beginPath(); ctx.moveTo(cx - 0.078 * s, cy - 0.06 * s); ctx.lineTo(cx - 0.078 * s, cy + 0.14 * s); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.34)'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, 0.01 * s); ctx.beginPath(); ctx.roundRect(cx + 0.04 * s, cy + 0.01 * s, 0.075 * s, 0.09 * s, 4); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx + 0.077 * s, cy + 0.1 * s); ctx.lineTo(cx + 0.077 * s, cy + 0.16 * s); ctx.stroke();
+    const standTop = cy + 0.145 * s;
+    ctx.save();
+
+    // Matte dark stand column anchored solidly to the ground
+    const colW = Math.max(4, 0.036 * s);
+    const colGrad = ctx.createLinearGradient(cx - colW / 2, 0, cx + colW / 2, 0);
+    colGrad.addColorStop(0, '#0f172a');
+    colGrad.addColorStop(0.42, '#334155');
+    colGrad.addColorStop(1, '#090d16');
+    ctx.fillStyle = colGrad;
+    ctx.fillRect(cx - colW / 2, standTop, colW, Math.max(0, base.y - standTop));
+
+    // Small weighted base flange
+    const baseW = 0.15 * s, baseH = Math.max(4, 0.028 * s);
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.ellipse(cx, standTop + baseH * 0.4, baseW * 0.48, baseH * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,220,165,0.28)';
+    ctx.lineWidth = Math.max(0.8, 0.004 * s);
+    ctx.stroke();
+
+    // Warm radial tungsten halo centered on the filament (blooms into rich bokeh out of focus!)
+    const bulbCy = cy - 0.035 * s;
+    const haloR = Math.max(18, 0.24 * s);
+    const halo = ctx.createRadialGradient(cx, bulbCy, Math.max(1, 0.012 * s), cx, bulbCy, haloR);
+    halo.addColorStop(0, 'rgba(255, 244, 196, 0.85)');
+    halo.addColorStop(0.24, 'rgba(255, 196, 92, 0.48)');
+    halo.addColorStop(0.58, 'rgba(245, 142, 42, 0.16)');
+    halo.addColorStop(1, 'rgba(245, 130, 30, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, bulbCy, haloR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bakelite / dark porcelain socket collar
+    const sockW = 0.078 * s, sockH = 0.068 * s, sockY = cy + 0.078 * s;
+    const sockGrad = ctx.createLinearGradient(cx - sockW / 2, 0, cx + sockW / 2, 0);
+    sockGrad.addColorStop(0, '#14171f');
+    sockGrad.addColorStop(0.35, '#3b4252');
+    sockGrad.addColorStop(0.75, '#1f2430');
+    sockGrad.addColorStop(1, '#0c0f15');
+    ctx.fillStyle = sockGrad;
+    ctx.beginPath();
+    ctx.roundRect(cx - sockW / 2, sockY, sockW, sockH, Math.max(2, 0.012 * s));
+    ctx.fill();
+    // Subtle vertical grip flutes on socket
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = Math.max(0.7, 0.003 * s);
+    for (let i = -2; i <= 2; i++) {
+      const fx = cx + i * (sockW * 0.16);
+      ctx.beginPath(); ctx.moveTo(fx, sockY + sockH * 0.15); ctx.lineTo(fx, sockY + sockH * 0.85); ctx.stroke();
+    }
+
+    // Brass Edison screw neck (E27) with alternating helical threads
+    const neckW = 0.056 * s, neckH = 0.044 * s, neckY = sockY - neckH + 0.006 * s;
+    const brassGrad = ctx.createLinearGradient(cx - neckW / 2, 0, cx + neckW / 2, 0);
+    brassGrad.addColorStop(0, '#6b4d16');
+    brassGrad.addColorStop(0.32, '#f0c969');
+    brassGrad.addColorStop(0.62, '#c89632');
+    brassGrad.addColorStop(1, '#593f12');
+    ctx.fillStyle = brassGrad;
+    ctx.beginPath();
+    ctx.roundRect(cx - neckW / 2, neckY, neckW, neckH, Math.max(1.5, 0.006 * s));
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(65,40,8,0.65)';
+    ctx.lineWidth = Math.max(0.9, 0.0045 * s);
+    for (let t = 0; t < 4; t++) {
+      const ty = neckY + (t + 0.6) * (neckH / 4.2);
+      ctx.beginPath();
+      ctx.moveTo(cx - neckW * 0.49, ty - 0.003 * s);
+      ctx.lineTo(cx + neckW * 0.49, ty + 0.003 * s);
+      ctx.stroke();
+    }
+    // Thin ceramic collar rim separating brass & glass
+    ctx.fillStyle = '#e7e5e4';
+    ctx.fillRect(cx - neckW * 0.52, neckY - 0.005 * s, neckW * 1.04, Math.max(1.5, 0.008 * s));
+
+    // Pear-shaped clear/amber tungsten glass envelope
+    const bulbW = 0.068 * s;
+    ctx.beginPath();
+    ctx.moveTo(cx - neckW * 0.46, neckY);
+    ctx.bezierCurveTo(cx - neckW * 0.50, cy + 0.008 * s, cx - bulbW * 1.08, cy - 0.012 * s, cx - bulbW * 1.02, cy - 0.058 * s);
+    ctx.bezierCurveTo(cx - bulbW * 0.96, cy - 0.128 * s, cx - bulbW * 0.46, cy - 0.158 * s, cx, cy - 0.158 * s);
+    ctx.bezierCurveTo(cx + bulbW * 0.46, cy - 0.158 * s, cx + bulbW * 0.96, cy - 0.128 * s, cx + bulbW * 1.02, cy - 0.058 * s);
+    ctx.bezierCurveTo(cx + bulbW * 1.08, cy - 0.012 * s, cx + neckW * 0.50, cy + 0.008 * s, cx + neckW * 0.46, neckY);
+    ctx.closePath();
+
+    const glassGrad = ctx.createRadialGradient(cx, bulbCy, Math.max(1, 0.008 * s), cx, bulbCy, bulbW * 1.35);
+    glassGrad.addColorStop(0, 'rgba(255, 252, 232, 0.92)');
+    glassGrad.addColorStop(0.32, 'rgba(255, 212, 118, 0.72)');
+    glassGrad.addColorStop(0.75, 'rgba(240, 158, 62, 0.36)');
+    glassGrad.addColorStop(1, 'rgba(180, 112, 48, 0.45)');
+    ctx.fillStyle = glassGrad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 236, 190, 0.85)';
+    ctx.lineWidth = Math.max(1, 0.006 * s);
+    ctx.stroke();
+
+    // Inner glass press stem & twin support wires
+    ctx.fillStyle = 'rgba(255, 240, 200, 0.42)';
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.013 * s, neckY);
+    ctx.lineTo(cx - 0.006 * s, cy - 0.012 * s);
+    ctx.lineTo(cx + 0.006 * s, cy - 0.012 * s);
+    ctx.lineTo(cx + 0.013 * s, neckY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(92, 58, 18, 0.85)';
+    ctx.lineWidth = Math.max(0.9, 0.004 * s);
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.006 * s, cy - 0.012 * s);
+    ctx.lineTo(cx - 0.022 * s, bulbCy - 0.022 * s);
+    ctx.moveTo(cx + 0.006 * s, cy - 0.012 * s);
+    ctx.lineTo(cx + 0.022 * s, bulbCy - 0.022 * s);
+    ctx.stroke();
+
+    // Glowing coiled tungsten filament (warm orange outer + bright white-yellow core)
+    const fTop = bulbCy - 0.022 * s, fBot = bulbCy - 0.004 * s;
+    const drawCoil = () => {
+      ctx.beginPath();
+      ctx.moveTo(cx - 0.022 * s, fTop);
+      const zig = 6;
+      for (let i = 1; i <= zig; i++) {
+        const px = cx + (-0.022 + (0.044 * i) / zig) * s;
+        const py = i % 2 === 1 ? fBot : fTop - 0.010 * s;
+        ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    };
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(255, 168, 42, 0.85)';
+    ctx.lineWidth = Math.max(2.6, 0.015 * s);
+    drawCoil();
+    ctx.strokeStyle = '#fffde7';
+    ctx.lineWidth = Math.max(1.2, 0.0065 * s);
+    drawCoil();
+
+    // Crisp pinpoint specular highlight on left shoulder & small bounce right
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.lineWidth = Math.max(1.2, 0.008 * s);
+    ctx.beginPath();
+    ctx.arc(cx, cy - 0.068 * s, bulbW * 0.78, Math.PI * 1.08, Math.PI * 1.42);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+    ctx.lineWidth = Math.max(0.8, 0.0045 * s);
+    ctx.beginPath();
+    ctx.arc(cx, cy - 0.068 * s, bulbW * 0.80, -0.22, 0.25);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCandle(ctx, mid, base) {
+    const s = mid.s, cx = mid.x, cy = mid.y;
+    const holderY = cy + 0.145 * s;
+    ctx.save();
+
+    // Matte dark tabletop stand column anchored solidly to the ground
+    const colW = Math.max(6, 0.056 * s);
+    const colGrad = ctx.createLinearGradient(cx - colW / 2, 0, cx + colW / 2, 0);
+    colGrad.addColorStop(0, '#0f172a');
+    colGrad.addColorStop(0.4, '#334155');
+    colGrad.addColorStop(1, '#090d16');
+    ctx.fillStyle = colGrad;
+    ctx.fillRect(cx - colW / 2, holderY + 0.012 * s, colW, Math.max(0, base.y - (holderY + 0.012 * s)));
+
+    // Aged brass saucer / candle dish
+    const dishRx = 0.095 * s, dishRy = Math.max(3, 0.020 * s);
+    const brassOuter = ctx.createLinearGradient(cx - dishRx, 0, cx + dishRx, 0);
+    brassOuter.addColorStop(0, '#4f3611');
+    brassOuter.addColorStop(0.28, '#e3ba60');
+    brassOuter.addColorStop(0.55, '#b8882e');
+    brassOuter.addColorStop(0.84, '#f0ce7c');
+    brassOuter.addColorStop(1, '#3e290b');
+    ctx.fillStyle = brassOuter;
+    ctx.beginPath();
+    ctx.ellipse(cx, holderY + 0.012 * s, dishRx, dishRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#6f4e18';
+    ctx.beginPath();
+    ctx.ellipse(cx, holderY + 0.004 * s, dishRx * 0.90, dishRy * 0.72, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,236,184,0.65)';
+    ctx.lineWidth = Math.max(0.9, 0.0045 * s);
+    ctx.stroke();
+
+    // Cream beeswax pillar body
+    const cw = 0.088 * s, ch = 0.195 * s, cTop = holderY - ch + 0.006 * s;
+    const waxGrad = ctx.createLinearGradient(cx - cw / 2, 0, cx + cw / 2, 0);
+    waxGrad.addColorStop(0, '#c8b693');
+    waxGrad.addColorStop(0.25, '#f6ecda');
+    waxGrad.addColorStop(0.55, '#efe2c7');
+    waxGrad.addColorStop(0.86, '#dac7a2');
+    waxGrad.addColorStop(1, '#a99573');
+    ctx.fillStyle = waxGrad;
+    ctx.beginPath();
+    ctx.roundRect(cx - cw / 2, cTop, cw, ch, Math.max(2, 0.01 * s));
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120,96,64,0.38)';
+    ctx.lineWidth = Math.max(0.8, 0.004 * s);
+    ctx.stroke();
+
+    // Warm translucent subsurface glow near the top of the wax pillar
+    const topGlow = ctx.createRadialGradient(cx, cTop + 0.018 * s, 1, cx, cTop + 0.025 * s, cw * 0.92);
+    topGlow.addColorStop(0, 'rgba(255, 204, 102, 0.78)');
+    topGlow.addColorStop(0.55, 'rgba(255, 168, 66, 0.28)');
+    topGlow.addColorStop(1, 'rgba(255, 160, 50, 0)');
+    ctx.fillStyle = topGlow;
+    ctx.fillRect(cx - cw / 2, cTop, cw, ch * 0.48);
+
+    // Melted wax rim & glowing liquid pool on top
+    ctx.fillStyle = '#fff3d1';
+    ctx.beginPath();
+    ctx.ellipse(cx, cTop + 0.004 * s, cw * 0.50, Math.max(2.5, 0.013 * s), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f5bd5c';
+    ctx.beginPath();
+    ctx.ellipse(cx, cTop + 0.005 * s, cw * 0.34, Math.max(1.8, 0.0085 * s), 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sculpted melted wax drips down the front face
+    ctx.fillStyle = '#fcf4e3';
+    [
+      [-0.24, 0.068, 0.012],
+      [0.06, 0.044, 0.010],
+      [0.28, 0.088, 0.011]
+    ].forEach(([ox, len, rad]) => {
+      const dx = cx + ox * cw, r = Math.max(1.5, rad * s), hLen = len * s;
+      ctx.beginPath();
+      ctx.roundRect(dx - r * 0.75, cTop + 0.008 * s, r * 1.5, hLen, r);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(dx, cTop + 0.008 * s + hLen, r * 0.92, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Small dark curved cotton wick
+    const wickBaseY = cTop + 0.003 * s, wickTopY = wickBaseY - 0.022 * s;
+    ctx.strokeStyle = '#1c1917';
+    ctx.lineWidth = Math.max(1.2, 0.006 * s);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx, wickBaseY);
+    ctx.quadraticCurveTo(cx + 0.006 * s, (wickBaseY + wickTopY) * 0.5, cx + 0.002 * s, wickTopY);
+    ctx.stroke();
+
+    // Small teardrop candle flame + warm ambient halo
+    const flameBaseY = wickTopY + 0.004 * s;
+    const flameH = 0.072 * s, flameW = 0.024 * s;
+    const flameCy = flameBaseY - flameH * 0.42;
+
+    const haloR = Math.max(16, 0.19 * s);
+    const halo = ctx.createRadialGradient(cx, flameCy, 1, cx, flameCy, haloR);
+    halo.addColorStop(0, 'rgba(255, 240, 178, 0.85)');
+    halo.addColorStop(0.28, 'rgba(255, 172, 62, 0.42)');
+    halo.addColorStop(0.65, 'rgba(245, 118, 28, 0.13)');
+    halo.addColorStop(1, 'rgba(245, 110, 20, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, flameCy, haloR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer amber/orange teardrop mantle
+    ctx.beginPath();
+    ctx.moveTo(cx, flameBaseY - flameH);
+    ctx.bezierCurveTo(cx + flameW * 1.15, flameBaseY - flameH * 0.42, cx + flameW, flameBaseY, cx, flameBaseY);
+    ctx.bezierCurveTo(cx - flameW, flameBaseY, cx - flameW * 1.15, flameBaseY - flameH * 0.42, cx, flameBaseY - flameH);
+    ctx.closePath();
+    const outerFlame = ctx.createLinearGradient(cx, flameBaseY, cx, flameBaseY - flameH);
+    outerFlame.addColorStop(0, '#f59e0b');
+    outerFlame.addColorStop(0.55, '#fbbf24');
+    outerFlame.addColorStop(1, '#f97316');
+    ctx.fillStyle = outerFlame;
+    ctx.fill();
+
+    // Subtle cool blue base around the wick
+    ctx.fillStyle = 'rgba(59, 130, 246, 0.72)';
+    ctx.beginPath();
+    ctx.ellipse(cx, flameBaseY - flameH * 0.11, flameW * 0.44, flameH * 0.12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hot white-yellow inner core
+    ctx.fillStyle = '#fffef0';
+    ctx.beginPath();
+    ctx.moveTo(cx, flameBaseY - flameH * 0.68);
+    ctx.bezierCurveTo(cx + flameW * 0.56, flameBaseY - flameH * 0.34, cx + flameW * 0.44, flameBaseY - flameH * 0.12, cx, flameBaseY - flameH * 0.12);
+    ctx.bezierCurveTo(cx - flameW * 0.44, flameBaseY - flameH * 0.12, cx - flameW * 0.56, flameBaseY - flameH * 0.34, cx, flameBaseY - flameH * 0.68);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
   }
 
   function renderViewfinder(opt) {
@@ -4532,7 +4802,8 @@
       moreBadge.textContent = `${moreSceneCount} on`;
       moreBadge.classList.toggle('hidden', moreSceneCount === 0);
     }
-    const lensMonCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.snapshotA ? 1 : 0) + (state.blades !== 0 ? 1 : 0) + (state.aspect !== '1.7778' ? 1 : 0);
+    const dollyActive = Math.abs(state.camXTarget) > 0.01 || Math.abs(state.camYTarget) > 0.01;
+    const lensMonCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.snapshotA ? 1 : 0) + (state.blades !== 0 ? 1 : 0) + (state.aspect !== '1.7778' ? 1 : 0) + (dollyActive ? 1 : 0);
     const lensBadge = document.getElementById('lensMonBadge');
     if (lensBadge) {
       lensBadge.textContent = `${lensMonCount} on`;
@@ -5232,7 +5503,7 @@
       type: 'reflection',
       title: 'CML Debate: Why Anamorphic “Feels” Shallower & VFX Blur',
       prompt: 'Switch Anamorphic 2.0× on with the Night Sky & Stars backdrop (∞) and inspect out-of-focus star shapes. Explain (a) why cinematographers experience shallower DoF with anamorphic lenses even though vertical DoF equals spherical f, and (b) what “ellipses of confusion” require during VFX compositing.',
-      preset: { sensorId: 's35', focalMm: 50, ap: 2.0, focusM: 2.8, heroM: 2.8, fgM: 1.2, bgM: 18, lighting: 'twilight', infBg: 'stars', anamorphic: true, squeeze: 2.0 },
+      preset: { sensorId: 's35', focalMm: 50, ap: 2.0, focusM: 2.8, heroM: 2.8, fgM: 1.2, bgM: 18, lighting: 'golden', infBg: 'stars', anamorphic: true, squeeze: 2.0 },
       hint: 'Compare what focal length gives the horizontal width of a 25 mm spherical lens, and notice the 2:1 vertical stretch on out-of-focus pinpoint lights.',
       modelAnswer: '(a) Because 2× anamorphic captures double the horizontal width, DPs step up to longer focal lengths (e.g., 50 mm instead of 25 mm, or 180 mm instead of 100 mm for close-ups) to fill the frame — that longer focal length is what narrows DoF. (b) Out-of-focus highlights stretch vertically into 2:1 “ellipses of confusion” on screen (4× on the squeezed negative). CG/VFX elements look noticeably fake if composited with ordinary circular defocus.',
       faqSection: 'ref-cml-anamorphic'
