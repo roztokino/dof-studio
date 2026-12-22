@@ -885,21 +885,21 @@
           </div>
           <input id="focusSlider" type="range" min="0" max="1000" step="1" class="w-full" />
           <!-- Manual Left/Right & Up/Down position sliders (shown when moving an item!) -->
-          <div id="xPosRow" class="hidden adv-only space-y-0.5">
+          <div id="xPosRow" class="hidden adv-only rounded-md border border-[var(--border)] px-2 py-1.5 space-y-1">
+            <div class="flex justify-between items-center text-xs text-[var(--muted-foreground)] font-medium">
+              <span>← Left</span>
+              <span class="font-semibold text-[var(--foreground)]">Horizontal</span>
+              <span>Right →</span>
+            </div>
             <input id="xPosSlider" type="range" min="-100" max="100" step="1" value="0" class="w-full" aria-label="Horizontal position left to right" />
-            <div class="flex justify-between text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
-              <span>Left</span>
-              <span>Horizontal: <span id="xPosVal">0.00 m</span></span>
-              <span>Right</span>
-            </div>
           </div>
-          <div id="yPosRow" class="hidden adv-only space-y-0.5">
-            <input id="yPosSlider" type="range" min="-100" max="100" step="1" value="0" class="w-full" aria-label="Vertical position down to up" />
-            <div class="flex justify-between text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
-              <span>Down</span>
-              <span>Vertical: <span id="yPosVal">0.00 m</span></span>
-              <span>Up</span>
+          <div id="yPosRow" class="hidden adv-only rounded-md border border-[var(--border)] px-2 py-1.5 space-y-1">
+            <div class="flex justify-between items-center text-xs text-[var(--muted-foreground)] font-medium">
+              <span>↓ Down</span>
+              <span class="font-semibold text-[var(--foreground)]">Vertical</span>
+              <span>Up ↑</span>
             </div>
+            <input id="yPosSlider" type="range" min="-100" max="100" step="1" value="0" class="w-full" aria-label="Vertical position down to up" />
           </div>
           <div class="flex flex-wrap gap-1" id="fdTargetChips">
             <button data-fd-target="fg" class="px-2 py-0.5 rounded border text-xs btn-idle transition-colors">FG</button>
@@ -1421,7 +1421,7 @@
     focal: { title: 'Focal Length', plain: 'Distance from lens center to sensor when focused on the horizon. Shorter = wider view; longer = tighter optical zoom.', formula: 'Measured in mm (50 mm ≈ natural on Full Frame)', live: (opt) => opt.anamorphic ? `Now: ${opt.f} mm V / ${opt.fHoriz.toFixed(1)} mm H equiv.` : `Now: ${opt.f} mm (${Math.round(opt.fEq)} mm FF equiv.)` },
     subjectDist: { title: 'Focus & Element Distances', plain: 'Focus Distance sets where the lens is razor sharp. Moving closer shrinks DoF rapidly; focusing farther expands DoF toward the horizon.', formula: 'Toggle “Focus” vs “Distance (Move Item)” below.', live: (opt) => `Focus: ${fmtDist(state.focusM)} · DoF: ${fmtDist(opt.dofM)}` },
     focusRingMode: { title: 'Focus Mode (Turn Focus Ring)', plain: 'Moves ONLY the camera’s sharp focus plane — objects stay in place so you can watch them fall in and out of sharpness.', formula: 'Click FG, Subj, BG, H, or ∞ to snap focus.', live: () => `Lens focus: ${fmtDist(state.focusM)}` },
-    elementDistMode: { title: 'Distance Mode (Move Item)', plain: 'Moves the selected item (FG, Subj, or BG) along the 100 m avenue — AND reveals Left↔Right and Down↕Up sliders to nudge its horizontal and vertical position!', formula: 'Pick FG, Subj, or BG, then slide Depth, X, or Y.', live: () => `${state.selectedElement.toUpperCase()}: z=${fmtDist(getElementDist(state.selectedElement))}, x=${getElementX(state.selectedElement).toFixed(2)} m, y=${getElementY(state.selectedElement).toFixed(2)} m` },
+    elementDistMode: { title: 'Distance Mode (Move Item)', plain: 'Moves the selected item (FG, Subj, or BG) along the 100 m avenue — AND reveals Left↔Right and Down↕Up sliders to nudge its horizontal and vertical position!', formula: 'Pick FG, Subj, or BG, then slide Depth, Horizontal, or Vertical.', live: () => `${state.selectedElement.toUpperCase()}: ${fmtDist(getElementDist(state.selectedElement))}` },
     deOverlap: { title: 'De-Overlap (One-Shot Horizontal Arrange)', plain: 'Computes real-world Left / Center / Right positions (in metres) so BG, Subject, and FG no longer overlap in your current frame — then leaves them fixed so the Focal Length slider stays 100% optically honest!', formula: 'One-time X nudge (never stretches during zoom).', live: () => `BG x=${state.bgX.toFixed(2)}m · Subj x=${state.heroX.toFixed(2)}m · FG x=${state.fgX.toFixed(2)}m` },
     resetView: { title: 'Reset View (Auto-Frame for Current Lens)', plain: 'Resets FG, Subject, and BG distances AND horizontal spacing so all three items sit clearly visible inside the current sensor and focal length, with focus placed on the Subject.', formula: 'Preserves your sensor, focal length, and f-stop.', live: () => `Hero ${fmtDist(state.heroM)} · FG ${fmtDist(state.fgM)} · BG ${fmtDist(state.bgM)}` },
     infBackground: { title: 'Infinity (∞) Backdrop', plain: 'Changes what sits at optical infinity behind the entire scene — photorealistic clouds, a full-width line-pair test target, a giant Siemens star, or a night sky filled with sharp coloured pinpoint stars.', formula: 'Blur at ∞ = f² ÷ [N × (s − f)]', live: (opt) => `Active: ${state.infBg} · CoC@∞ ${(opt.cocAtInfMm * 1000).toFixed(0)} µm` },
@@ -4226,11 +4226,9 @@
       document.getElementById('focusVal').textContent = fmtDist(state.focusM);
       document.getElementById('fdStatusLine').textContent = `Focus Ring → ${fmtDist(state.focusM)} (items fixed)`;
     } else {
-      const names = { fg: 'FG Prop', hero: 'Subject', bg: 'BG Marker' }, curD = getElementDist(state.selectedElement), curX = getElementX(state.selectedElement), curY = getElementY(state.selectedElement);
+      const names = { fg: 'FG Prop', hero: 'Subject', bg: 'BG Marker' }, curD = getElementDist(state.selectedElement);
       document.getElementById('distLabel').textContent = `${names[state.selectedElement]} Distance`;
       document.getElementById('focusVal').textContent = fmtDist(curD);
-      document.getElementById('xPosVal').textContent = `${curX >= 0 ? '+' : ''}${curX.toFixed(2)} m`;
-      document.getElementById('yPosVal').textContent = `${curY >= 0 ? '+' : ''}${curY.toFixed(2)} m`;
       document.getElementById('fdStatusLine').textContent = `Moving ${names[state.selectedElement]} (Focus ${fmtDist(state.focusM, true)})`;
     }
     document.querySelectorAll('#fdTargetChips button').forEach(b => {
@@ -4496,7 +4494,14 @@
     document.getElementById('apertureSlider').addEventListener('input', (e) => { state.apIdx = parseInt(e.target.value, 10); state.activePreset = null; renderAll(); });
 
     document.getElementById('fdModeFocus').addEventListener('click', () => { state.fdMode = 'focus'; syncControlsFromState(); renderAll(); });
-    document.getElementById('fdModeDist').addEventListener('click', () => { state.fdMode = 'dist'; syncControlsFromState(); renderAll(); });
+    document.getElementById('fdModeDist').addEventListener('click', () => {
+      if (state.fdMode === 'focus' && !state.rackAnimId) {
+        if (Math.abs(state.focusM - state.fgM) < 0.08) state.selectedElement = 'fg';
+        else if (Math.abs(state.focusM - state.heroM) < 0.08) state.selectedElement = 'hero';
+        else if (Math.abs(state.focusM - state.bgM) < 0.15) state.selectedElement = 'bg';
+      }
+      state.fdMode = 'dist'; syncControlsFromState(); renderAll();
+    });
     document.getElementById('focusSlider').addEventListener('input', (e) => {
       if (state.rackAnimId) { cancelAnimationFrame(state.rackAnimId); state.rackAnimId = null; }
       const d = sliderToDist(parseFloat(e.target.value));
@@ -4520,8 +4525,13 @@
     });
     document.querySelectorAll('#fdTargetChips button').forEach(btn => btn.addEventListener('click', () => {
       const tgt = btn.dataset.fdTarget;
-      if (state.fdMode === 'focus') { const opt = computeOptics(), map = { fg: state.fgM, hero: state.heroM, bg: state.bgM, hyperfocal: opt.H_m, inf: 10000 }; state.activePreset = null; pullFocusTo(map[tgt], 680); }
-      else if (tgt === 'fg' || tgt === 'hero' || tgt === 'bg') { state.selectedElement = tgt; syncControlsFromState(); renderAll(); }
+      if (state.fdMode === 'focus') {
+        const opt = computeOptics(), map = { fg: state.fgM, hero: state.heroM, bg: state.bgM, hyperfocal: opt.H_m, inf: 10000 };
+        if (tgt === 'fg' || tgt === 'hero' || tgt === 'bg') state.selectedElement = tgt;
+        state.activePreset = null; pullFocusTo(map[tgt], 680);
+      } else if (tgt === 'fg' || tgt === 'hero' || tgt === 'bg') {
+        state.selectedElement = tgt; syncControlsFromState(); renderAll();
+      }
     }));
 
     document.getElementById('lightingSelect').addEventListener('change', (e) => { state.lighting = e.target.value; renderAll(); });
@@ -4613,6 +4623,7 @@
         if (hr.bx0 !== undefined && x >= hr.bx0 && x <= hr.bx1 && y >= hr.by0 && y <= hr.by1) {
           targetDist = hr.dist;
           targetLabel = `${hr.label} · ${fmtDist(hr.dist, true)}`;
+          if (hr.id === 'fg' || hr.id === 'hero' || hr.id === 'bg') state.selectedElement = hr.id;
           break;
         }
       }
