@@ -782,14 +782,12 @@
               <button id="anaLearnBtn" class="px-1.5 py-0.5 rounded border text-xs btn-idle transition-colors" aria-label="Read CML anamorphic lens debate">Learn more</button>
             </div>
 
-            <!-- Continuous Slanted Focus / Depth Target -->
+            <!-- Continuous Receding Depth Target -->
             <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md surface-sub">
               <span class="font-medium whitespace-nowrap" data-term="depthTarget" tabindex="0">Depth Target</span>
-              <select id="depthTargetSelect" class="rounded px-1.5 py-0.5 text-xs" aria-label="Continuous slanted focus and depth target">
-                <option value="ruler" selected>Slanted Metric Ruler</option>
-                <option value="fence">Receding Picket Fence</option>
+              <select id="depthTargetSelect" class="rounded px-1.5 py-0.5 text-xs" aria-label="Continuous receding depth target">
+                <option value="fence" selected>Receding Picket Fence</option>
                 <option value="wall">Check / Brick Wall</option>
-                <option value="both">Ruler + Fence</option>
                 <option value="off">Off</option>
               </select>
             </label>
@@ -1465,9 +1463,9 @@
     presets: { title: 'Example Presets (Teaching Scenarios)', plain: 'One-click starting-point setups — not browser history or saved tabs. Picking one loads a matched sensor, lens, lighting mood, and test targets to illustrate a specific concept right away. Tweak any slider and the preset clears automatically.', formula: '8 curated setups for classroom exploration.', live: () => { const p = PRESETS.find(x => x.id === state.activePreset); return p ? `Active: ${p.label}` : 'Custom setup (no preset active)'; } },
     hintsHelp: { title: 'Glossary Hints Toggle', plain: 'Hide popovers during classroom quizzes, or keep them On while learning.', formula: 'Hover (desktop) · Tap (mobile) · Esc (close)', live: () => state.hintsOn ? 'ON' : 'OFF' },
     themeToggle: { title: 'Colour Scheme (Dyslexia / Light / VGA)', plain: 'Dyslexia (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. Light keeps the classic bright studio look. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'dyslexia' ? 'Active: Dyslexia-Friendly (BDA)' : state.uiTheme === 'light' ? 'Active: Light Studio' : 'Active: VGA High-Contrast (AAA)' },
-    depthTarget: { title: 'Slanted Focus / Depth Target', plain: 'A continuous surface stretching straight through the focus plane (from ~0.8 m to 14–16 m) so you can watch razor-sharp detail melt smoothly into near and far blur — far easier to read than isolated flat cutouts!', formula: 'Sliced into depth strips blurred per local z.', live: () => `Active: ${state.depthTarget}` },
+    depthTarget: { title: 'Receding Depth Target', plain: 'A continuous receding surface (picket fence or check/brick wall from ~0.9 m to 16 m) stretching straight through the focus plane so you can watch crisp detail melt smoothly into near and far blur.', formula: 'Sliced into depth strips blurred per local z.', live: () => `Active: ${state.depthTarget}` },
     parallaxPeek: { title: 'Motion Parallax Peek (← / ● / →)', plain: 'Slides the virtual camera slightly left or right (±0.42 m) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving your brain a natural 3D depth cue.', formula: 'Screen shift ∝ (x − camX) ÷ z', live: () => Math.abs(state.camX) < 0.02 ? 'Centered (0.00 m)' : `Shifted ${state.camX > 0 ? 'right' : 'left'} (${state.camX > 0 ? '+' : ''}${state.camX.toFixed(2)} m)` },
-    uiMode: { title: 'Base / Advanced / Study Mode', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks presets, slanted depth targets, parallax peek, test charts, Anamorphic, Peaking, and Hero Height. Study opens the self-guided worksheet & challenge generator alongside all controls so you can learn by doing and export a printable PDF.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Worksheet (self-guided)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
+    uiMode: { title: 'Base / Advanced / Study Mode', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks presets, receding depth targets, parallax peek, test charts, Anamorphic, Peaking, and Hero Height. Study opens the self-guided worksheet & challenge generator alongside all controls so you can learn by doing and export a printable PDF.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Worksheet (self-guided)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
   };
 
   // =========================================================
@@ -1486,7 +1484,7 @@
     units: 'm', stopMode: 'f', cocMode: '1500', customCocUm: 29,
     blades: 0, aspect: '1.7778', lockFraming: false, lockedHeroHeightFraction: 0.56,
     anamorphic: false, squeeze: 2.0,
-    depthTarget: 'ruler', camX: 0, camXTarget: 0, camAnimId: null,
+    depthTarget: 'fence', camX: 0, camXTarget: 0, camAnimId: null,
     peaking: false, peakingStyle: 'outline', peakingColor: 'magenta',
     lighting: 'daylight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue',
     infBg: 'sky', // 'sky' | 'linepairs' | 'siemens' | 'stars'
@@ -2207,8 +2205,8 @@
       else drawPlaneWithBlur(ctx, w, h, dpr, blurPxFor(item.z), state.peaking && (Math.abs(item.z - state.bgM) < 1.2 || (showLines && (item.z === 36 || item.z === 75))), inFocus(item.z), sq, item.draw);
     });
 
-    // 4b. Continuous Slanted Focus / Depth Targets (sliced far-to-near and blurred per local z!)
-    const dtMode = state.depthTarget || 'ruler';
+    // 4b. Continuous Receding Depth Targets (sliced far-to-near and blurred per local z!)
+    const dtMode = state.depthTarget || 'fence';
     const bgIsSolidWall = state.bgType === 'bokehwall' || state.bgType === 'siemens' || state.bgType === 'linepair';
     const maxTargetZ = bgIsSolidWall ? Math.max(2.0, Math.min(16.0, state.bgM - 0.35)) : 16.0;
     const targetStops = [0.85, 1.0, 1.18, 1.38, 1.62, 1.9, 2.25, 2.68, 3.2, 3.85, 4.65, 5.6, 6.8, 8.2, 10.0, 12.0, 14.0, 16.0];
@@ -2218,13 +2216,9 @@
       c.closePath();
     };
     if (dtMode !== 'off') {
-      const drawRuler = dtMode === 'ruler' || dtMode === 'both';
-      const drawFence = dtMode === 'fence' || dtMode === 'both';
+      const drawFence = dtMode === 'fence';
       const drawWall  = dtMode === 'wall';
-      const rulerMaxZ = Math.min(14.0, maxTargetZ);
-      const rulerXAt = (z) => 0.48 + (z - 0.85) * 0.145;
       const wallX = -1.78;
-      const labelZs = [1, 1.5, 2, 3, 4, 6, 8, 10, 12, 14];
 
       for (let i = targetStops.length - 2; i >= 0; i--) {
         const z0 = targetStops[i], z1 = targetStops[i + 1];
@@ -2235,68 +2229,7 @@
         const segPeaking = state.peaking && inFocus(zMid);
 
         drawPlaneWithBlur(ctx, w, h, dpr, bPx, segPeaking, inFocus(zMid), sq, (c) => {
-          // A) Slanted Metric Calibration Ramp (low along floor, unobstructed by Hero/FG!)
-          if (drawRuler && z0 < rulerMaxZ) {
-            const rz1 = Math.min(zz1, rulerMaxZ);
-            const x0 = rulerXAt(z0), x1 = rulerXAt(rz1);
-            const hTop = 0.34, tiltX = 0.22;
-            const pBL = proj(x0, 0, z0), pBR = proj(x1, 0, rz1);
-            const pTR = proj(x1 + tiltX, hTop, rz1), pTL = proj(x0 + tiltX, hTop, z0);
-
-            // Grounded contact shadow strip
-            const sh0 = proj(x0 + 0.08, 0, z0), sh1 = proj(x1 + 0.08, 0, rz1);
-            const sh2 = proj(x1 + 0.34, 0, rz1), sh3 = proj(x0 + 0.34, 0, z0);
-            c.fillStyle = pal.shadow;
-            quadPoly(c, [sh0, sh1, sh2, sh3]); c.fill();
-
-            // White matte card face
-            c.fillStyle = pal.darkScene ? '#e2e8f0' : '#f8fafc';
-            quadPoly(c, [pBL, pBR, pTR, pTL]); c.fill();
-
-            // Fine alternating calibration stripes every 0.12 m (vertical + diagonal chevron)
-            const step = 0.12;
-            const firstTick = Math.ceil(z0 / step) * step;
-            for (let tz = firstTick; tz < rz1; tz += step) {
-              const tzEnd = Math.min(rz1, tz + step * 0.5);
-              const tx0 = rulerXAt(tz), tx1 = rulerXAt(tzEnd);
-              const isHalf = Math.abs((tz * 2) - Math.round(tz * 2)) < 0.08;
-              const isMeter = Math.abs(tz - Math.round(tz)) < 0.07;
-              c.fillStyle = isMeter ? '#dc2626' : isHalf ? '#1e40af' : '#0f172a';
-              const topFrac = isMeter ? 0.96 : isHalf ? 0.72 : 0.44;
-              quadPoly(c, [
-                proj(tx0, 0.02, tz),
-                proj(tx1, 0.02, tzEnd),
-                proj(tx1 + tiltX * topFrac, hTop * topFrac, tzEnd),
-                proj(tx0 + tiltX * topFrac, hTop * topFrac, tz)
-              ]);
-              c.fill();
-            }
-
-            // Crisp top & bottom border frame
-            c.strokeStyle = '#0f172a';
-            c.lineWidth = Math.max(0.8, 0.015 * pBL.s);
-            quadPoly(c, [pBL, pBR, pTR, pTL]); c.stroke();
-
-            // Readable metre numerals anchored right on the ramp
-            for (const mz of labelZs) {
-              if (mz < z0 || mz >= rz1) continue;
-              const mp = proj(rulerXAt(mz) + tiltX * 0.78, hTop * 0.80, mz);
-              const fPx = Math.max(8, Math.min(20, 0.125 * mp.s));
-              if (fPx < 8.5) continue;
-              c.save();
-              c.font = `800 ${fPx.toFixed(1)}px ui-monospace, SFMono-Regular, monospace`;
-              c.textAlign = 'center'; c.textBaseline = 'middle';
-              const txt = `${mz}m`;
-              const tw = c.measureText(txt).width + 4;
-              c.fillStyle = 'rgba(255,255,255,0.92)';
-              c.fillRect(mp.x - tw / 2, mp.y - fPx * 0.62, tw, fPx * 1.24);
-              c.fillStyle = '#0f172a';
-              c.fillText(txt, mp.x, mp.y);
-              c.restore();
-            }
-          }
-
-          // B) Continuous Receding Picket Fence (left side)
+          // A) Continuous Receding Picket Fence (left side)
           if (drawFence) {
             const p0b = proj(wallX, 0, z0), p1b = proj(wallX, 0, zz1);
             const railCol = pal.darkScene ? '#64748b' : '#cbd5e1';
