@@ -692,7 +692,7 @@
               <span class="text-[var(--muted-foreground)] font-medium">Hero Subject</span>
               <select id="subjectSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
                 <option value="female" selected>Portrait — Female</option>
-                <option value="male">Portrait — Male</option>
+                <option value="male">Young Man w/ Skateboard</option>
                 <option value="chart">Siemens Star (Large)</option>
                 <option value="linepair">Line-Pair Chart (Large)</option>
                 <option value="camera">Cinema Camera Rig</option>
@@ -1395,9 +1395,9 @@
       lesson: 'Large Siemens stars and wide vertical/horizontal line-pair targets at FG, Subject, BG, and ∞ isolate optical sharpness and f/16–f/22 diffraction softening.'
     },
     {
-      id: 'portrait_m', label: 'Male Portrait', sensor: 'ff', focal: 85, ap: 1.4, focus: 3.0, hero: 3.0, fg: 1.3, bg: 16.0,
-      lighting: 'golden', fgType: 'glass', subjectType: 'male', bgType: 'bokehwall', hfPattern: 'leds', ana: false, squeeze: 2.0,
-      lesson: 'Detailed 2.5D shading, stubble texture, glasses, hair strands, and catchlights make millimetre-thin f/1.4 focus planes unmistakable.'
+      id: 'portrait_m', label: 'Skater Portrait', sensor: 'ff', focal: 85, ap: 1.4, focus: 3.0, hero: 3.0, fg: 1.3, bg: 16.0,
+      lighting: 'golden', fgType: 'none', subjectType: 'male', bgType: 'bokehwall', hfPattern: 'leds', ana: false, squeeze: 2.0,
+      lesson: 'Swept hair strands, eye catchlights, overshirt seams, tee stripes, and the skateboard’s deck graphic, maple plies, trucks, and urethane wheels make millimetre-thin f/1.4 focus planes unmistakable.'
     },
     {
       id: 'rack', label: 'Rack Focus', sensor: 's35', focal: 75, ap: 2.0, focus: 1.35, hero: 3.8, fg: 1.35, bg: 18.0,
@@ -2309,8 +2309,9 @@
       }
       const hs = heroAnchor.s * heroScale;
       const hwHalf = Math.max(30, (state.subjectType === 'chart' || state.subjectType === 'linepair' ? 0.78 : 0.34) * hs);
+      const hwRight = state.subjectType === 'male' ? Math.max(hwHalf, 0.50 * hs) : hwHalf;
       const hTopY = Math.min(heroMid.y - 0.32 * hs, heroAnchor.y - 1.76 * hs);
-      state.hitRegions.push({ id: 'hero', label: 'Subj', dist: state.heroM, x: heroMid.x, y: heroMid.y, r: Math.max(30, 0.34 * hs), bx0: heroAnchor.x - hwHalf, by0: hTopY, bx1: heroAnchor.x + hwHalf, by1: heroAnchor.y + 8 });
+      state.hitRegions.push({ id: 'hero', label: 'Subj', dist: state.heroM, x: heroMid.x, y: heroMid.y, r: Math.max(30, 0.34 * hs), bx0: heroAnchor.x - hwHalf, by0: hTopY, bx1: heroAnchor.x + hwRight, by1: heroAnchor.y + 8 });
       if (state.bgType !== 'sweep' && state.bgType !== 'bokehwall') {
         const bgTopY = proj(state.bgX, 1.8 + state.bgY, state.bgM).y;
         const bgBotY = proj(state.bgX, state.bgY, state.bgM).y;
@@ -2686,103 +2687,606 @@
     });
   }
 
-  // ---- DETAILED 2.5D / 3D-SHADED MALE HERO PORTRAIT ----
+  // ---- DETAILED 2.5D YOUNG MAN WITH SKATEBOARD ----
   function drawMaleFigure(ctx, anchor, pal, haze = 0, isSecondary = false) {
     const s = anchor.s, cx = anchor.x, footY = anchor.y;
-    if (1.78 * s < 10) return;
+    if (1.76 * s < 10) return;
+    const fine = !isSecondary && s > 28;
 
-    ctx.fillStyle = pal.shadow; ctx.beginPath(); ctx.ellipse(cx + 0.16 * s, footY + 0.01 * s, 0.43 * s, 0.065 * s, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Shoes
-    ctx.fillStyle = '#18181b';
-    ctx.beginPath(); ctx.ellipse(cx - 0.10 * s, footY - 0.02 * s, 0.07 * s, 0.032 * s, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 0.10 * s, footY - 0.02 * s, 0.07 * s, 0.032 * s, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Trousers
-    const lg = ctx.createLinearGradient(cx - 0.16 * s, 0, cx + 0.16 * s, 0);
-    lg.addColorStop(0, '#334155'); lg.addColorStop(0.5, '#1e293b'); lg.addColorStop(1, '#090d16');
-    ctx.fillStyle = lg;
+    // Ground cast shadow (shifted slightly right when holding skateboard)
+    ctx.fillStyle = pal.shadow;
     ctx.beginPath();
-    ctx.moveTo(cx - 0.155 * s, footY - 0.74 * s); ctx.lineTo(cx - 0.145 * s, footY - 0.03 * s);
-    ctx.lineTo(cx - 0.03 * s, footY - 0.03 * s); ctx.lineTo(cx, footY - 0.56 * s);
-    ctx.lineTo(cx + 0.03 * s, footY - 0.03 * s); ctx.lineTo(cx + 0.145 * s, footY - 0.03 * s);
-    ctx.lineTo(cx + 0.155 * s, footY - 0.74 * s); ctx.closePath(); ctx.fill();
+    ctx.ellipse(cx + (isSecondary ? 0.12 : 0.18) * s, footY + 0.01 * s, (isSecondary ? 0.36 : 0.44) * s, 0.058 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Tailored 2.5D jacket
-    const cg = ctx.createLinearGradient(cx - 0.27 * s, 0, cx + 0.27 * s, 0);
-    cg.addColorStop(0, pal.coatLight || '#3b4a61'); cg.addColorStop(0.55, pal.coat); cg.addColorStop(1, '#0b1120');
-    ctx.fillStyle = cg;
-    ctx.beginPath();
-    ctx.moveTo(cx - 0.175 * s, footY - 0.72 * s);
-    ctx.lineTo(cx - 0.255 * s, footY - 1.04 * s);
-    ctx.quadraticCurveTo(cx - 0.285 * s, footY - 1.38 * s, cx - 0.13 * s, footY - 1.44 * s);
-    ctx.lineTo(cx + 0.13 * s, footY - 1.44 * s);
-    ctx.quadraticCurveTo(cx + 0.285 * s, footY - 1.38 * s, cx + 0.255 * s, footY - 1.04 * s);
-    ctx.lineTo(cx + 0.175 * s, footY - 0.72 * s); ctx.closePath(); ctx.fill();
-
-    // Fine vertical pinstripe texture (high-frequency DoF indicator!)
-    if (!isSecondary && s > 40) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = 1;
-      for (let k = -4; k <= 4; k++) {
-        ctx.beginPath(); ctx.moveTo(cx + k * 0.048 * s, footY - 1.34 * s); ctx.lineTo(cx + k * 0.04 * s, footY - 0.75 * s); ctx.stroke();
-      }
-    }
-
-    // Crisp shirt V, striped tie & pocket square
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath(); ctx.moveTo(cx - 0.08 * s, footY - 1.44 * s); ctx.lineTo(cx, footY - 1.14 * s); ctx.lineTo(cx + 0.08 * s, footY - 1.44 * s); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#b91c1c';
-    ctx.beginPath(); ctx.moveTo(cx - 0.02 * s, footY - 1.43 * s); ctx.lineTo(cx + 0.02 * s, footY - 1.43 * s); ctx.lineTo(cx + 0.028 * s, footY - 1.18 * s); ctx.lineTo(cx, footY - 1.14 * s); ctx.lineTo(cx - 0.028 * s, footY - 1.18 * s); ctx.closePath(); ctx.fill();
-    if (!isSecondary) {
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx + 0.09 * s, footY - 1.24 * s, 0.075 * s, 0.024 * s);
-    }
-
-    ctx.strokeStyle = pal.rimA; ctx.lineWidth = Math.max(1.4, 0.018 * s);
-    ctx.beginPath(); ctx.moveTo(cx - 0.24 * s, footY - 1.06 * s); ctx.quadraticCurveTo(cx - 0.28 * s, footY - 1.38 * s, cx - 0.12 * s, footY - 1.44 * s); ctx.stroke();
-    ctx.strokeStyle = pal.rimB;
-    ctx.beginPath(); ctx.moveTo(cx + 0.24 * s, footY - 1.06 * s); ctx.quadraticCurveTo(cx + 0.28 * s, footY - 1.38 * s, cx + 0.12 * s, footY - 1.44 * s); ctx.stroke();
-
-    // Neck & Head
-    ctx.fillStyle = pal.skin; ctx.fillRect(cx - 0.06 * s, footY - 1.50 * s, 0.12 * s, 0.09 * s);
-    const headY = footY - 1.62 * s, headR = 0.128 * s;
-    const hg = ctx.createRadialGradient(cx - headR * 0.32, headY - headR * 0.25, headR * 0.1, cx, headY, headR * 1.14);
-    hg.addColorStop(0, pal.skinLight); hg.addColorStop(0.58, pal.skin); hg.addColorStop(1, pal.skinDark);
-    ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(cx, headY, headR * 0.86, headR * 1.05, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Subtle beard / stubble shading on lower jaw
-    if (!isSecondary) {
-      ctx.fillStyle = 'rgba(30,22,18,0.22)';
-      ctx.beginPath(); ctx.ellipse(cx, headY + headR * 0.44, headR * 0.68, headR * 0.56, 0, 0.1, Math.PI - 0.1); ctx.fill();
-    }
-
-    // Sculpted short hair
-    ctx.fillStyle = '#181412';
-    ctx.beginPath(); ctx.arc(cx, headY - headR * 0.22, headR * 0.94, Math.PI * 0.90, Math.PI * 2.10); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx - headR * 0.85, headY - headR * 0.45); ctx.quadraticCurveTo(cx, headY - headR * 1.15, cx + headR * 0.88, headY - headR * 0.42); ctx.closePath(); ctx.fill();
-
-    if (headR > 5 && !isSecondary) {
-      const ey = headY - headR * 0.01, ex = headR * 0.34, gr = headR * 0.22;
-      // Eyes + catchlights
-      [-ex, ex].forEach(ox => {
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(cx + ox, ey, headR * 0.12, headR * 0.075, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(cx + ox, ey, Math.max(1, headR * 0.06), 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx + ox - headR * 0.025, ey - headR * 0.025, Math.max(0.6, headR * 0.026), 0, Math.PI * 2); ctx.fill();
-      });
-      // Crisp dark-rimmed glasses (super clear focus indicator!)
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(1.2, headR * 0.055);
+    // Sneakers — high-top canvas skate shoes with vulcanised rubber soles & toe caps
+    const drawSneaker = (sx, dir) => {
+      const sy = footY - 0.012 * s;
+      // Canvas upper
+      ctx.fillStyle = '#1e2430';
       ctx.beginPath();
-      ctx.roundRect(cx - ex - gr, ey - gr * 0.72, gr * 2, gr * 1.42, gr * 0.32);
-      ctx.roundRect(cx + ex - gr, ey - gr * 0.72, gr * 2, gr * 1.42, gr * 0.32);
-      ctx.moveTo(cx - ex + gr, ey); ctx.lineTo(cx + ex - gr, ey); ctx.stroke();
-      // Subtle glasses lens glare
-      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = Math.max(0.8, headR * 0.025);
-      ctx.beginPath(); ctx.moveTo(cx - ex - gr * 0.45, ey - gr * 0.35); ctx.lineTo(cx - ex - gr * 0.05, ey + gr * 0.25); ctx.stroke();
-      // Brows
-      ctx.strokeStyle = '#1f1814'; ctx.lineWidth = Math.max(1, headR * 0.08);
-      ctx.beginPath(); ctx.moveTo(cx - ex - headR * 0.18, ey - headR * 0.24); ctx.lineTo(cx - ex + headR * 0.16, ey - headR * 0.22);
-      ctx.moveTo(cx + ex - headR * 0.16, ey - headR * 0.22); ctx.lineTo(cx + ex + headR * 0.18, ey - headR * 0.24); ctx.stroke();
+      ctx.moveTo(sx - 0.048 * s, sy - 0.095 * s);
+      ctx.lineTo(sx + 0.048 * s, sy - 0.095 * s);
+      ctx.lineTo(sx + (dir > 0 ? 0.088 : 0.054) * s, sy - 0.032 * s);
+      ctx.lineTo(sx - (dir < 0 ? 0.088 : 0.054) * s, sy - 0.032 * s);
+      ctx.closePath();
+      ctx.fill();
+      // White vulcanised sole + foxing stripe
+      ctx.fillStyle = '#f1efe9';
+      ctx.beginPath();
+      ctx.roundRect(sx - (dir < 0 ? 0.09 : 0.055) * s, sy - 0.034 * s, 0.145 * s, 0.032 * s, 0.01 * s);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(sx - (dir < 0 ? 0.088 : 0.053) * s, sy - 0.025 * s, 0.141 * s, Math.max(1, 0.006 * s));
+      // Toe cap & crisp white laces
+      if (fine) {
+        ctx.fillStyle = '#f1efe9';
+        ctx.beginPath();
+        ctx.ellipse(sx + dir * 0.068 * s, sy - 0.038 * s, 0.024 * s, 0.015 * s, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = Math.max(0.8, 0.007 * s);
+        for (let i = 0; i < 3; i++) {
+          const ly = sy - (0.056 + i * 0.013) * s;
+          ctx.beginPath();
+          ctx.moveTo(sx - 0.018 * s + dir * 0.01 * s, ly);
+          ctx.lineTo(sx + 0.022 * s + dir * 0.01 * s, ly);
+          ctx.stroke();
+        }
+      }
+    };
+    drawSneaker(cx - 0.105 * s, -1);
+    drawSneaker(cx + 0.105 * s, 1);
+
+    // Relaxed cuffed indigo jeans (2.5D cylindrical shading per leg)
+    const drawLeg = (xOuter, xInner, xAnkleO, xAnkleI, lightSide) => {
+      const xMin = Math.min(xOuter, xInner), xMax = Math.max(xOuter, xInner);
+      const dg = ctx.createLinearGradient(cx + xMin * s, 0, cx + xMax * s, 0);
+      if (lightSide === 'L') {
+        dg.addColorStop(0, '#446284'); dg.addColorStop(0.45, '#2b425c'); dg.addColorStop(1, '#162436');
+      } else {
+        dg.addColorStop(0, '#182638'); dg.addColorStop(0.55, '#2b425c'); dg.addColorStop(1, '#111c2b');
+      }
+      ctx.fillStyle = dg;
+      ctx.beginPath();
+      ctx.moveTo(cx + xOuter * s, footY - 0.78 * s);
+      ctx.lineTo(cx + xInner * s, footY - 0.78 * s);
+      ctx.lineTo(cx + xAnkleI * s, footY - 0.10 * s);
+      ctx.lineTo(cx + xAnkleO * s, footY - 0.10 * s);
+      ctx.closePath();
+      ctx.fill();
+      // Turned-up lighter selvedge cuff
+      ctx.fillStyle = '#6c8bb0';
+      const cL = Math.min(xAnkleO, xAnkleI), cW = Math.abs(xAnkleO - xAnkleI);
+      ctx.fillRect(cx + (cL - 0.004) * s, footY - 0.125 * s, (cW + 0.008) * s, 0.032 * s);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = Math.max(0.7, 0.006 * s);
+      ctx.beginPath();
+      ctx.moveTo(cx + (cL - 0.004) * s, footY - 0.125 * s);
+      ctx.lineTo(cx + (cL + cW + 0.004) * s, footY - 0.125 * s);
+      ctx.stroke();
+    };
+    drawLeg(-0.155, -0.012, -0.142, -0.044, 'L');
+    drawLeg(0.155, 0.012, 0.142, 0.044, 'R');
+    // Pelvis / hip join shading
+    ctx.fillStyle = '#243850';
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.155 * s, footY - 0.80 * s);
+    ctx.lineTo(cx + 0.155 * s, footY - 0.80 * s);
+    ctx.lineTo(cx + 0.145 * s, footY - 0.67 * s);
+    ctx.quadraticCurveTo(cx, footY - 0.60 * s, cx - 0.145 * s, footY - 0.67 * s);
+    ctx.closePath();
+    ctx.fill();
+    // Subtle outer seam & belt detail
+    if (fine) {
+      ctx.fillStyle = '#2b1e16';
+      ctx.fillRect(cx - 0.152 * s, footY - 0.812 * s, 0.304 * s, 0.030 * s);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(cx - 0.021 * s, footY - 0.815 * s, 0.042 * s, 0.036 * s);
+      ctx.fillStyle = '#2b1e16';
+      ctx.fillRect(cx - 0.011 * s, footY - 0.806 * s, 0.022 * s, 0.018 * s);
     }
-    if (haze > 0.02) applyHaze(ctx, pal, haze * 0.7, cx - 0.3 * s, footY - 1.78 * s, 0.6 * s, 1.78 * s);
+
+    // Back relaxed sleeves (behind torso/skateboard)
+    const jacketBase = isSecondary ? (pal.coat || '#334155') : '#2e4e59';
+    const jacketLight = isSecondary ? (pal.coatLight || '#475569') : '#457180';
+    const jacketDark = isSecondary ? '#172130' : '#1b3038';
+
+    // Right arm (viewer's left) — relaxed down by his side with natural hand
+    const rArmG = ctx.createLinearGradient(cx - 0.27 * s, 0, cx - 0.17 * s, 0);
+    rArmG.addColorStop(0, jacketLight); rArmG.addColorStop(0.55, jacketBase); rArmG.addColorStop(1, jacketDark);
+    ctx.fillStyle = rArmG;
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.195 * s, footY - 1.325 * s);
+    ctx.quadraticCurveTo(cx - 0.265 * s, footY - 1.27 * s, cx - 0.268 * s, footY - 1.04 * s);
+    ctx.quadraticCurveTo(cx - 0.262 * s, footY - 0.90 * s, cx - 0.238 * s, footY - 0.785 * s);
+    ctx.lineTo(cx - 0.175 * s, footY - 0.79 * s);
+    ctx.quadraticCurveTo(cx - 0.19 * s, footY - 0.96 * s, cx - 0.175 * s, footY - 1.16 * s);
+    ctx.closePath();
+    ctx.fill();
+    // Cuff & relaxed right hand
+    ctx.fillStyle = jacketDark;
+    ctx.fillRect(cx - 0.242 * s, footY - 0.812 * s, 0.068 * s, 0.026 * s);
+    const rHandG = ctx.createRadialGradient(cx - 0.215 * s, footY - 0.76 * s, 0.005 * s, cx - 0.205 * s, footY - 0.74 * s, 0.055 * s);
+    rHandG.addColorStop(0, pal.skinLight); rHandG.addColorStop(0.6, pal.skin); rHandG.addColorStop(1, pal.skinDark);
+    ctx.fillStyle = rHandG;
+    ctx.beginPath();
+    ctx.ellipse(cx - 0.205 * s, footY - 0.745 * s, 0.029 * s, 0.048 * s, -0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx - 0.178 * s, footY - 0.755 * s, 0.014 * s, 0.025 * s, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Left upper arm (viewer's right) — hanging normally when secondary, tucked behind board when hero
+    const lArmG = ctx.createLinearGradient(cx + 0.17 * s, 0, cx + 0.27 * s, 0);
+    lArmG.addColorStop(0, jacketDark); lArmG.addColorStop(0.45, jacketBase); lArmG.addColorStop(1, jacketLight);
+    ctx.fillStyle = lArmG;
+    if (isSecondary) {
+      ctx.beginPath();
+      ctx.moveTo(cx + 0.195 * s, footY - 1.325 * s);
+      ctx.quadraticCurveTo(cx + 0.265 * s, footY - 1.27 * s, cx + 0.268 * s, footY - 1.04 * s);
+      ctx.lineTo(cx + 0.238 * s, footY - 0.79 * s);
+      ctx.lineTo(cx + 0.175 * s, footY - 0.795 * s);
+      ctx.lineTo(cx + 0.175 * s, footY - 1.16 * s);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(cx + 0.185 * s, footY - 1.325 * s);
+      ctx.quadraticCurveTo(cx + 0.265 * s, footY - 1.28 * s, cx + 0.262 * s, footY - 1.06 * s);
+      ctx.lineTo(cx + 0.175 * s, footY - 1.05 * s);
+      ctx.lineTo(cx + 0.165 * s, footY - 1.20 * s);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Torso — warm cream crew-neck tee under open slate-teal overshirt jacket
+    const teeG = ctx.createLinearGradient(cx - 0.11 * s, 0, cx + 0.11 * s, 0);
+    teeG.addColorStop(0, '#eae3d6'); teeG.addColorStop(0.45, '#faf6ef'); teeG.addColorStop(1, '#d8cfc0');
+    ctx.fillStyle = teeG;
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.125 * s, footY - 1.365 * s);
+    ctx.lineTo(cx + 0.125 * s, footY - 1.365 * s);
+    ctx.lineTo(cx + 0.135 * s, footY - 0.79 * s);
+    ctx.lineTo(cx - 0.135 * s, footY - 0.79 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Retro minimalist chest stripe print (crisp horizontal focus target!)
+    if (!isSecondary) {
+      const sy0 = footY - 1.21 * s, sh = 0.022 * s, sw = 0.145 * s;
+      ctx.fillStyle = '#d95d39'; ctx.fillRect(cx - sw / 2, sy0, sw, sh);
+      ctx.fillStyle = '#e8a838'; ctx.fillRect(cx - sw / 2, sy0 + sh * 1.35, sw, sh);
+      ctx.fillStyle = '#2a7b88'; ctx.fillRect(cx - sw / 2, sy0 + sh * 2.7, sw, sh);
+    }
+
+    // Open overshirt left panel
+    const jpL = ctx.createLinearGradient(cx - 0.21 * s, 0, cx - 0.05 * s, 0);
+    jpL.addColorStop(0, jacketLight); jpL.addColorStop(0.65, jacketBase); jpL.addColorStop(1, jacketDark);
+    ctx.fillStyle = jpL;
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.205 * s, footY - 1.32 * s);
+    ctx.quadraticCurveTo(cx - 0.145 * s, footY - 1.365 * s, cx - 0.068 * s, footY - 1.368 * s);
+    ctx.lineTo(cx - 0.064 * s, footY - 0.77 * s);
+    ctx.lineTo(cx - 0.175 * s, footY - 0.77 * s);
+    ctx.quadraticCurveTo(cx - 0.195 * s, footY - 1.04 * s, cx - 0.205 * s, footY - 1.32 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Open overshirt right panel
+    const jpR = ctx.createLinearGradient(cx + 0.05 * s, 0, cx + 0.21 * s, 0);
+    jpR.addColorStop(0, jacketDark); jpR.addColorStop(0.45, jacketBase); jpR.addColorStop(1, jacketLight);
+    ctx.fillStyle = jpR;
+    ctx.beginPath();
+    ctx.moveTo(cx + 0.068 * s, footY - 1.368 * s);
+    ctx.quadraticCurveTo(cx + 0.145 * s, footY - 1.365 * s, cx + 0.205 * s, footY - 1.32 * s);
+    ctx.quadraticCurveTo(cx + 0.195 * s, footY - 1.04 * s, cx + 0.175 * s, footY - 0.77 * s);
+    ctx.lineTo(cx + 0.064 * s, footY - 0.77 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle chest pocket, folded collar, placket buttons & seam lines
+    if (fine) {
+      // Left chest flap pocket (viewer's left)
+      ctx.fillStyle = jacketDark;
+      ctx.beginPath();
+      ctx.roundRect(cx - 0.165 * s, footY - 1.21 * s, 0.072 * s, 0.078 * s, 0.006 * s);
+      ctx.fill();
+      ctx.fillStyle = jacketLight;
+      ctx.fillRect(cx - 0.168 * s, footY - 1.215 * s, 0.078 * s, 0.024 * s);
+      // Contrast topstitching & matte buttons down front placket
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = Math.max(0.7, 0.006 * s);
+      ctx.beginPath();
+      ctx.moveTo(cx - 0.074 * s, footY - 1.35 * s); ctx.lineTo(cx - 0.070 * s, footY - 0.775 * s);
+      ctx.moveTo(cx + 0.074 * s, footY - 1.35 * s); ctx.lineTo(cx + 0.070 * s, footY - 0.775 * s);
+      ctx.stroke();
+      ctx.fillStyle = '#e5d5b7';
+      [1.24, 1.12, 1.00, 0.88].forEach(by => {
+        ctx.beginPath(); ctx.arc(cx - 0.076 * s, footY - by * s, Math.max(1.1, 0.0085 * s), 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    // Folded shirt collar
+    ctx.fillStyle = jacketDark;
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.072 * s, footY - 1.372 * s);
+    ctx.lineTo(cx - 0.132 * s, footY - 1.345 * s);
+    ctx.lineTo(cx - 0.088 * s, footY - 1.305 * s);
+    ctx.closePath();
+    ctx.moveTo(cx + 0.072 * s, footY - 1.372 * s);
+    ctx.lineTo(cx + 0.132 * s, footY - 1.345 * s);
+    ctx.lineTo(cx + 0.088 * s, footY - 1.305 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Shoulder rim highlights matching scene lighting
+    ctx.strokeStyle = pal.rimA;
+    ctx.lineWidth = Math.max(1.2, 0.014 * s);
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.20 * s, footY - 1.32 * s);
+    ctx.quadraticCurveTo(cx - 0.145 * s, footY - 1.365 * s, cx - 0.072 * s, footY - 1.368 * s);
+    ctx.stroke();
+    ctx.strokeStyle = pal.rimB;
+    ctx.beginPath();
+    ctx.moveTo(cx + 0.20 * s, footY - 1.32 * s);
+    ctx.quadraticCurveTo(cx + 0.145 * s, footY - 1.365 * s, cx + 0.072 * s, footY - 1.368 * s);
+    ctx.stroke();
+
+    // Neck with soft jaw shadow & cream crew-neck rib
+    const ng = ctx.createLinearGradient(cx - 0.055 * s, 0, cx + 0.055 * s, 0);
+    ng.addColorStop(0, pal.skinLight); ng.addColorStop(0.55, pal.skin); ng.addColorStop(1, pal.skinDark);
+    ctx.fillStyle = ng;
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.056 * s, footY - 1.35 * s);
+    ctx.lineTo(cx - 0.048 * s, footY - 1.46 * s);
+    ctx.lineTo(cx + 0.048 * s, footY - 1.46 * s);
+    ctx.lineTo(cx + 0.056 * s, footY - 1.35 * s);
+    ctx.closePath();
+    ctx.fill();
+    // Soft chin cast shadow onto neck
+    ctx.fillStyle = 'rgba(40,22,14,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(cx, footY - 1.435 * s, 0.052 * s, 0.032 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Ribbed crew-neck edge
+    ctx.strokeStyle = '#d8cfc0';
+    ctx.lineWidth = Math.max(1.4, 0.016 * s);
+    ctx.beginPath();
+    ctx.arc(cx, footY - 1.392 * s, 0.068 * s, 0.35, Math.PI - 0.35);
+    ctx.stroke();
+
+    // Back hair volume behind ears/temples
+    const headY = footY - 1.56 * s, headR = 0.118 * s;
+    ctx.fillStyle = '#1b120d';
+    ctx.beginPath();
+    ctx.ellipse(cx, headY - headR * 0.12, headR * 0.96, headR * 1.02, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ears with subtle inner depth shadow
+    ctx.fillStyle = pal.skin;
+    ctx.beginPath();
+    ctx.ellipse(cx - headR * 0.86, headY + headR * 0.05, headR * 0.13, headR * 0.23, -0.08, 0, Math.PI * 2);
+    ctx.ellipse(cx + headR * 0.86, headY + headR * 0.05, headR * 0.13, headR * 0.23, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = pal.skinDark;
+    ctx.beginPath();
+    ctx.ellipse(cx - headR * 0.85, headY + headR * 0.06, headR * 0.065, headR * 0.125, -0.08, 0, Math.PI * 2);
+    ctx.ellipse(cx + headR * 0.85, headY + headR * 0.06, headR * 0.065, headR * 0.125, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sculpted youthful head (natural cheekbone-to-jaw taper, smooth chin)
+    const hg = ctx.createRadialGradient(cx - headR * 0.28, headY - headR * 0.25, headR * 0.08, cx, headY, headR * 1.2);
+    hg.addColorStop(0, pal.skinLight); hg.addColorStop(0.55, pal.skin); hg.addColorStop(1, pal.skinDark);
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.moveTo(cx, headY - headR * 1.02);
+    ctx.bezierCurveTo(cx + headR * 0.72, headY - headR * 1.02, cx + headR * 0.88, headY - headR * 0.38, cx + headR * 0.84, headY + headR * 0.12);
+    ctx.bezierCurveTo(cx + headR * 0.80, headY + headR * 0.62, cx + headR * 0.44, headY + headR * 1.02, cx, headY + headR * 1.05);
+    ctx.bezierCurveTo(cx - headR * 0.44, headY + headR * 1.02, cx - headR * 0.80, headY + headR * 0.62, cx - headR * 0.84, headY + headR * 0.12);
+    ctx.bezierCurveTo(cx - headR * 0.88, headY - headR * 0.38, cx - headR * 0.72, headY - headR * 1.02, cx, headY - headR * 1.02);
+    ctx.closePath();
+    ctx.fill();
+
+    // Natural subtle facial features (sharpness cues, zero caricature glasses/stubble!)
+    if (headR > 4.5 && !isSecondary) {
+      const ey = headY - headR * 0.02, ex = headR * 0.33;
+      // Soft cheek warmth
+      ctx.fillStyle = 'rgba(210,105,88,0.13)';
+      ctx.beginPath();
+      ctx.ellipse(cx - headR * 0.45, headY + headR * 0.24, headR * 0.18, headR * 0.10, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + headR * 0.45, headY + headR * 0.24, headR * 0.18, headR * 0.10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Eyebrows (natural slight curve)
+      ctx.strokeStyle = '#2d1c13';
+      ctx.lineWidth = Math.max(1.1, headR * 0.085);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - ex - headR * 0.19, ey - headR * 0.22);
+      ctx.quadraticCurveTo(cx - ex, ey - headR * 0.29, cx - ex + headR * 0.17, ey - headR * 0.22);
+      ctx.moveTo(cx + ex - headR * 0.17, ey - headR * 0.22);
+      ctx.quadraticCurveTo(cx + ex, ey - headR * 0.29, cx + ex + headR * 0.19, ey - headR * 0.22);
+      ctx.stroke();
+      // Eyes: sclera + hazel iris + pupil + dual crisp catchlights + upper lid
+      [-ex, ex].forEach(ox => {
+        ctx.fillStyle = '#fdfcfb';
+        ctx.beginPath();
+        ctx.ellipse(cx + ox, ey, headR * 0.145, headR * 0.085, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#5a3d27';
+        ctx.beginPath();
+        ctx.arc(cx + ox, ey, Math.max(1, headR * 0.072), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0e1116';
+        ctx.beginPath();
+        ctx.arc(cx + ox, ey, Math.max(0.7, headR * 0.039), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx + ox - headR * 0.028, ey - headR * 0.028, Math.max(0.6, headR * 0.026), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#241710';
+        ctx.lineWidth = Math.max(0.9, headR * 0.038);
+        ctx.beginPath();
+        ctx.moveTo(cx + ox - headR * 0.155, ey - headR * 0.015);
+        ctx.quadraticCurveTo(cx + ox, ey - headR * 0.11, cx + ox + headR * 0.155, ey - headR * 0.015);
+        ctx.stroke();
+      });
+      // Soft nose bridge highlight + subtle tip shadow
+      ctx.strokeStyle = 'rgba(255,242,232,0.42)';
+      ctx.lineWidth = Math.max(1, headR * 0.065);
+      ctx.beginPath();
+      ctx.moveTo(cx - headR * 0.015, headY - headR * 0.10);
+      ctx.lineTo(cx, headY + headR * 0.22);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(92,50,34,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(cx, headY + headR * 0.26, headR * 0.125, headR * 0.048, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Relaxed friendly smile
+      ctx.strokeStyle = 'rgba(130,60,52,0.78)';
+      ctx.lineWidth = Math.max(1.0, headR * 0.055);
+      ctx.beginPath();
+      ctx.moveTo(cx - headR * 0.22, headY + headR * 0.49);
+      ctx.quadraticCurveTo(cx, headY + headR * 0.60, cx + headR * 0.22, headY + headR * 0.49);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,220,210,0.42)';
+      ctx.beginPath();
+      ctx.ellipse(cx, headY + headR * 0.59, headR * 0.095, headR * 0.024, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Layered textured swept dark-chestnut hair (organic wavy clumps + highlights)
+    const hairG = ctx.createLinearGradient(cx - headR, headY - headR * 1.2, cx + headR, headY - headR * 0.2);
+    hairG.addColorStop(0, '#442c1f'); hairG.addColorStop(0.5, '#2b1b12'); hairG.addColorStop(1, '#160e09');
+    ctx.fillStyle = hairG;
+    ctx.beginPath();
+    ctx.moveTo(cx - headR * 0.88, headY - headR * 0.04);
+    ctx.quadraticCurveTo(cx - headR * 1.06, headY - headR * 0.66, cx - headR * 0.60, headY - headR * 1.08);
+    ctx.quadraticCurveTo(cx - headR * 0.15, headY - headR * 1.38, cx + headR * 0.42, headY - headR * 1.22);
+    ctx.quadraticCurveTo(cx + headR * 1.04, headY - headR * 0.96, cx + headR * 0.96, headY - headR * 0.18);
+    ctx.lineTo(cx + headR * 0.84, headY - headR * 0.02);
+    ctx.lineTo(cx + headR * 0.78, headY - headR * 0.42);
+    // Swept forehead fringe framing eyes naturally
+    ctx.quadraticCurveTo(cx + headR * 0.45, headY - headR * 0.72, cx + headR * 0.05, headY - headR * 0.58);
+    ctx.quadraticCurveTo(cx - headR * 0.32, headY - headR * 0.46, cx - headR * 0.62, headY - headR * 0.62);
+    ctx.quadraticCurveTo(cx - headR * 0.80, headY - headR * 0.44, cx - headR * 0.78, headY - headR * 0.02);
+    ctx.closePath();
+    ctx.fill();
+    // Fine curved hair highlight strands (high-frequency texture)
+    if (!isSecondary && headR > 4) {
+      ctx.strokeStyle = 'rgba(218,176,136,0.34)';
+      ctx.lineWidth = Math.max(0.8, headR * 0.032);
+      ctx.beginPath();
+      ctx.moveTo(cx - headR * 0.56, headY - headR * 0.96);
+      ctx.quadraticCurveTo(cx - headR * 0.12, headY - headR * 1.18, cx + headR * 0.48, headY - headR * 0.88);
+      ctx.moveTo(cx - headR * 0.38, headY - headR * 0.84);
+      ctx.quadraticCurveTo(cx + headR * 0.08, headY - headR * 0.94, cx + headR * 0.56, headY - headR * 0.66);
+      ctx.moveTo(cx - headR * 0.66, headY - headR * 0.72);
+      ctx.quadraticCurveTo(cx - headR * 0.30, headY - headR * 0.76, cx + headR * 0.12, headY - headR * 0.62);
+      ctx.stroke();
+    }
+
+    // ---- SKATEBOARD TUCKED UNDER LEFT ARM (Hero only, crisp graphic + trucks + 4 wheels!) ----
+    if (!isSecondary) {
+      const boardX = cx + 0.290 * s;
+      const boardY = footY - 1.02 * s;
+      const bW = 0.215 * s, bL = 0.80 * s, bR = bW * 0.5;
+      const bAngle = 0.18;
+
+      ctx.save();
+      ctx.translate(boardX, boardY);
+      ctx.rotate(bAngle);
+
+      // Soft drop shadow behind deck against jacket/hip
+      ctx.fillStyle = 'rgba(10,16,28,0.28)';
+      ctx.beginPath();
+      ctx.roundRect(-bW * 0.5 - 0.016 * s, -bL * 0.5 + 0.012 * s, bW, bL, bR);
+      ctx.fill();
+
+      // 7-ply maple edge rim (offset slightly to convey concave deck thickness)
+      ctx.fillStyle = '#c59563';
+      ctx.beginPath();
+      ctx.roundRect(-bW * 0.5 - 0.008 * s, -bL * 0.5 - 0.004 * s, bW + 0.016 * s, bL + 0.008 * s, bR);
+      ctx.fill();
+      ctx.strokeStyle = '#6b4222';
+      ctx.lineWidth = Math.max(0.8, 0.006 * s);
+      ctx.stroke();
+
+      // Clipped graphic underside face
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-bW * 0.5, -bL * 0.5, bW, bL, bR);
+      ctx.clip();
+
+      // Cream vintage base
+      ctx.fillStyle = '#f5efe2';
+      ctx.fillRect(-bW * 0.5, -bL * 0.5, bW, bL);
+
+      // Diagonal retro sunset ribbons across full length
+      ctx.save();
+      ctx.rotate(-0.34);
+      ctx.fillStyle = '#1d6f7a'; ctx.fillRect(-bW * 1.4, -0.19 * s, bW * 2.8, 0.072 * s);
+      ctx.fillStyle = '#f2a631'; ctx.fillRect(-bW * 1.4, -0.105 * s, bW * 2.8, 0.068 * s);
+      ctx.fillStyle = '#df5938'; ctx.fillRect(-bW * 1.4, -0.025 * s, bW * 2.8, 0.076 * s);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(-bW * 1.4, 0.066 * s, bW * 2.8, 0.042 * s);
+      ctx.restore();
+
+      // Crisp upper circular crest emblem (stays clearly visible in 85mm close-ups!)
+      const embY = -0.08 * s, embR = bW * 0.30;
+      ctx.fillStyle = '#111827';
+      ctx.beginPath(); ctx.arc(0, embY, embR, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#f5efe2'; ctx.lineWidth = Math.max(1, 0.009 * s);
+      ctx.beginPath(); ctx.arc(0, embY, embR * 0.80, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#f2a631';
+      ctx.beginPath(); ctx.arc(0, embY - embR * 0.14, embR * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f5efe2';
+      ctx.beginPath();
+      ctx.moveTo(-embR * 0.56, embY + embR * 0.44);
+      ctx.lineTo(-embR * 0.12, embY - embR * 0.02);
+      ctx.lineTo(embR * 0.16, embY + embR * 0.24);
+      ctx.lineTo(embR * 0.34, embY + embR * 0.06);
+      ctx.lineTo(embR * 0.56, embY + embR * 0.44);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fine tail & nose accent bars
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-bW * 0.5, -bL * 0.5 + 0.04 * s, bW, 0.016 * s);
+      ctx.fillRect(-bW * 0.5, bL * 0.5 - 0.056 * s, bW, 0.016 * s);
+
+      // Subtle glossy clear-coat edge sheen across deck
+      const dgSheen = ctx.createLinearGradient(-bW * 0.5, 0, bW * 0.5, 0);
+      dgSheen.addColorStop(0, 'rgba(255,255,255,0.22)');
+      dgSheen.addColorStop(0.28, 'rgba(255,255,255,0)');
+      dgSheen.addColorStop(0.82, 'rgba(15,23,42,0.06)');
+      dgSheen.addColorStop(1, 'rgba(15,23,42,0.22)');
+      ctx.fillStyle = dgSheen;
+      ctx.fillRect(-bW * 0.5, -bL * 0.5, bW, bL);
+      ctx.restore();
+
+      // Deck outline
+      ctx.strokeStyle = '#332215';
+      ctx.lineWidth = Math.max(0.9, 0.006 * s);
+      ctx.beginPath();
+      ctx.roundRect(-bW * 0.5, -bL * 0.5, bW, bL, bR);
+      ctx.stroke();
+
+      // Two brushed-aluminium trucks + 4 cream/coral urethane wheels
+      [-0.225 * s, 0.225 * s].forEach(ty => {
+        // Baseplate + 4 mounting bolts
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.roundRect(-0.036 * s, ty - 0.042 * s, 0.072 * s, 0.084 * s, 0.008 * s);
+        ctx.fill();
+        if (fine) {
+          ctx.fillStyle = '#e2e8f0';
+          [[-0.024, -0.030], [0.024, -0.030], [-0.024, 0.030], [0.024, 0.030]].forEach(([bx, by]) => {
+            ctx.beginPath(); ctx.arc(bx * s, ty + by * s, Math.max(0.9, 0.005 * s), 0, Math.PI * 2); ctx.fill();
+          });
+        }
+        // Tapered metal axle/hanger
+        const tg = ctx.createLinearGradient(0, ty - 0.016 * s, 0, ty + 0.016 * s);
+        tg.addColorStop(0, '#f1f5f9'); tg.addColorStop(0.5, '#94a3b8'); tg.addColorStop(1, '#334155');
+        ctx.fillStyle = tg;
+        ctx.beginPath();
+        ctx.roundRect(-0.118 * s, ty - 0.015 * s, 0.236 * s, 0.030 * s, 0.008 * s);
+        ctx.fill();
+        // Central kingpin urethane bushing
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.arc(0, ty + (ty < 0 ? 0.016 : -0.016) * s, Math.max(1.2, 0.014 * s), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.arc(0, ty + (ty < 0 ? 0.016 : -0.016) * s, Math.max(0.8, 0.007 * s), 0, Math.PI * 2); ctx.fill();
+        // Pair of urethane wheels (sharp focus indicator!)
+        [-0.112 * s, 0.112 * s].forEach(wx => {
+          const wW = 0.036 * s, wH = 0.056 * s;
+          const wg = ctx.createLinearGradient(wx - wW / 2, 0, wx + wW / 2, 0);
+          wg.addColorStop(0, '#fffaf0'); wg.addColorStop(0.6, '#f3e8d2'); wg.addColorStop(1, '#cbbba0');
+          ctx.fillStyle = wg;
+          ctx.beginPath();
+          ctx.roundRect(wx - wW / 2, ty - wH / 2, wW, wH, 0.011 * s);
+          ctx.fill();
+          ctx.strokeStyle = '#7c6f5c';
+          ctx.lineWidth = Math.max(0.7, 0.005 * s);
+          ctx.stroke();
+          // Coral wheel band + tiny steel bearing nut
+          ctx.fillStyle = '#ea580c';
+          ctx.fillRect(wx - wW * 0.42, ty - wH * 0.14, wW * 0.84, wH * 0.28);
+          if (fine) {
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(wx + (wx > 0 ? wW * 0.28 : -wW * 0.46), ty - wH * 0.12, wW * 0.18, wH * 0.24);
+          }
+        });
+      });
+
+      ctx.restore();
+
+      // Left forearm curving cleanly across waist of deck + hand cradling outer rail!
+      // Soft shadow cast onto skateboard graphic
+      ctx.strokeStyle = 'rgba(15,23,42,0.24)';
+      ctx.lineWidth = 0.088 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + 0.182 * s, footY - 1.072 * s);
+      ctx.quadraticCurveTo(cx + 0.275 * s, footY - 1.018 * s, cx + 0.382 * s, footY - 0.992 * s);
+      ctx.stroke();
+
+      // Overshirt forearm sleeve
+      const faG = ctx.createLinearGradient(0, footY - 1.12 * s, 0, footY - 0.97 * s);
+      faG.addColorStop(0, jacketLight); faG.addColorStop(0.6, jacketBase); faG.addColorStop(1, jacketDark);
+      ctx.strokeStyle = faG;
+      ctx.lineWidth = 0.074 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + 0.184 * s, footY - 1.080 * s);
+      ctx.quadraticCurveTo(cx + 0.260 * s, footY - 1.032 * s, cx + 0.335 * s, footY - 1.008 * s);
+      ctx.stroke();
+
+      // Dark sleeve cuff band
+      ctx.strokeStyle = jacketDark;
+      ctx.lineWidth = 0.072 * s;
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      ctx.moveTo(cx + 0.318 * s, footY - 1.014 * s);
+      ctx.lineTo(cx + 0.346 * s, footY - 1.005 * s);
+      ctx.stroke();
+
+      // Seamless wrist skin bridge emerging from cuff
+      ctx.strokeStyle = pal.skin;
+      ctx.lineWidth = 0.050 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + 0.342 * s, footY - 1.006 * s);
+      ctx.lineTo(cx + 0.382 * s, footY - 0.996 * s);
+      ctx.stroke();
+
+      // Natural palm, thumb resting on deck edge, and 4 curled fingers wrapping outer rail
+      const hx = cx + 0.386 * s, hy = footY - 0.995 * s;
+      const lhg = ctx.createRadialGradient(hx - 0.012 * s, hy - 0.012 * s, 0.005 * s, hx, hy, 0.052 * s);
+      lhg.addColorStop(0, pal.skinLight); lhg.addColorStop(0.6, pal.skin); lhg.addColorStop(1, pal.skinDark);
+      ctx.fillStyle = lhg;
+      ctx.beginPath();
+      ctx.ellipse(hx, hy, 0.032 * s, 0.034 * s, 0.16, 0, Math.PI * 2);
+      ctx.fill();
+      // Subtle thumb resting slightly upward along the graphic face
+      ctx.fillStyle = pal.skinLight;
+      ctx.beginPath();
+      ctx.ellipse(hx - 0.018 * s, hy - 0.026 * s, 0.013 * s, 0.022 * s, -0.42, 0, Math.PI * 2);
+      ctx.fill();
+      if (fine) {
+        ctx.fillStyle = pal.skin;
+        ctx.strokeStyle = 'rgba(75,45,30,0.45)';
+        ctx.lineWidth = Math.max(0.55, 0.0045 * s);
+        [[-0.019, 0.023], [-0.006, 0.026], [0.007, 0.025], [0.019, 0.021]].forEach(([fy, fw]) => {
+          ctx.beginPath();
+          ctx.ellipse(hx + 0.018 * s, hy + fy * s, fw * 0.62 * s, 0.0075 * s, 0.16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      }
+      ctx.lineCap = 'butt';
+    }
+
+    if (haze > 0.02) applyHaze(ctx, pal, haze * 0.7, cx - 0.32 * s, footY - 1.78 * s, 0.68 * s, 1.78 * s);
   }
 
   // ---- EXISTING 2.5D ENVIRONMENT HELPERS ----
