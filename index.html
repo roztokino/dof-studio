@@ -353,66 +353,43 @@
     body[data-ui-theme="vga"] #statusBanner { border-color: #ffff66 !important; color: #ffff66 !important; background: #0a140a !important; }
     body[data-ui-theme="dyslexia"] #statusBanner { border-color: #8f4800 !important; color: #8f4800 !important; background: #f3e8cf !important; }
 
-    /* Math & FAQ Modal */
-    #faqModal {
-      position: fixed; inset: 0; z-index: 9500;
-      display: flex; align-items: center; justify-content: center;
-      padding: 16px;
-      background: rgba(0, 0, 0, 0.72);
-    }
-    #faqModal.hidden { display: none !important; }
-    #faqDialog {
-      width: min(880px, 100%);
-      max-height: 90vh;
-      display: flex; flex-direction: column;
-      background-color: var(--t-card);
-      color: var(--t-fg);
-      border: 2px solid var(--t-border-strong);
-      border-radius: 14px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
-      overflow: hidden;
-    }
-    #faqBody {
-      overflow-y: auto;
-      padding: 18px 22px 26px;
-      line-height: 1.6;
-      text-align: left;
-    }
-    #faqBody .faq-eq {
+    /* Unified Study Hub Reference tab styles (replaces #faqModal) */
+    #studyReferenceView .ref-eq {
       background-color: var(--t-pop-formula-bg);
       color: var(--t-pop-formula-fg);
-      border: 1px solid var(--t-border);
+      border: 1px solid var(--t-border-strong);
       border-radius: 8px;
       padding: 8px 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 13px;
       font-weight: 700;
     }
-    body[data-ui-theme="dyslexia"] #faqBody .faq-eq {
+    body[data-ui-theme="dyslexia"] #studyReferenceView .ref-eq {
       font-family: Verdana, Tahoma, "Atkinson Hyperlegible", Arial, sans-serif;
       letter-spacing: 0.03em;
     }
-    body[data-ui-theme="vga"] #faqBody .faq-eq {
+    body[data-ui-theme="vga"] #studyReferenceView .ref-eq {
       font-family: "Cascadia Mono", "Consolas", "Liberation Mono", "DejaVu Sans Mono", "Lucida Console", "SF Mono", "Menlo", "Ubuntu Mono", monospace;
       letter-spacing: 0.02em;
     }
-    #faqBody .faq-example {
+    #studyReferenceView .ref-example {
       background-color: var(--t-sub);
       border-left: 3.5px solid var(--t-accent);
       padding: 8px 12px;
       border-radius: 0 8px 8px 0;
     }
-    #faqBody h3 { color: var(--t-pop-fg); font-weight: 700; }
-    #faqBody table { width: 100%; border-collapse: collapse; }
-    #faqBody th, #faqBody td {
+    #studyReferenceView h4 { color: var(--t-pop-fg); font-weight: 700; }
+    #studyReferenceView table { width: 100%; border-collapse: collapse; }
+    #studyReferenceView th, #studyReferenceView td {
       border: 1px solid var(--t-border);
       padding: 6px 9px;
       text-align: left;
       vertical-align: top;
     }
-    #faqBody th { background-color: var(--t-sub); color: var(--t-pop-fg); font-weight: 700; }
+    #studyReferenceView th { background-color: var(--t-sub); color: var(--t-pop-fg); font-weight: 700; }
+    #studyReferenceView .ref-link { color: var(--t-pop-live); text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
 
-    /* Base vs Advanced vs Study progressive-disclosure mode */
+    /* Base vs Advanced vs Study Hub progressive-disclosure mode */
     body[data-ui-mode="base"] .adv-only { display: none !important; }
     body:not([data-ui-mode="study"]) #studyPanel { display: none !important; }
     #studyPanel input[type="text"],
@@ -544,12 +521,12 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <!-- View Complexity Switch: Base (4 core variables) | Advanced (all tools) | Study (worksheet) -->
+        <!-- View Complexity Switch: Base (4 core variables) | Advanced (all tools) | Study Hub & Reference -->
         <div class="inline-flex items-center gap-1.5">
           <div class="btn-seg-wrap text-xs" role="group" aria-label="Interface mode">
             <button id="modeBaseBtn" class="px-2.5 py-1 transition-colors btn-active" data-term="uiMode" tabindex="0">Base</button>
             <button id="modeAdvBtn" class="px-2.5 py-1 transition-colors btn-idle" data-term="uiMode" tabindex="0">Advanced</button>
-            <button id="modeStudyBtn" class="px-2.5 py-1 transition-colors btn-idle" data-term="uiMode" tabindex="0">Study</button>
+            <button id="modeStudyBtn" class="px-2.5 py-1 transition-colors btn-idle font-semibold" data-term="uiMode" tabindex="0">Study Hub &amp; Reference</button>
           </div>
           <span id="advActiveBadge" class="hidden px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
         </div>
@@ -558,10 +535,6 @@
           <button id="themeDyslexiaBtn" class="px-2.5 py-1 transition-colors btn-active" data-term="themeToggle" tabindex="0">Dyslexia-Friendly</button>
           <button id="themeVgaBtn" class="px-2.5 py-1 transition-colors btn-idle" data-term="themeToggle" tabindex="0">VGA</button>
         </div>
-        <button id="faqOpenBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle flex items-center gap-1.5 transition-colors font-semibold" aria-haspopup="dialog" aria-controls="faqModal" tabindex="0">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          <span>Math &amp; FAQ</span>
-        </button>
         <button id="hintsToggleBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle flex items-center gap-1.5 transition-colors" data-term="hintsHelp" tabindex="0">
           <span id="hintsDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="hintsLabel">Hints: On</span>
@@ -570,24 +543,17 @@
           <button id="unitM" class="px-2.5 py-1 transition-colors btn-active">m</button>
           <button id="unitFt" class="px-2.5 py-1 transition-colors btn-idle">ft</button>
         </div>
-        <div class="btn-seg-wrap text-xs adv-only" role="group" aria-label="Stop Label">
-          <button id="modeF" class="px-2.5 py-1 transition-colors btn-active" data-term="aperture">f/</button>
-          <button id="modeT" class="px-2.5 py-1 transition-colors btn-idle" data-term="tStop">T</button>
-        </div>
-        <button id="pinABtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5 adv-only" data-term="compareA" tabindex="0">
-          <span id="pinADot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span id="pinALabel">Compare (Set A)</span>
-        </button>
       </div>
     </header>
 
-    <!-- Study Panel: Study Guide + Merged Practice (visible in Study mode only) -->
-    <section id="studyPanel" class="surface-card rounded-xl overflow-hidden border border-[var(--border)]" aria-label="Study Guide and Practice">
+    <!-- Study Hub: Unified Guide | Reference | Practice (visible in Study Hub mode) -->
+    <section id="studyPanel" class="surface-card rounded-xl overflow-hidden border border-[var(--border)]" aria-label="Study Hub: Guide, Reference, and Practice">
       <div class="px-3.5 py-2.5 surface-sub border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <h2 class="text-sm font-bold leading-none">Study</h2>
-          <div class="btn-seg-wrap text-xs" role="tablist" aria-label="Study sections">
-            <button id="studyTabGuide" type="button" role="tab" class="px-2.5 py-1 transition-colors btn-active">Study Guide</button>
+          <h2 class="text-sm font-bold leading-none">Study Hub</h2>
+          <div class="btn-seg-wrap text-xs" role="tablist" aria-label="Study Hub sections">
+            <button id="studyTabGuide" type="button" role="tab" class="px-2.5 py-1 transition-colors btn-active">Guide</button>
+            <button id="studyTabRef" type="button" role="tab" class="px-2.5 py-1 transition-colors btn-idle">Reference</button>
             <button id="studyTabPractice" type="button" role="tab" class="px-2.5 py-1 transition-colors btn-idle">Practice</button>
           </div>
           <span id="studyHeaderBadge" class="px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-card">Draft v1</span>
@@ -604,7 +570,7 @@
       </div>
 
       <div id="studyBody" class="p-3.5">
-        <!-- TAB 1: STUDY GUIDE (Preliminary v1) -->
+        <!-- TAB 1: GUIDE (Narrative & Concepts — Study Guide v1) -->
         <div id="studyGuideView" class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)] text-xs">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -791,13 +757,154 @@
             </article>
 
             <div class="rounded-lg surface-sub border border-[var(--border)] p-3 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs text-[var(--muted-foreground)]">Ready to apply these concepts interactively?</span>
-              <button id="studyGoPracticeBtn" type="button" class="px-3 py-1.5 rounded-md text-xs btn-primary-action font-semibold">Continue to Practice →</button>
+              <span class="text-xs text-[var(--muted-foreground)]">Want exact formulas &amp; worked examples, or ready to test yourself?</span>
+              <div class="flex flex-wrap gap-2">
+                <button id="studyGoRefBtn" type="button" class="px-3 py-1.5 rounded-md border text-xs btn-idle font-semibold">Open Formula Reference →</button>
+                <button id="studyGoPracticeBtn" type="button" class="px-3 py-1.5 rounded-md text-xs btn-primary-action font-semibold">Continue to Practice →</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- TAB 2: PRACTICE (Merged Worksheet + Self-Test, grouped by difficulty) -->
+        <!-- TAB 2: REFERENCE (Formulas, Symbols, CML Debates & Quick Tool FAQ — deduplicated!) -->
+        <div id="studyReferenceView" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)] text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-ref-jump="ref-symbols" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">Symbols</button>
+              <button type="button" data-ref-jump="ref-coc" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">CoC &amp; Blur</button>
+              <button type="button" data-ref-jump="ref-hyperfocal" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">Hyperfocal</button>
+              <button type="button" data-ref-jump="ref-limits" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">Near &amp; Far</button>
+              <button type="button" data-ref-jump="ref-pupil" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">Aperture &amp; Ø</button>
+              <button type="button" data-ref-jump="ref-diffraction" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">Diffraction</button>
+              <button type="button" data-ref-jump="ref-fov" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">FOV &amp; Anamorphic</button>
+              <button type="button" data-ref-jump="ref-cml-anamorphic" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">CML: Anamorphic</button>
+              <button type="button" data-ref-jump="ref-tool-faq" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">Tool FAQ</button>
+            </div>
+            <span class="text-[var(--muted-foreground)] italic">Quick lookup for formulas, worked examples &amp; CML threads.</span>
+          </div>
+
+          <div id="studyRefScroll" class="space-y-4 max-h-[460px] overflow-y-auto pr-2 text-xs sm:text-sm leading-relaxed">
+            <article id="ref-symbols" class="space-y-2">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">1. Plain-Language Symbol Decoder</h4>
+              <p class="text-xs sm:text-sm">Every formula below uses the same short letters. Lengths are converted to <strong>millimetres (mm)</strong> first (1 m = 1,000 mm; 1 mm = 1,000 µm). Worked examples use <strong>Full Frame (36 × 24 mm), 50 mm lens, f/2.8, focused at 3.5 m</strong>.</p>
+              <div class="overflow-x-auto text-xs">
+                <table>
+                  <thead>
+                    <tr><th>Symbol</th><th>Name</th><th>Plain-English meaning</th><th>When you make it BIGGER…</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="font-mono font-bold">f</td><td>Focal length (mm)</td><td>Lens “zoom” length (e.g. 24 mm wide, 85 mm telephoto).</td><td>Image zooms in; background blurs faster; DoF gets thinner.</td></tr>
+                    <tr><td class="font-mono font-bold">N</td><td>f-number (aperture)</td><td>How closed the iris is (e.g. f/2.8 is wide open, f/16 is tiny).</td><td>Less light enters; DoF gets deeper; tiny f-stops add diffraction blur.</td></tr>
+                    <tr><td class="font-mono font-bold">c</td><td>Circle of Confusion (mm)</td><td>Biggest tiny blur dot that still looks “sharp enough” on the sensor.</td><td>More of the scene is counted as acceptably sharp (wider DoF).</td></tr>
+                    <tr><td class="font-mono font-bold">s / u</td><td>Focus distance (mm or m)</td><td>Distance from the camera focal plane to where you turned the focus ring.</td><td>Focusing farther away dramatically widens the sharp zone.</td></tr>
+                    <tr><td class="font-mono font-bold">H</td><td>Hyperfocal distance (m)</td><td>Closest focus point that keeps the distant horizon (∞) sharp.</td><td>You need to focus farther away to keep the horizon sharp.</td></tr>
+                    <tr><td class="font-mono font-bold">Dₙ / D_f</td><td>Near / Far sharp limits</td><td>Closest and farthest distances that still look acceptably sharp.</td><td>The gap between them (<strong>D_f − Dₙ</strong>) is your Depth of Field.</td></tr>
+                    <tr><td class="font-mono font-bold">Ø</td><td>Entrance pupil (mm)</td><td>Apparent width of the lens opening when you look into the front glass.</td><td>Larger opening creates bigger, creamier bokeh discs.</td></tr>
+                    <tr><td class="font-mono font-bold">λ</td><td>Wavelength of light</td><td>Colour size of light waves (green ≈ 0.00055 mm = 0.55 µm).</td><td>Fixed for visible light — sets how early diffraction softens fine detail.</td></tr>
+                    <tr><td class="font-mono font-bold">S</td><td>Anamorphic squeeze</td><td>Horizontal compression factor (e.g. 2.0×) stretched wide on playback.</td><td>Wider horizontal view and taller vertical oval bokeh discs.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article id="ref-coc" class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-1">
+                <h4 class="text-sm font-bold">2. Circle of Confusion (c) &amp; Out-of-Focus Blur</h4>
+                <button id="refGoGuideCocBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle">Read concept in Guide →</button>
+              </div>
+              <div class="ref-eq">c ≈ sensor diagonal ÷ 1500 &nbsp;&nbsp;|&nbsp;&nbsp; diagonal = √(width² + height²)</div>
+              <div class="ref-eq">blur d(x) = (|x − s| ÷ x) × [ f² ÷ (N × (s − f)) ]</div>
+              <p class="text-xs sm:text-sm">At the focus distance (<strong>x = s</strong>), blur is zero. Smaller <strong>N</strong> (wider aperture) or larger <strong>f</strong> makes out-of-focus blur grow faster.</p>
+              <div class="ref-example text-xs">
+                <strong>Worked example (50 mm, f/2.8, s = 3.5 m, Full Frame):</strong><br>
+                Diagonal = √(36² + 24²) = <strong>43.27 mm</strong> → <strong>c = 43.27 ÷ 1500 = 0.0288 mm (28.8 µm)</strong>.<br>
+                A background wall at <strong>16 m</strong> blurs to ~<strong>202 µm</strong> (~7× softer than CoC). Horizon stars (∞) blur to <strong>259 µm</strong> (~9× softer).
+              </div>
+            </article>
+
+            <article id="ref-hyperfocal" class="space-y-2">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">3. Hyperfocal Distance (H)</h4>
+              <p class="text-xs sm:text-sm">Focusing at <strong>H</strong> keeps everything from <strong>halfway (H ÷ 2)</strong> to the <strong>horizon (∞)</strong> acceptably sharp. Because <strong>f</strong> is squared, doubling focal length makes <strong>H</strong> roughly four times farther away.</p>
+              <div class="ref-eq">H = f² ÷ (N × c) + f</div>
+              <div class="ref-example text-xs">
+                <strong>Worked example (50 mm, f/2.8, c = 0.0288 mm):</strong><br>
+                H = (50 × 50) ÷ (2.8 × 0.02884) + 50 ≈ 30,955 + 50 = <strong>31.00 m</strong> → sharp from <strong>15.5 m to ∞</strong>.
+              </div>
+            </article>
+
+            <article id="ref-limits" class="space-y-2">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">4. Near Limit (Dₙ), Far Limit (D_f) &amp; Total DoF</h4>
+              <div class="ref-eq">Dₙ = s × (H − f) ÷ (H + s − 2f) &nbsp;&nbsp;|&nbsp;&nbsp; D_f = s × (H − f) ÷ (H − s)</div>
+              <div class="ref-eq">Total DoF = D_f − Dₙ &nbsp;&nbsp;(if s ≥ H, then D_f = ∞!)</div>
+              <p class="text-xs sm:text-sm">Once focus distance <strong>s</strong> reaches <strong>H</strong>, the denominator <strong>(H − s)</strong> hits zero and the far limit reaches infinity (<strong>∞</strong>).</p>
+              <div class="ref-example text-xs">
+                <strong>Worked example (50 mm, f/2.8, s = 3.5 m, H = 31.0 m):</strong><br>
+                Near <strong>Dₙ ≈ 3.15 m</strong> (0.35 m in front) · Far <strong>D_f ≈ 3.94 m</strong> (0.44 m behind).<br>
+                Total DoF = <strong>0.79 m (79 cm)</strong> — split <strong>44.4% front / 55.6% rear</strong>.
+              </div>
+            </article>
+
+            <article id="ref-pupil" class="space-y-2">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">5. Aperture (f-number) &amp; Entrance Pupil (Ø)</h4>
+              <p class="text-xs sm:text-sm">The f-number <strong>N</strong> is the ratio between focal length and apparent iris width (<strong>entrance pupil</strong>), so a smaller f-number means a larger physical opening and bigger bokeh discs.</p>
+              <div class="ref-eq">N = f ÷ Ø &nbsp;&nbsp;→&nbsp;&nbsp; Ø = f ÷ N</div>
+              <div class="ref-example text-xs">
+                <strong>Worked example (50 mm lens):</strong> f/2.8 gives Ø = 50 ÷ 2.8 = <strong>17.9 mm</strong> · f/16 shrinks to 50 ÷ 16 = <strong>3.1 mm</strong> (nearly 6× narrower).
+              </div>
+            </article>
+
+            <article id="ref-diffraction" class="space-y-2">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">6. Airy Disc &amp; Diffraction Softening</h4>
+              <p class="text-xs sm:text-sm">At very small apertures (<strong>f/16–f/22</strong>), light waves diffract through the tiny opening into ringed <strong>Airy discs</strong>. Once the Airy disc exceeds your CoC (<strong>c</strong>), fine detail softens even on the exact focus plane.</p>
+              <div class="ref-eq">Airy diameter d ≈ 2.44 × λ × N &nbsp;&nbsp;(green light λ = 0.00055 mm)</div>
+              <div class="ref-example text-xs">
+                <strong>Worked example (Full Frame c = 28.8 µm):</strong> f/2.8 → d = <strong>3.8 µm</strong> (razor sharp) · f/22 → d = <strong>29.5 µm</strong> (exceeds 28.8 µm; diffraction softening begins).
+              </div>
+            </article>
+
+            <article id="ref-fov" class="space-y-2">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">7. Field of View (FOV), Crop Factor &amp; Anamorphic Squeeze</h4>
+              <div class="ref-eq">FOV = 2 × arctan(sensor side ÷ 2f) &nbsp;&nbsp;|&nbsp;&nbsp; Crop = 43.27 ÷ sensor diagonal</div>
+              <div class="ref-eq">Anamorphic horizontal FOV = 2 × arctan((sensor width × S) ÷ 2f)</div>
+              <p class="text-xs sm:text-sm">Anamorphic front glass squeezes extra horizontal width onto the sensor without altering vertical glass — widening horizontal FOV and stretching bokeh into tall vertical ovals.</p>
+              <div class="ref-example text-xs">
+                <strong>Worked example (50 mm on Full Frame 36 × 24 mm):</strong> Spherical = <strong>39.6° H × 27.0° V</strong> · <strong>2.0× anamorphic</strong> = <strong>71.5° H</strong> (~25 mm width) × <strong>27.0° V</strong>.
+              </div>
+            </article>
+
+            <article id="ref-cml-anamorphic" class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-1">
+                <h4 class="text-sm font-bold">8. CML Debate: Anamorphic Lenses, Oval Bokeh &amp; “Mumps”</h4>
+                <a href="https://www.cinematography.net/edited-pages/AnamorphicEntry.htm" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded border text-xs btn-active no-underline inline-flex items-center gap-1">
+                  <span>Read CML thread</span><span>↗</span>
+                </a>
+              </div>
+              <p class="text-xs sm:text-sm">Contributors on the Cinematography Mailing List (Chris Sargent, Oliver Stapleton, David Mullen ASC, and Jeff Kreines) broke down four behaviours that surprise students moving from spherical to anamorphic lenses:</p>
+              <ul class="list-disc pl-5 space-y-1 text-xs">
+                <li><strong>Why anamorphic “feels” shallower:</strong> A 2× anamorphic lens has the same <em>vertical</em> DoF as a spherical lens of the same focal length <code>f</code>, while capturing twice the horizontal width. DPs step up to longer focal lengths (e.g. 40 mm vs 20 mm, or 180 mm vs 100 mm for close-ups), creating the noticeably shallower DoF.</li>
+                <li><strong>Ellipses of confusion &amp; bokeh shape:</strong> Out-of-focus points stretch twice as tall vertically as horizontally on screen (4× squeezed on the negative before 2× de-squeeze). VFX composites look artificial unless given matching elliptical defocus.</li>
+                <li><strong>“Anamorphic mumps” &amp; focus breathing:</strong> Early CinemaScope designs changed squeeze ratio at close focus, widening actors’ faces. Panavision pushed that error into the out-of-focus background instead, making focus racks visibly “breathe” wide open.</li>
+                <li><strong>Front vs. rear anamorphic &amp; practical limits:</strong> Front-element primes yield classic horizontal blue/cyan flares and strong oval bokeh; rear-adapted zooms lack blue streaks and can yield square-ish highlights. Expect longer minimum focus distances and stopping down near T4 for crisp edges.</li>
+              </ul>
+              <div class="ref-eq">Horizontal equiv. = f ÷ S &nbsp;&nbsp;|&nbsp;&nbsp; Vertical DoF = spherical lens at focal length f</div>
+              <p class="text-xs text-[var(--muted-foreground)]">More CML threads: <a href="https://www.cinematography.net/edited-pages/Anamorphic-or-Super-35.htm" target="_blank" rel="noopener noreferrer" class="ref-link">Anamorphic or Super 35? ↗</a> (ellipses of confusion &amp; VFX) · <a href="https://www.cinematography.net/edited-pages/ClairmontAnamorphicsOn16mm.htm" target="_blank" rel="noopener noreferrer" class="ref-link">Clairmont Anamorphics on 16mm ↗</a> (wide-end limits, MOD, flare/colour quirks).</p>
+            </article>
+
+            <article id="ref-tool-faq" class="space-y-2">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">9. Quick Tool FAQ</h4>
+              <div class="space-y-2 text-xs">
+                <p><strong>Q: Why is there a “Focus” button and a separate “Distance (Move Item)” button?</strong><br>
+                <strong>Focus</strong> turns only the lens focus ring (items stay fixed). <strong>Distance (Move Item)</strong> moves the selected FG, Subject, or BG item in depth or left/right — and reveals the <strong>Hero Height</strong> slider when <strong>Subj</strong> is selected.</p>
+                <p><strong>Q: What does “De-Overlap” do?</strong><br>
+                It nudges FG, Subject, and BG sideways once in real metres so they don’t hide behind each other — then leaves them fixed so changing Focal Length stays optically accurate.</p>
+                <p><strong>Q: Why use Siemens stars and wide line-pair charts?</strong><br>
+                Human faces hide mild softness. Repeating black-and-white stripes and radial wedges reveal tiny focus errors and diffraction softening at <strong>f/16–f/22</strong> immediately.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- TAB 3: PRACTICE (Merged Worksheet + Self-Test, grouped by difficulty) -->
         <div id="studyPracticeView" class="hidden space-y-3">
           <div class="flex flex-wrap items-end gap-2 pb-2.5 border-b border-[var(--border)] text-xs">
             <div class="flex flex-col gap-1">
@@ -822,69 +929,99 @@
     <!-- Main Viewfinder Card + Key Parameters Directly Under Image -->
     <section id="simContainer" class="surface-card rounded-xl overflow-hidden">
 
-      <!-- Scene Elements & Actions Bar (Advanced Mode Only) -->
+      <!-- Scene Elements & Actions Bar (Advanced / Study Hub Modes) -->
       <div class="px-3.5 py-2.5 border-b border-[var(--card-border)] space-y-2 adv-only">
-        <!-- Collapsible Example Presets (collapsed by default to declutter Advanced view) -->
-        <div class="pb-1.5 border-b border-[var(--card-border)]">
-          <div class="flex flex-wrap items-center gap-2">
+        <!-- Row 1: 4 Primary Scene Dropdowns -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+          <label class="flex flex-col gap-1 text-xs min-w-0">
+            <span class="text-[var(--muted-foreground)] font-medium">Lighting</span>
+            <select id="lightingSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
+              <option value="daylight" selected>Bright Daylight</option>
+              <option value="studio">Neutral Studio</option>
+              <option value="golden">Golden Hour</option>
+              <option value="twilight">Twilight Avenue</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs min-w-0">
+            <span class="text-[var(--muted-foreground)] font-medium">Foreground Prop</span>
+            <select id="fgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
+              <option value="linepair" selected>Line-Pair Chart (Large)</option>
+              <option value="siemens">Siemens Star (Large)</option>
+              <option value="clapper">Clapper &amp; Slate</option>
+              <option value="glass">Wine Glass &amp; Bottle</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs min-w-0">
+            <span class="text-[var(--muted-foreground)] font-medium">Hero Subject</span>
+            <select id="subjectSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
+              <option value="female" selected>Portrait — Female</option>
+              <option value="male">Young Man w/ Skateboard</option>
+              <option value="chart">Siemens Star (Large)</option>
+              <option value="linepair">Line-Pair Chart (Large)</option>
+              <option value="camera">Cinema Camera Rig</option>
+              <option value="bust">Classical Bust</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs min-w-0">
+            <span class="text-[var(--muted-foreground)] font-medium">Deep Background</span>
+            <select id="bgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
+              <option value="avenue" selected>City Avenue &amp; Traffic</option>
+              <option value="figure">Human Figure</option>
+              <option value="siemens">Siemens Star Wall (Large)</option>
+              <option value="linepair">Line-Pair Chart Wall (Large)</option>
+              <option value="bokehwall">Bokeh Light Wall</option>
+              <option value="sweep">Clean Studio Sweep</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Row 2: Compact Collapsible Drawer Toggles + Layout Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--card-border)] text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
             <button id="presetToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="presetBody" data-term="presets" tabindex="0">
               <span id="presetCaret" aria-hidden="true">▸</span>
               <span>Example Presets</span>
+              <span id="presetActiveLabel" class="hidden px-1.5 py-0 rounded-full text-[10px] font-medium border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
             </button>
-            <span id="presetActiveLabel" class="hidden px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
+
+            <button id="moreSceneToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="moreSceneBody" tabindex="0">
+              <span id="moreSceneCaret" aria-hidden="true">▸</span>
+              <span>More Scene</span>
+              <span id="moreSceneBadge" class="hidden px-1.5 py-0 rounded-full text-[10px] font-mono border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
+            </button>
+
+            <button id="lensMonToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="lensMonBody" tabindex="0">
+              <span id="lensMonCaret" aria-hidden="true">▸</span>
+              <span>Lens &amp; Monitoring</span>
+              <span id="lensMonBadge" class="hidden px-1.5 py-0 rounded-full text-[10px] font-mono border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
+            </button>
           </div>
-          <div id="presetBody" class="hidden space-y-1.5 pt-2">
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-[200px]" id="presetStrip"></div>
-            <p id="presetLessonNote" class="hidden text-xs text-[var(--muted-foreground)] leading-snug"></p>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="deOverlapBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="deOverlap" tabindex="0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>
+              <span>De-Overlap</span>
+            </button>
+            <button id="resetViewBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="resetView" tabindex="0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>Reset View</span>
+            </button>
           </div>
         </div>
-        <div class="flex flex-wrap items-end justify-between gap-2.5">
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 flex-1 min-w-[260px]">
-            <label class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium">Lighting</span>
-              <select id="lightingSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="daylight" selected>Bright Daylight</option>
-                <option value="studio">Neutral Studio</option>
-                <option value="golden">Golden Hour</option>
-                <option value="twilight">Twilight Avenue</option>
-              </select>
-            </label>
 
-            <label class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium">Foreground Prop</span>
-              <select id="fgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="linepair" selected>Line-Pair Chart (Large)</option>
-                <option value="siemens">Siemens Star (Large)</option>
-                <option value="clapper">Clapper &amp; Slate</option>
-                <option value="glass">Wine Glass &amp; Bottle</option>
-                <option value="none">None</option>
-              </select>
-            </label>
+        <!-- Drawer 1: Example Presets (collapsed by default) -->
+        <div id="presetBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-[200px]" id="presetStrip"></div>
+          <p id="presetLessonNote" class="hidden text-xs text-[var(--muted-foreground)] leading-snug"></p>
+        </div>
 
-            <label class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium">Hero Subject</span>
-              <select id="subjectSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="female" selected>Portrait — Female</option>
-                <option value="male">Young Man w/ Skateboard</option>
-                <option value="chart">Siemens Star (Large)</option>
-                <option value="linepair">Line-Pair Chart (Large)</option>
-                <option value="camera">Cinema Camera Rig</option>
-                <option value="bust">Classical Bust</option>
-              </select>
-            </label>
-
-            <label class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium">Deep Background</span>
-              <select id="bgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="avenue" selected>City Avenue &amp; Traffic</option>
-                <option value="figure">Human Figure</option>
-                <option value="siemens">Siemens Star Wall (Large)</option>
-                <option value="linepair">Line-Pair Chart Wall (Large)</option>
-                <option value="bokehwall">Bokeh Light Wall</option>
-                <option value="sweep">Clean Studio Sweep</option>
-              </select>
-            </label>
-
+        <!-- Drawer 2: More Scene (collapsed by default) -->
+        <div id="moreSceneBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label class="flex flex-col gap-1 text-xs min-w-0">
               <span class="text-[var(--muted-foreground)] font-medium" data-term="infBackground" tabindex="0">Infinity (∞) Backdrop</span>
               <select id="infBgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
@@ -917,26 +1054,11 @@
           </div>
         </div>
 
-        <!-- Secondary Lens / Layout / Monitor Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--card-border)] text-xs">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <!-- Hero Subject Height (0.5–2.5 m, Advanced mode only) -->
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md surface-sub">
-              <label for="heroHeightSlider" class="font-medium whitespace-nowrap" data-term="heroHeight" tabindex="0">Hero Height</label>
-              <input id="heroHeightSlider" type="range" min="0.5" max="2.5" step="0.05" value="1.72" class="w-24" aria-label="Hero Subject height in metres" />
-              <span id="heroHeightVal" class="font-mono tabular-nums font-semibold text-[#2563eb] min-w-[44px] text-right">1.72 m</span>
-            </div>
-            <!-- Smart One-Shot De-Overlap & Reset Buttons -->
-            <button id="deOverlapBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="deOverlap" tabindex="0">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>
-              <span>De-Overlap</span>
-            </button>
-            <button id="resetViewBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="resetView" tabindex="0">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-              <span>Reset View</span>
-            </button>
-
-            <div class="inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-md surface-sub">
+        <!-- Drawer 3: Lens & Monitoring (collapsed by default) -->
+        <div id="lensMonBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Anamorphic -->
+            <div class="inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card">
               <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
                 <input id="anaChk" type="checkbox" class="accent-[#2563eb]" />
                 <span class="font-medium" data-term="anamorphic" tabindex="0">Anamorphic</span>
@@ -948,36 +1070,12 @@
                 <option value="1.5">1.5×</option>
                 <option value="1.3">1.3×</option>
               </select>
-              <button id="anaLearnBtn" class="px-1.5 py-0.5 rounded border text-xs btn-idle transition-colors" aria-label="Read CML anamorphic lens debate">Learn more</button>
+              <button id="anaLearnBtn" class="px-1.5 py-0.5 rounded border text-xs btn-idle transition-colors" aria-label="Read CML anamorphic lens debate in Study Hub Reference">Learn more</button>
             </div>
 
-
-            <!-- 4-Way Camera Dolly (left / right / up / down cross pad) -->
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md surface-sub" role="group" aria-label="Camera Dolly 4-way movement">
-              <span class="font-medium whitespace-nowrap" data-term="parallaxPeek" tabindex="0">Camera Dolly</span>
-              <div class="grid grid-cols-3 gap-0.5 items-center justify-items-center">
-                <span></span>
-                <button id="peekUpBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera up (raise pedestal)" aria-label="Move camera up">↑</button>
-                <span></span>
-                <button id="peekLeftBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera left" aria-label="Move camera left">←</button>
-                <button id="peekCenterBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-active" title="Center camera" aria-label="Center camera">●</button>
-                <button id="peekRightBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera right" aria-label="Move camera right">→</button>
-                <span></span>
-                <button id="peekDownBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera down (lower pedestal)" aria-label="Move camera down">↓</button>
-                <span></span>
-              </div>
-            </div>
-
-            <select id="aspectSelect" class="rounded-md px-2 py-1 text-xs" title="Frame Guides">
-              <option value="native">Native Gate</option>
-              <option value="1.7778" selected>16:9</option>
-              <option value="1.85">1.85:1</option>
-              <option value="2.39">2.39:1 Scope</option>
-              <option value="1.3333">4:3 Classic</option>
-            </select>
-
+            <!-- Iris -->
             <label class="inline-flex items-center gap-1">
-              <span class="text-[var(--muted-foreground)]" data-term="blades" tabindex="0">Iris</span>
+              <span class="text-[var(--muted-foreground)] font-medium" data-term="blades" tabindex="0">Iris</span>
               <select id="bladeSelect" class="rounded-md px-2 py-1 text-xs">
                 <option value="0" selected>Circular</option>
                 <option value="3">3-blade</option>
@@ -986,10 +1084,35 @@
                 <option value="9">9-blade</option>
               </select>
             </label>
+
+            <!-- Frame Guides / Aspect Ratio -->
+            <label class="inline-flex items-center gap-1">
+              <span class="text-[var(--muted-foreground)] font-medium">Frame</span>
+              <select id="aspectSelect" class="rounded-md px-2 py-1 text-xs" title="Frame Guides">
+                <option value="native">Native Gate</option>
+                <option value="1.7778" selected>16:9</option>
+                <option value="1.85">1.85:1</option>
+                <option value="2.39">2.39:1 Scope</option>
+                <option value="1.3333">4:3 Classic</option>
+              </select>
+            </label>
+
+            <!-- Stop Label (f/ | T) moved from header -->
+            <div class="btn-seg-wrap text-xs" role="group" aria-label="Stop Label">
+              <button id="modeF" class="px-2.5 py-1 transition-colors btn-active" data-term="aperture">f/</button>
+              <button id="modeT" class="px-2.5 py-1 transition-colors btn-idle" data-term="tStop">T</button>
+            </div>
+
+            <!-- Compare (Set A) moved from header -->
+            <button id="pinABtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="compareA" tabindex="0">
+              <span id="pinADot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="pinALabel">Compare (Set A)</span>
+            </button>
           </div>
 
+          <!-- Focus Peaking -->
           <div class="flex flex-wrap items-center gap-1.5">
-            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md surface-sub cursor-pointer select-none">
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card cursor-pointer select-none">
               <input id="peakingChk" type="checkbox" class="accent-[#2563eb]" />
               <span class="font-medium" data-term="peaking" tabindex="0">Peaking</span>
             </label>
@@ -1001,6 +1124,25 @@
               </select>
               <div class="flex items-center gap-1" id="peakingSwatches" role="group" aria-label="Peaking colour"></div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Viewfinder Canvas -->
+      <div id="vfWrap" class="relative w-full bg-[#11161f]">
+        <canvas id="viewfinderCanvas" class="w-full cursor-crosshair"></canvas>
+      </div>
+
+      <!-- Image Meta Bar (Export & Full always accessible here across Base, Advanced & Study Hub) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-1.5 border-t border-b border-[var(--card-border)] text-xs text-[var(--muted-foreground)] surface-sub" style="border-left:0;border-right:0;border-radius:0;">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span id="vfMeta" class="font-mono tabular-nums text-[var(--foreground)]"></span>
+          <span>Double-click anywhere on the image to pull focus</span>
+        </div>
+        <div class="flex items-center gap-2.5 flex-wrap font-mono tabular-nums">
+          <span id="vfBgBlur" data-term="cocInf" tabindex="0"></span>
+          <span id="vfDiffNote" data-term="airy" tabindex="0"></span>
+          <div class="flex items-center gap-1.5 font-sans">
             <button id="exportPngBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1" title="Export annotated PNG">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Export</span>
@@ -1011,23 +1153,6 @@
               <span id="fsLabel">Full</span>
             </button>
           </div>
-        </div>
-      </div>
-
-      <!-- Viewfinder Canvas -->
-      <div id="vfWrap" class="relative w-full bg-[#11161f]">
-        <canvas id="viewfinderCanvas" class="w-full cursor-crosshair"></canvas>
-      </div>
-
-      <!-- Image Meta Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-1.5 border-t border-b border-[var(--card-border)] text-xs text-[var(--muted-foreground)] surface-sub" style="border-left:0;border-right:0;border-radius:0;">
-        <div class="flex items-center gap-3 flex-wrap">
-          <span id="vfMeta" class="font-mono tabular-nums text-[var(--foreground)]"></span>
-          <span>Double-click anywhere on the image to pull focus</span>
-        </div>
-        <div class="flex items-center gap-3 flex-wrap font-mono tabular-nums">
-          <span id="vfBgBlur" data-term="cocInf" tabindex="0"></span>
-          <span id="vfDiffNote" data-term="airy" tabindex="0"></span>
         </div>
       </div>
 
@@ -1073,6 +1198,18 @@
               <span>Right →</span>
             </div>
             <input id="xPosSlider" type="range" min="-100" max="100" step="1" value="0" class="w-full" aria-label="Horizontal position left to right" />
+          </div>
+          <!-- Hero Subject Height slider (shown in Distance mode when Subj is selected) -->
+          <div id="heroHeightRow" class="hidden adv-only rounded-md border border-[var(--border)] px-2 py-1.5 space-y-1">
+            <div class="flex justify-between items-center text-xs">
+              <label for="heroHeightSlider" class="font-semibold text-[var(--foreground)]" data-term="heroHeight" tabindex="0">Hero Height</label>
+              <span id="heroHeightVal" class="font-mono tabular-nums font-semibold text-[#2563eb]">1.72 m</span>
+            </div>
+            <input id="heroHeightSlider" type="range" min="0.5" max="2.5" step="0.05" value="1.72" class="w-full" aria-label="Hero Subject height in metres" />
+            <div class="flex justify-between text-[10px] text-[var(--muted-foreground)]">
+              <span>0.50 m</span>
+              <span>2.50 m</span>
+            </div>
           </div>
           <div class="flex flex-wrap gap-1" id="fdTargetChips">
             <button data-fd-target="fg" class="px-2 py-0.5 rounded border text-xs btn-idle transition-colors">FG</button>
@@ -1274,6 +1411,24 @@
           </div>
         </section>
 
+        <section class="adv-only surface-card rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3" role="group" aria-label="Camera Dolly 4-way movement">
+          <div class="min-w-0">
+            <span class="text-xs font-semibold text-[var(--foreground)] block" data-term="parallaxPeek" tabindex="0">Camera Dolly</span>
+            <span class="text-[11px] text-[var(--muted-foreground)] block leading-tight">Shift camera L/R &amp; U/D</span>
+          </div>
+          <div class="grid grid-cols-3 gap-0.5 items-center justify-items-center shrink-0">
+            <span></span>
+            <button id="peekUpBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera up (raise pedestal)" aria-label="Move camera up">↑</button>
+            <span></span>
+            <button id="peekLeftBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera left" aria-label="Move camera left">←</button>
+            <button id="peekCenterBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-active" title="Center camera" aria-label="Center camera">●</button>
+            <button id="peekRightBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera right" aria-label="Move camera right">→</button>
+            <span></span>
+            <button id="peekDownBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera down (lower pedestal)" aria-label="Move camera down">↓</button>
+            <span></span>
+          </div>
+        </section>
+
         <section id="compareCard" class="hidden surface-card rounded-xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-[var(--foreground)] flex items-center gap-1.5">
@@ -1294,169 +1449,6 @@
   </div>
 
   <!-- Solid Opaque Glossary Popover -->
-  <!-- Math & FAQ Documentation Modal -->
-  <div id="faqModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="faqTitle">
-    <div id="faqDialog">
-      <div class="px-5 py-3.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 surface-sub">
-        <div>
-          <h2 id="faqTitle" class="text-base sm:text-lg font-bold leading-tight">Math &amp; FAQ — Depth of Field Explained Simply</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Plain-language guide for photography &amp; cinematography students — no physics degree required.</p>
-        </div>
-        <button id="faqCloseBtn" class="px-3 py-1.5 rounded-md border text-xs btn-active font-bold" tabindex="0">Close (Esc)</button>
-      </div>
-      <div class="px-5 py-2 border-b border-[var(--border)] flex flex-wrap gap-1.5 text-xs surface-sub">
-        <a href="#faq-purpose" class="px-2 py-0.5 rounded border btn-idle no-underline">Purpose</a>
-        <a href="#faq-symbols" class="px-2 py-0.5 rounded border btn-idle no-underline">Symbol Decoder</a>
-        <a href="#faq-coc" class="px-2 py-0.5 rounded border btn-idle no-underline">CoC &amp; Blur</a>
-        <a href="#faq-hyperfocal" class="px-2 py-0.5 rounded border btn-idle no-underline">Hyperfocal</a>
-        <a href="#faq-limits" class="px-2 py-0.5 rounded border btn-idle no-underline">Near &amp; Far</a>
-        <a href="#faq-pupil" class="px-2 py-0.5 rounded border btn-idle no-underline">Aperture &amp; Bokeh</a>
-        <a href="#faq-diffraction" class="px-2 py-0.5 rounded border btn-idle no-underline">Diffraction</a>
-        <a href="#faq-fov" class="px-2 py-0.5 rounded border btn-idle no-underline">FOV &amp; Anamorphic</a>
-        <a href="#cml-anamorphic" class="px-2 py-0.5 rounded border btn-idle no-underline">CML: Anamorphic</a>
-      </div>
-      <div id="faqBody" class="space-y-6 text-sm">
-
-        <section id="faq-purpose" class="space-y-2.5">
-          <h3 class="text-base">1. What is this visualiser for?</h3>
-          <p><strong>Depth of Field Studio</strong> helps you <strong>see</strong> how four camera choices — <strong>focal length</strong>, <strong>focus distance</strong>, <strong>aperture</strong>, and <strong>sensor size</strong> — change which parts of a scene look sharp and which parts turn soft or blurry.</p>
-          <p>Instead of memorising tables, you can move real-world objects along a <strong>1 m to 100 m + ∞</strong> stage, swap in large <strong>Siemens stars</strong>, <strong>line-pair charts</strong>, and <strong>pinpoint stars</strong> to spot tiny sharpness changes, and watch the math update live.</p>
-          <div class="space-y-1.5 text-xs sm:text-sm">
-            <p><strong>Q: Why is there a “Focus” button and a separate “Distance” button?</strong><br>
-            <strong>Focus</strong> only turns the lens focus ring (objects stay put). <strong>Distance</strong> physically moves the Foreground, Subject, or Background item closer, farther, or left/right.</p>
-            <p><strong>Q: What does “De-Overlap” do?</strong><br>
-            It nudges FG, Subject, and BG sideways once in real metres so they don’t hide behind each other — then leaves them fixed so zooming with Focal Length stays optically accurate.</p>
-            <p><strong>Q: Why use Siemens stars and wide line-pair charts?</strong><br>
-            Human faces hide mild softness. Repeating black-and-white stripes and radial wedges lose crisp edges immediately when focus slips or when diffraction kicks in at <strong>f/16–f/22</strong>.</p>
-          </div>
-        </section>
-
-        <section id="faq-symbols" class="space-y-2.5">
-          <h3 class="text-base">2. Plain-Language Symbol Decoder</h3>
-          <p>Every formula below uses the same short letters. Here is what each letter really means:</p>
-          <div class="overflow-x-auto text-xs sm:text-sm">
-            <table>
-              <thead>
-                <tr><th>Symbol</th><th>Name</th><th>What it means in plain English</th><th>When you make it BIGGER…</th></tr>
-              </thead>
-              <tbody>
-                <tr><td><strong>f</strong></td><td>Focal length (mm)</td><td>Lens “zoom” length (e.g. 24 mm wide, 85 mm telephoto).</td><td>Image zooms in; background blurs faster; DoF gets thinner.</td></tr>
-                <tr><td><strong>N</strong></td><td>f-number (aperture)</td><td>How closed the iris is (e.g. f/2.8 is wide open, f/16 is tiny).</td><td>Less light enters; DoF gets deeper; tiny f-stops add diffraction blur.</td></tr>
-                <tr><td><strong>c</strong></td><td>Circle of Confusion (mm)</td><td>Biggest tiny blur dot that still looks “sharp enough” on the sensor.</td><td>More of the scene is counted as acceptably sharp (wider DoF).</td></tr>
-                <tr><td><strong>s</strong></td><td>Focus distance (mm or m)</td><td>Distance from the camera lens to where you turned the focus ring.</td><td>Focusing farther away dramatically widens the sharp zone.</td></tr>
-                <tr><td><strong>H</strong></td><td>Hyperfocal distance (m)</td><td>Closest focus point that keeps the distant horizon (∞) sharp.</td><td>You need to focus farther away to keep the horizon sharp.</td></tr>
-                <tr><td><strong>Dₙ / D_f</strong></td><td>Near / Far sharp limits</td><td>Closest and farthest distances that still look acceptably sharp.</td><td>The gap between them (<strong>D_f − Dₙ</strong>) is your Depth of Field.</td></tr>
-                <tr><td><strong>Ø</strong></td><td>Entrance pupil (mm)</td><td>Apparent width of the lens opening when you look into the front glass.</td><td>Larger opening creates bigger, creamier bokeh discs.</td></tr>
-                <tr><td><strong>λ</strong></td><td>Wavelength of light</td><td>Colour size of light waves (green ≈ 0.00055 mm = 0.55 µm).</td><td>Fixed for visible light — sets how early diffraction softens fine detail.</td></tr>
-                <tr><td><strong>S</strong></td><td>Anamorphic squeeze</td><td>Horizontal compression factor (e.g. 2.0×) stretched wide on playback.</td><td>Wider horizontal view and taller vertical oval bokeh discs.</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)]">Tip: Inside the formulas, all lengths are converted to <strong>millimetres (mm)</strong> first (1 m = 1,000 mm, and 1 mm = 1,000 µm). In our worked examples below, we use a classic setup: <strong>Full Frame sensor (36 × 24 mm), 50 mm lens, f/2.8, focused at 3.5 m (3,500 mm)</strong>.</p>
-        </section>
-
-        <section id="faq-coc" class="space-y-2">
-          <h3 class="text-base">3. Circle of Confusion (c) &amp; Out-of-Focus Blur</h3>
-          <p>Even slightly out-of-focus points turn into small circles on the sensor. As long as a circle is smaller than <strong>c</strong>, your eye accepts it as sharp.</p>
-          <div class="faq-eq">c ≈ sensor diagonal ÷ 1500 &nbsp;&nbsp;|&nbsp;&nbsp; diagonal = √(width² + height²)</div>
-          <p>Once a point is at some distance <strong>x</strong> away from where you focused (<strong>s</strong>), its blur circle diameter is:</p>
-          <div class="faq-eq">blur d(x) = (|x − s| ÷ x) × [ f² ÷ (N × (s − f)) ]</div>
-          <p>Notice that if <strong>x = s</strong> (your focus point), <strong>|x − s| = 0</strong>, so blur is zero. Smaller <strong>N</strong> (wider aperture) or larger <strong>f</strong> makes the blur grow faster.</p>
-          <div class="faq-example text-xs sm:text-sm">
-            <strong>Example (50 mm, f/2.8, focused at 3.5 m on Full Frame):</strong><br>
-            Diagonal = √(36² + 24²) = <strong>43.27 mm</strong> → <strong>c = 43.27 ÷ 1500 = 0.0288 mm (28.8 µm)</strong>.<br>
-            A background wall at <strong>16 m</strong> blurs to about <strong>202 µm</strong> (~7× softer than our sharp limit). Distant horizon stars (∞) blur to <strong>259 µm</strong> (~9× softer).
-          </div>
-        </section>
-
-        <section id="faq-hyperfocal" class="space-y-2">
-          <h3 class="text-base">4. Hyperfocal Distance (H)</h3>
-          <p>Landscape and street shooters use <strong>H</strong> to get the maximum sharp depth possible. If you focus right on <strong>H</strong>, everything from <strong>halfway (H ÷ 2)</strong> all the way to the <strong>horizon (∞)</strong> looks acceptably sharp.</p>
-          <div class="faq-eq">H = f² ÷ (N × c) + f</div>
-          <p>Because <strong>f</strong> is squared (multiplied by itself), doubling your lens focal length makes <strong>H</strong> roughly <strong>four times</strong> farther away!</p>
-          <div class="faq-example text-xs sm:text-sm">
-            <strong>Example (50 mm, f/2.8, c = 0.0288 mm):</strong><br>
-            H = (50 × 50) ÷ (2.8 × 0.02884) + 50 ≈ 30,955 + 50 = <strong>31.00 m</strong>.<br>
-            So if you focus at <strong>31 m</strong>, everything from <strong>15.5 m to ∞</strong> stays acceptably sharp.
-          </div>
-        </section>
-
-        <section id="faq-limits" class="space-y-2">
-          <h3 class="text-base">5. Near Limit (Dₙ), Far Limit (D_f) &amp; Total DoF</h3>
-          <p>These two formulas tell you where the sharp zone starts and ends around your focus point <strong>s</strong>:</p>
-          <div class="faq-eq">Dₙ = s × (H − f) ÷ (H + s − 2f) &nbsp;&nbsp;|&nbsp;&nbsp; D_f = s × (H − f) ÷ (H − s)</div>
-          <div class="faq-eq">Total DoF = D_f − Dₙ &nbsp;&nbsp;(if s ≥ H, then D_f = ∞!)</div>
-          <p>Look at <strong>(H − s)</strong> on the bottom of <strong>D_f</strong>: once your focus distance <strong>s</strong> reaches <strong>H</strong>, the bottom hits zero and the far limit shoots out to infinity (<strong>∞</strong>).</p>
-          <div class="faq-example text-xs sm:text-sm">
-            <strong>Example (50 mm, f/2.8, focused at 3.5 m, H = 31.0 m):</strong><br>
-            Near limit <strong>Dₙ ≈ 3.15 m</strong> (0.35 m in front of your subject).<br>
-            Far limit <strong>D_f ≈ 3.94 m</strong> (0.44 m behind your subject).<br>
-            Total DoF = 3.94 − 3.15 = <strong>0.79 m (79 cm)</strong> — split <strong>44.4% in front / 55.6% behind</strong>!
-          </div>
-        </section>
-
-        <section id="faq-pupil" class="space-y-2">
-          <h3 class="text-base">6. Aperture (f-number) &amp; Entrance Pupil (Ø)</h3>
-          <p>The f-number <strong>N</strong> is a ratio between the lens focal length and the apparent width of the iris opening (<strong>entrance pupil</strong>). That is why a <strong>smaller f-number</strong> means a <strong>bigger hole</strong>.</p>
-          <div class="faq-eq">N = f ÷ Ø &nbsp;&nbsp;→&nbsp;&nbsp; Ø = f ÷ N</div>
-          <p>A bigger physical opening gathers more light and produces physically larger out-of-focus bokeh circles for distant lights and stars.</p>
-          <div class="faq-example text-xs sm:text-sm">
-            <strong>Example (50 mm lens at f/2.8):</strong><br>
-            Ø = 50 ÷ 2.8 = <strong>17.9 mm wide</strong> opening.<br>
-            Stop down to f/16 and the opening shrinks to 50 ÷ 16 = <strong>3.1 mm</strong> — nearly 6× narrower!
-          </div>
-        </section>
-
-        <section id="faq-diffraction" class="space-y-2">
-          <h3 class="text-base">7. Airy Disc &amp; Diffraction Softening</h3>
-          <p>Closing the iris way down (like <strong>f/16–f/22</strong>) deepens DoF, but there is a trade-off: light waves squeeze through the tiny hole and spread out into tiny blurry rings called an <strong>Airy disc</strong>. Once the Airy disc grows larger than your CoC limit (<strong>c</strong>), even your focused subject starts losing crisp fine lines.</p>
-          <div class="faq-eq">Airy diameter d ≈ 2.44 × λ × N &nbsp;&nbsp;(green light λ = 0.00055 mm)</div>
-          <div class="faq-example text-xs sm:text-sm">
-            <strong>Example (Full Frame c = 28.8 µm):</strong><br>
-            At <strong>f/2.8</strong>: d = 2.44 × 0.55 × 2.8 = <strong>3.8 µm</strong> — tiny compared to 28.8 µm (razor sharp!).<br>
-            At <strong>f/22</strong>: d = 2.44 × 0.55 × 22 = <strong>29.5 µm</strong> — slightly <em>larger</em> than 28.8 µm (diffraction softening begins!).
-          </div>
-        </section>
-
-        <section id="faq-fov" class="space-y-2">
-          <h3 class="text-base">8. Field of View (FOV), Crop Factor &amp; Anamorphic Squeeze</h3>
-          <p>FOV tells you how wide an angle your lens sees, measured in degrees. Smaller sensors “crop” the centre of the image, making the same lens look tighter.</p>
-          <div class="faq-eq">FOV = 2 × arctan(sensor side ÷ 2f) &nbsp;&nbsp;|&nbsp;&nbsp; Crop = 43.27 ÷ sensor diagonal</div>
-          <p>With an <strong>anamorphic lens</strong> (squeeze <strong>S</strong>), the front glass packs extra horizontal width onto the sensor without changing the vertical glass — so horizontal FOV widens while vertical DoF stays the same and bokeh stretches into tall ovals.</p>
-          <div class="faq-eq">Anamorphic horizontal FOV = 2 × arctan((sensor width × S) ÷ 2f)</div>
-          <div class="faq-example text-xs sm:text-sm">
-            <strong>Example (50 mm on Full Frame 36 × 24 mm):</strong><br>
-            Normal spherical lens: <strong>39.6° wide × 27.0° tall</strong>.<br>
-            Switch on <strong>2.0× anamorphic</strong>: horizontal view jumps to <strong>71.5° wide</strong> (like a 25 mm wide lens sideways!) while vertical stays <strong>27.0° tall</strong>.
-          </div>
-        </section>
-
-        <section id="cml-anamorphic" class="space-y-2.5 pt-3 border-t border-[var(--border)]">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base">9. CML Debate: Anamorphic Lenses, Oval Bokeh &amp; “Mumps”</h3>
-            <a href="https://www.cinematography.net/edited-pages/AnamorphicEntry.htm" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border text-xs btn-active no-underline inline-flex items-center gap-1">
-              <span>Read CML thread</span><span>↗</span>
-            </a>
-          </div>
-          <p><strong>What cinematographers on CML discussed:</strong> Why do anamorphic lenses look so distinctly “cinematic,” and what trade-offs surprise students coming from spherical lenses? Contributors including Chris Sargent, Oliver Stapleton, David Mullen ASC, and Jeff Kreines broke down four key behaviours:</p>
-          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
-            <li><strong>Why anamorphic “feels” shallower:</strong> A 2× anamorphic lens has the exact same <em>vertical</em> DoF as a spherical lens of the same focal length <code>f</code> — but captures twice the horizontal width. Because a 40 mm anamorphic matches the horizontal framing of a 20 mm spherical (or a 180 mm matches a 100 mm for close-ups), DPs routinely step up to longer focal lengths, which is what creates the noticeably shallower DoF.</li>
-            <li><strong>Ellipses of confusion &amp; bokeh shape:</strong> On screen, out-of-focus points stretch twice as tall vertically as horizontally (4× squeezed on the negative before 2× de-squeeze). In the CML <em>Anamorphic or Super 35?</em> thread, VFX artists noted that composited CG elements look fake unless given matching elliptical blur.</li>
-            <li><strong>“Anamorphic mumps” &amp; focus breathing:</strong> Early CinemaScope designs changed squeeze ratio at close focus, making actors’ faces look slightly wider. Panavision shifted that optical error into the out-of-focus background instead (squeezing it slightly past 2× so background objects look skinnier after de-squeeze), making focus racks noticeably “breathe” — especially wide open.</li>
-            <li><strong>Front vs. rear anamorphic &amp; practical limits:</strong> Front-element primes produce classic horizontal blue/cyan flares and strong oval bokeh, whereas rear-adapted zooms/telephotos lack blue streaks and can yield square-ish highlights. Expect longer minimum focus distances (e.g. a C-Series 180 mm focuses only to 7′ vs. 4.5′ on E-Series), barrel distortion on wide primes, and stopping down near T4 for crisp edges.</li>
-          </ul>
-          <div class="faq-eq">Horizontal equiv. = f ÷ S &nbsp;&nbsp;|&nbsp;&nbsp; Vertical DoF = spherical lens at focal length f</div>
-          <div class="faq-example text-xs sm:text-sm">
-            <strong>Plain-language example (2.0× squeeze):</strong> A <strong>50 mm 2× anamorphic</strong> gives the horizontal width of a <strong>25 mm</strong> lens (50 ÷ 2.0) while keeping the vertical height and DoF of a <strong>50 mm</strong> lens — turning pinpoint sky stars and streetlamps into tall <strong>2:1 vertical ovals</strong>.
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)]">More CML threads: <a href="https://www.cinematography.net/edited-pages/Anamorphic-or-Super-35.htm" target="_blank" rel="noopener noreferrer" class="underline font-semibold">Anamorphic or Super 35? ↗</a> (ellipses of confusion &amp; VFX) · <a href="https://www.cinematography.net/edited-pages/ClairmontAnamorphicsOn16mm.htm" target="_blank" rel="noopener noreferrer" class="underline font-semibold">Clairmont Anamorphics on 16mm ↗</a> (wide-end limits, MOD, stopping down ⅔–2 stops, flare/colour quirks).</p>
-        </section>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- Solid Opaque Glossary Popover -->
   <div id="glossaryPopover" role="tooltip" class="hidden rounded-xl p-3.5 space-y-1.5 text-xs">
     <div class="flex items-start justify-between gap-2">
       <strong id="gpTitle" class="font-semibold text-sm leading-snug"></strong>
@@ -1465,6 +1457,7 @@
     <p id="gpPlain" class="gp-plain leading-relaxed"></p>
     <div id="gpFormula" class="gp-formula font-mono tabular-nums text-xs rounded px-2 py-1.5"></div>
     <div id="gpLive" class="gp-live font-mono tabular-nums text-xs pt-0.5"></div>
+    <button id="gpRefBtn" type="button" class="hidden mt-1 px-2 py-0.5 rounded border text-[11px] btn-idle font-semibold">Open in Study Hub Reference ↗</button>
   </div>
 
   <!-- Solid Opaque Creator / Copyright Popover -->
@@ -1591,31 +1584,31 @@
   // 2. GLOSSARY
   // =========================================================
   const GLOSSARY = {
-    focal: { title: 'Focal Length', plain: 'Distance from lens center to sensor when focused on the horizon. Shorter = wider view; longer = tighter optical zoom.', formula: 'Measured in mm (50 mm ≈ natural on Full Frame)', live: (opt) => opt.anamorphic ? `Now: ${opt.f} mm V / ${opt.fHoriz.toFixed(1)} mm H equiv.` : `Now: ${opt.f} mm (${Math.round(opt.fEq)} mm FF equiv.)` },
-    subjectDist: { title: 'Focus & Element Distances', plain: 'Focus Distance sets where the lens is razor sharp. Moving closer shrinks DoF rapidly; focusing farther expands DoF toward the horizon.', formula: 'Toggle “Focus” vs “Distance (Move Item)” below.', live: (opt) => `Focus: ${fmtDist(state.focusM)} · DoF: ${fmtDist(opt.dofM)}` },
+    focal: { title: 'Focal Length', plain: 'Distance from lens center to sensor when focused on the horizon. Shorter = wider view; longer = tighter optical zoom.', formula: 'Measured in mm (50 mm ≈ natural on Full Frame)', refAnchor: 'ref-fov', live: (opt) => opt.anamorphic ? `Now: ${opt.f} mm V / ${opt.fHoriz.toFixed(1)} mm H equiv.` : `Now: ${opt.f} mm (${Math.round(opt.fEq)} mm FF equiv.)` },
+    subjectDist: { title: 'Focus & Element Distances', plain: 'Focus Distance sets where the lens is razor sharp. Moving closer shrinks DoF rapidly; focusing farther expands DoF toward the horizon.', formula: 'Toggle “Focus” vs “Distance (Move Item)” below.', refAnchor: 'ref-limits', live: (opt) => `Focus: ${fmtDist(state.focusM)} · DoF: ${fmtDist(opt.dofM)}` },
     focusRingMode: { title: 'Focus Mode (Turn Focus Ring)', plain: 'Moves ONLY the camera’s sharp focus plane — objects stay in place so you can watch them fall in and out of sharpness.', formula: 'Click FG, Subj, BG, H, or ∞ to snap focus.', live: () => `Lens focus: ${fmtDist(state.focusM)}` },
-    elementDistMode: { title: 'Distance Mode (Move Item)', plain: 'Moves the selected item (FG, Subj, or BG) along the 100 m avenue — AND reveals a Left↔Right slider to nudge its horizontal position!', formula: 'Pick FG, Subj, or BG, then slide Depth or Horizontal.', live: () => `${state.selectedElement.toUpperCase()}: ${fmtDist(getElementDist(state.selectedElement))}` },
-    deOverlap: { title: 'De-Overlap (One-Shot Horizontal Arrange)', plain: 'Computes real-world Left / Center / Right positions (in metres) so BG, Subject, and FG no longer overlap in your current frame — then leaves them fixed so the Focal Length slider stays 100% optically honest!', formula: 'One-time X nudge (never stretches during zoom).', live: () => `BG x=${state.bgX.toFixed(2)}m · Subj x=${state.heroX.toFixed(2)}m · FG x=${state.fgX.toFixed(2)}m` },
+    elementDistMode: { title: 'Distance Mode (Move Item)', plain: 'Moves the selected item (FG, Subj, or BG) along the 100 m avenue, reveals a Left↔Right horizontal slider — and reveals the Hero Height slider when Subj is selected.', formula: 'Pick FG, Subj, or BG, then adjust Depth or Horizontal.', live: () => `${state.selectedElement.toUpperCase()}: ${fmtDist(getElementDist(state.selectedElement))}` },
+    deOverlap: { title: 'De-Overlap (One-Shot Horizontal Arrange)', plain: 'Computes real-world Left / Center / Right positions (in metres) so BG, Subject, and FG no longer overlap in your current frame — then leaves them fixed so the Focal Length slider stays 100% optically honest!', formula: 'One-time X nudge (never stretches during zoom).', refAnchor: 'ref-tool-faq', live: () => `BG x=${state.bgX.toFixed(2)}m · Subj x=${state.heroX.toFixed(2)}m · FG x=${state.fgX.toFixed(2)}m` },
     resetView: { title: 'Reset View (Auto-Frame for Current Lens)', plain: 'Resets FG, Subject, and BG distances AND horizontal spacing so all three items sit clearly visible inside the current sensor and focal length, with focus placed on the Subject.', formula: 'Preserves your sensor, focal length, and f-stop.', live: () => `Hero ${fmtDist(state.heroM)} · FG ${fmtDist(state.fgM)} · BG ${fmtDist(state.bgM)}` },
     infBackground: { title: 'Infinity (∞) Backdrop', plain: 'Changes what sits at optical infinity behind the entire scene — photorealistic clouds, a full-width line-pair test target, a giant Siemens star, or a night sky filled with sharp coloured pinpoint stars.', formula: 'Blur at ∞ = f² ÷ [N × (s − f)]', live: (opt) => `Active: ${state.infBg} · CoC@∞ ${(opt.cocAtInfMm * 1000).toFixed(0)} µm` },
     hfPatterns: { title: 'High-Frequency Optical Patterns', plain: 'Optional fine repeating details (wide alternating black/white line pairs and tiny sky stars) vanish the moment blur exceeds a couple of pixels — making DoF limits and diffraction easier to spot. For colourful pinpoint bokeh discs, choose “Bokeh Light Wall” under Deep Background.', formula: 'Line pairs at 36 m & 75 m; stars at ∞ (sky).', live: () => `Active: ${state.hfPattern}` },
-    aperture: { title: 'Aperture (f-stop)', plain: 'How wide the iris opens to admit light. Smaller f-number (f/1.4) = wider opening = blurrier background.', formula: 'N = focal length ÷ pupil diameter', live: (opt) => `${opt.f} ÷ ${opt.pupilMm.toFixed(1)} = f/${opt.N.toFixed(1)}` },
-    tStop: { title: 'T-stop (Transmission Stop)', plain: 'Cinema rating accounting for light lost in the glass. Depth of field still follows geometric f-stop.', formula: 'T = f ÷ √(transmission)', live: (opt) => `Labelled ${fmtStop(opt.N)} · DoF uses f/${opt.N.toFixed(1)}` },
-    pupil: { title: 'Entrance Pupil (Ø)', plain: 'Apparent width of the iris opening seen from the front — directly controls physical bokeh circle size.', formula: 'Ø = f ÷ N', live: (opt) => `Now: ${opt.pupilMm.toFixed(1)} mm` },
-    coc: { title: 'Circle of Confusion (CoC)', plain: 'Largest out-of-focus dot on the sensor that still looks acceptably sharp to the human eye.', formula: 'Standard rule: c ≈ sensor diagonal ÷ 1500', live: (opt) => state.cocMode === 'custom' ? `Custom: ${(opt.c * 1000).toFixed(1)} µm` : `${opt.diag.toFixed(1)} ÷ ${state.cocMode} = ${(opt.c * 1000).toFixed(1)} µm` },
-    cocInf: { title: 'Blur at Infinity (CoC @ ∞)', plain: 'Diameter of a horizon pinpoint smeared across the sensor compared against the acceptable sharpness limit.', formula: 'd(∞) = f² ÷ [N × (s − f)]', live: (opt) => `${(opt.cocAtInfMm * 1000).toFixed(0)} µm (${((opt.cocAtInfMm / opt.c) * 100).toFixed(0)}% of limit)` },
-    sensor: { title: 'Sensor / Film Gate Size', plain: 'Physical light-capturing dimensions. See the “Sensor Sizes” tab for an exact millimetre-scale overlay of all 10 formats.', formula: 'Diagonal = √(w² + h²)', live: (opt) => `${opt.sensor.w.toFixed(1)} × ${opt.sensor.h.toFixed(1)} mm` },
-    crop: { title: 'Crop Factor', plain: 'Ratio of Full Frame diagonal (43.3 mm) to your sensor’s diagonal.', formula: 'Crop = 43.27 ÷ sensor diagonal', live: (opt) => `${opt.cropFactor.toFixed(2)}× (${Math.round(opt.fEq)} mm eq)` },
-    airy: { title: 'Airy Disc & Diffraction', plain: 'Bending of light waves through tiny apertures (f/16–f/32) smears sharp points into ringed discs, softening fine line pairs.', formula: 'd ≈ 2.44 × λ × N  (λ ≈ 0.55 µm)', live: (opt) => `${(opt.airyMm * 1000).toFixed(1)} µm vs CoC ${(opt.c * 1000).toFixed(1)} µm${opt.diffractionLimited ? ' (soft!)' : ' (clean)'}` },
-    dof: { title: 'Total Depth of Field', plain: 'Total distance range between Near Limit and Far Limit that looks acceptably sharp.', formula: 'DoF = Far − Near', live: (opt) => `${fmtDist(opt.nearM)} → ${fmtDist(opt.farM)} (${fmtDist(opt.dofM)})` },
-    near: { title: 'Near Limit', plain: 'Closest point rendered acceptably sharp.', formula: 'Dn = s(H−f) ÷ (H+s−2f)', live: (opt) => `${fmtDist(opt.nearM)}` },
-    far: { title: 'Far Limit', plain: 'Farthest point rendered acceptably sharp (∞ once s ≥ H).', formula: 'Df = s(H−f) ÷ (H−s)', live: (opt) => `${fmtDist(opt.farM)}` },
-    hyperfocal: { title: 'Hyperfocal Distance (H)', plain: 'Closest focus setting where infinity stays sharp — yields sharpness from H/2 to ∞.', formula: 'H = f² ÷ (N × c) + f', live: (opt) => `H = ${fmtDist(opt.H_m)} (sharp ${fmtDist(opt.H_m / 2)} → ∞)` },
-    fov: { title: 'Field of View', plain: 'Angular width and height captured by the lens.', formula: '2 × arctan(sensor ÷ 2f)', live: (opt) => `${opt.hFOV.toFixed(1)}° H × ${opt.vFOV.toFixed(1)}° V` },
-    split: { title: 'Front / Rear DoF Split', plain: 'Share of sharp depth in front of vs. behind focus (nearly 50/50 up close, more behind further away).', formula: '(s − Dn) ÷ DoF × 100', live: (opt) => `${opt.frontPct.toFixed(0)}% front / ${opt.rearPct.toFixed(0)}% rear` },
+    aperture: { title: 'Aperture (f-stop)', plain: 'How wide the iris opens to admit light. Smaller f-number (f/1.4) = wider opening = blurrier background.', formula: 'N = focal length ÷ pupil diameter', refAnchor: 'ref-pupil', live: (opt) => `${opt.f} ÷ ${opt.pupilMm.toFixed(1)} = f/${opt.N.toFixed(1)}` },
+    tStop: { title: 'T-stop (Transmission Stop)', plain: 'Cinema rating accounting for light lost in the glass. Depth of field still follows geometric f-stop.', formula: 'T = f ÷ √(transmission)', refAnchor: 'ref-pupil', live: (opt) => `Labelled ${fmtStop(opt.N)} · DoF uses f/${opt.N.toFixed(1)}` },
+    pupil: { title: 'Entrance Pupil (Ø)', plain: 'Apparent width of the iris opening seen from the front — directly controls physical bokeh circle size.', formula: 'Ø = f ÷ N', refAnchor: 'ref-pupil', live: (opt) => `Now: ${opt.pupilMm.toFixed(1)} mm` },
+    coc: { title: 'Circle of Confusion (CoC)', plain: 'Largest out-of-focus dot on the sensor that still looks acceptably sharp to the human eye.', formula: 'Standard rule: c ≈ sensor diagonal ÷ 1500', refAnchor: 'ref-coc', live: (opt) => state.cocMode === 'custom' ? `Custom: ${(opt.c * 1000).toFixed(1)} µm` : `${opt.diag.toFixed(1)} ÷ ${state.cocMode} = ${(opt.c * 1000).toFixed(1)} µm` },
+    cocInf: { title: 'Blur at Infinity (CoC @ ∞)', plain: 'Diameter of a horizon pinpoint smeared across the sensor compared against the acceptable sharpness limit.', formula: 'd(∞) = f² ÷ [N × (s − f)]', refAnchor: 'ref-coc', live: (opt) => `${(opt.cocAtInfMm * 1000).toFixed(0)} µm (${((opt.cocAtInfMm / opt.c) * 100).toFixed(0)}% of limit)` },
+    sensor: { title: 'Sensor / Film Gate Size', plain: 'Physical light-capturing dimensions. See the “Sensor Sizes” tab for an exact millimetre-scale overlay of all 10 formats.', formula: 'Diagonal = √(w² + h²)', refAnchor: 'ref-fov', live: (opt) => `${opt.sensor.w.toFixed(1)} × ${opt.sensor.h.toFixed(1)} mm` },
+    crop: { title: 'Crop Factor', plain: 'Ratio of Full Frame diagonal (43.3 mm) to your sensor’s diagonal.', formula: 'Crop = 43.27 ÷ sensor diagonal', refAnchor: 'ref-fov', live: (opt) => `${opt.cropFactor.toFixed(2)}× (${Math.round(opt.fEq)} mm eq)` },
+    airy: { title: 'Airy Disc & Diffraction', plain: 'Bending of light waves through tiny apertures (f/16–f/32) smears sharp points into ringed discs, softening fine line pairs.', formula: 'd ≈ 2.44 × λ × N  (λ ≈ 0.55 µm)', refAnchor: 'ref-diffraction', live: (opt) => `${(opt.airyMm * 1000).toFixed(1)} µm vs CoC ${(opt.c * 1000).toFixed(1)} µm${opt.diffractionLimited ? ' (soft!)' : ' (clean)'}` },
+    dof: { title: 'Total Depth of Field', plain: 'Total distance range between Near Limit and Far Limit that looks acceptably sharp.', formula: 'DoF = Far − Near', refAnchor: 'ref-limits', live: (opt) => `${fmtDist(opt.nearM)} → ${fmtDist(opt.farM)} (${fmtDist(opt.dofM)})` },
+    near: { title: 'Near Limit', plain: 'Closest point rendered acceptably sharp.', formula: 'Dn = s(H−f) ÷ (H+s−2f)', refAnchor: 'ref-limits', live: (opt) => `${fmtDist(opt.nearM)}` },
+    far: { title: 'Far Limit', plain: 'Farthest point rendered acceptably sharp (∞ once s ≥ H).', formula: 'Df = s(H−f) ÷ (H−s)', refAnchor: 'ref-limits', live: (opt) => `${fmtDist(opt.farM)}` },
+    hyperfocal: { title: 'Hyperfocal Distance (H)', plain: 'Closest focus setting where infinity stays sharp — yields sharpness from H/2 to ∞.', formula: 'H = f² ÷ (N × c) + f', refAnchor: 'ref-hyperfocal', live: (opt) => `H = ${fmtDist(opt.H_m)} (sharp ${fmtDist(opt.H_m / 2)} → ∞)` },
+    fov: { title: 'Field of View', plain: 'Angular width and height captured by the lens.', formula: '2 × arctan(sensor ÷ 2f)', refAnchor: 'ref-fov', live: (opt) => `${opt.hFOV.toFixed(1)}° H × ${opt.vFOV.toFixed(1)}° V` },
+    split: { title: 'Front / Rear DoF Split', plain: 'Share of sharp depth in front of vs. behind focus (nearly 50/50 up close, more behind further away).', formula: '(s − Dn) ÷ DoF × 100', refAnchor: 'ref-limits', live: (opt) => `${opt.frontPct.toFixed(0)}% front / ${opt.rearPct.toFixed(0)}% rear` },
     dollyZoom: { title: 'Lock Framing (Dolly-Zoom)', plain: 'Adjusts camera distance automatically as you zoom so the subject keeps constant size.', formula: 's = f × (H_subj ÷ h_img) + f', live: () => state.lockFraming ? `Locked at ${fmtDist(state.heroM)}` : 'Off' },
-    heroHeight: { title: 'Hero Subject Height (m)', plain: 'Sets the physical height of the Hero Subject from 0.50 m (small prop / child) up to 2.50 m (tall figure / oversized chart), anchored at its base. Changing height does not change optical DoF directly — it changes how much of the frame your subject fills (and how Reset View / Dolly-Zoom frame it).', formula: 'Scale = height ÷ 1.72 m (baseline adult)', live: () => `${state.heroHeightM.toFixed(2)} m (${Math.round((state.heroHeightM / HERO_BASE_HEIGHT_M) * 100)}% of baseline)` },
-    anamorphic: { title: 'Anamorphic Lens Simulation (2.0×–1.3×)', plain: 'Anamorphic glass uses cylindrical elements to squeeze a wider horizontal view (by ratio S: 2.0×, 1.8×, 1.6×, 1.5×, or 1.3×) onto the sensor, then stretches it back during projection/editing. Vertical DoF stays identical to a spherical lens at the same focal length f — so anamorphic “feels” shallower mainly because cinematographers step up to longer focal lengths (e.g. 40 mm vs 20 mm) for the same horizontal width. Blur turns into tall “ellipses of confusion” (oval bokeh), bright points streak horizontally, and focus racks show stronger breathing (“anamorphic mumps” shifted to the background on Panavision designs). Click “Learn more” for the CML debate & links.', formula: 'H equiv. = f ÷ S  |  Vertical DoF uses f', live: (opt) => opt.anamorphic ? `${opt.squeeze.toFixed(1)}× → ${opt.f} mm V / ${opt.fHoriz.toFixed(1)} mm H equiv.` : 'Off — check to compare oval bokeh & wide H FOV' },
+    heroHeight: { title: 'Hero Subject Height (m)', plain: 'Sets the physical height of the Hero Subject from 0.50 m (small prop / child) up to 2.50 m (tall figure / oversized chart), anchored at its base. Found in Distance (Move Item) when Subj is selected.', formula: 'Scale = height ÷ 1.72 m (baseline adult)', live: () => `${state.heroHeightM.toFixed(2)} m (${Math.round((state.heroHeightM / HERO_BASE_HEIGHT_M) * 100)}% of baseline)` },
+    anamorphic: { title: 'Anamorphic Lens Simulation (2.0×–1.3×)', plain: 'Anamorphic glass uses cylindrical elements to squeeze a wider horizontal view (by ratio S: 2.0×, 1.8×, 1.6×, 1.5×, or 1.3×) onto the sensor, then stretches it back during projection/editing. Vertical DoF stays identical to a spherical lens at the same focal length f — so anamorphic “feels” shallower mainly because cinematographers step up to longer focal lengths for the same horizontal width. Blur turns into tall “ellipses of confusion” (oval bokeh) with horizontal streaks. Click “Learn more” to open the CML debate in Study Hub Reference.', formula: 'H equiv. = f ÷ S  |  Vertical DoF uses f', refAnchor: 'ref-cml-anamorphic', live: (opt) => opt.anamorphic ? `${opt.squeeze.toFixed(1)}× → ${opt.f} mm V / ${opt.fHoriz.toFixed(1)} mm H equiv.` : 'Off — check to compare oval bokeh & wide H FOV' },
     blades: { title: 'Iris Blades', plain: 'Aperture leaf count controlling polygonal vs circular bokeh shape.', formula: 'Sides = blade count', live: () => state.blades === 0 ? 'Circular' : `${state.blades}-sided polygon` },
     peaking: { title: 'Focus Peaking', plain: 'Bright neon outline or zebra stripes highlighting sharp high-contrast edges inside DoF.', formula: 'Luminance/contour edge detector', live: () => state.peaking ? `${state.peakingStyle} · ${getPeakCol().name}` : 'Off' },
     rackFocus: { title: 'Rack Focus (Pull Between Two Planes)', plain: 'Smoothly shifts the lens focus ring from one scene distance to another without cutting, guiding the viewer’s eye (e.g., from a foreground prop to the subject). Pick your pair in Scene Distances & Rack Focus, then click the Pull button — it always shows the exact destination name and distance.', formula: 'Animates focus plane s over 1.2 seconds.', live: () => { const labels = { 'fg-hero': `FG (${fmtDist(state.fgM, true)}) ↔ Subj (${fmtDist(state.heroM, true)})`, 'hero-bg': `Subj (${fmtDist(state.heroM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'fg-bg': `FG (${fmtDist(state.fgM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'hero-inf': `Subj (${fmtDist(state.heroM, true)}) ↔ ∞` }; return labels[state.rackPair] || ''; } },
@@ -1625,7 +1618,7 @@
     themeToggle: { title: 'Colour Scheme (Dyslexia-Friendly / VGA)', plain: 'Dyslexia-Friendly (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'vga' ? 'Active: VGA High-Contrast (AAA)' : 'Active: Dyslexia-Friendly (BDA)' },
     depthTarget: { title: 'Symmetrical Depth Target', plain: 'Adds matched receding cues on BOTH sides of the asphalt — a picket fence, low checkered wall, or equally spaced row of trees — stretching through the focus plane so depth-of-field falloff and perspective compression are unmistakable.', formula: 'Placed symmetrically along x = ±1.98 m (trees ±2.55 m).', live: () => state.depthTarget === 'off' ? 'Off' : `Active: ${state.depthTarget}` },
     parallaxPeek: { title: 'Camera Dolly (4-Way Movement)', plain: 'Moves the virtual camera left/right (±0.42 m) or up/down (±0.38 m pedestal height) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving a true 3D depth cue. Click an active arrow again or ● to re-center.', formula: 'Shift ∝ (x − camX) ÷ z and (y − eyeHeight) ÷ z', live: () => (Math.abs(state.camX) < 0.02 && Math.abs(state.camY) < 0.02) ? 'Centered (0.00 m, 0.00 m)' : `X ${state.camX >= 0 ? '+' : ''}${state.camX.toFixed(2)} m · Y ${state.camY >= 0 ? '+' : ''}${state.camY.toFixed(2)} m` },
-    uiMode: { title: 'Base / Advanced / Study Mode', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks presets, receding depth targets, Camera Dolly, test charts, Anamorphic, Peaking, and Hero Height. Study opens the Study Guide and Practice questions alongside all controls so you can read, test live setups, and save a printable PDF.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study (Guide & Practice)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
+    uiMode: { title: 'Base / Advanced / Study Hub & Reference', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks scene menus, collapsible Example Presets, More Scene, Lens & Monitoring, Camera Dolly, and Hero Height. Study Hub & Reference opens the unified Guide, Formula Reference, and Practice questions alongside all controls.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Hub (Guide · Reference · Practice)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
   };
 
   // =========================================================
@@ -4253,10 +4246,10 @@
     const card = document.getElementById('compareCard');
     if (!state.snapshotA) {
       card.classList.add('hidden'); document.getElementById('pinADot').style.background = '#94a3b8'; document.getElementById('pinALabel').textContent = 'Compare (Set A)';
-      document.getElementById('pinABtn').className = 'px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5 adv-only'; return;
+      document.getElementById('pinABtn').className = 'px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5'; return;
     }
     card.classList.remove('hidden'); document.getElementById('pinADot').style.background = '#f59e0b'; document.getElementById('pinALabel').textContent = 'Re-pin A ✓';
-    document.getElementById('pinABtn').className = 'px-2.5 py-1 rounded-md border text-xs btn-active transition-colors flex items-center gap-1.5 adv-only';
+    document.getElementById('pinABtn').className = 'px-2.5 py-1 rounded-md border text-xs btn-active transition-colors flex items-center gap-1.5';
     const a = computeOptics(state.snapshotA);
     const row = (l, va, vb) => `<div class="grid grid-cols-3 gap-1 py-0.5 border-b border-[var(--card-border)] last:border-0"><span class="text-[var(--muted-foreground)] font-sans">${l}</span><span class="text-right text-amber-500 font-semibold">${va}</span><span class="text-right text-[var(--foreground)]">${vb}</span></div>`;
     document.getElementById('compareBody').innerHTML = `<div class="grid grid-cols-3 gap-1 pb-1 text-[var(--muted-foreground)] font-sans"><span>Metric</span><span class="text-right">A</span><span class="text-right">Live</span></div>` +
@@ -4267,16 +4260,20 @@
   // =========================================================
   // 8. GLOSSARY POPOVER & FULLSCREEN
   // =========================================================
-  let activeTermEl = null, hoverTimer = null, pinnedByTap = false;
-  function populatePopover(key) {
+  let activeTermEl = null, hoverTimer = null, pinnedByTap = false, activeRefAnchor = null;
+  let openStudyHubRef = null;
+  function populatePopover(key, isTap = pinnedByTap) {
     const e = GLOSSARY[key]; if (!e) return false; const opt = computeOptics();
     document.getElementById('gpTitle').textContent = e.title; document.getElementById('gpPlain').textContent = e.plain;
     document.getElementById('gpFormula').textContent = e.formula || ''; document.getElementById('gpFormula').classList.toggle('hidden', !e.formula);
     document.getElementById('gpLive').textContent = e.live ? e.live(opt) : ''; document.getElementById('gpLive').classList.toggle('hidden', !e.live);
+    activeRefAnchor = e.refAnchor || null;
+    const refBtn = document.getElementById('gpRefBtn');
+    if (refBtn) refBtn.classList.toggle('hidden', !(isTap && activeRefAnchor));
     return true;
   }
   function showPopover(target, isTap = false) {
-    if (!state.hintsOn || !populatePopover(target.dataset.term)) return;
+    if (!state.hintsOn || !populatePopover(target.dataset.term, isTap)) return;
     const pop = document.getElementById('glossaryPopover');
     pop.classList.remove('hidden');
     pop.classList.toggle('pinned', isTap);
@@ -4294,7 +4291,7 @@
     const pop = document.getElementById('glossaryPopover');
     pop.classList.remove('visible', 'pinned');
     pop.classList.add('hidden');
-    activeTermEl = null; pinnedByTap = false;
+    activeTermEl = null; pinnedByTap = false; activeRefAnchor = null;
   }
   function initGlossary() {
     const pop = document.getElementById('glossaryPopover');
@@ -4327,12 +4324,15 @@
     pop.addEventListener('pointerenter', () => { if (pinnedByTap) clearTimeout(hoverTimer); });
     pop.addEventListener('pointerleave', () => { if (!pinnedByTap) hidePopover(); });
     document.getElementById('gpClose').addEventListener('click', hidePopover);
+    document.getElementById('gpRefBtn').addEventListener('click', () => {
+      const anchor = activeRefAnchor;
+      hidePopover();
+      if (openStudyHubRef) openStudyHubRef('reference', anchor);
+    });
     document.addEventListener('pointerdown', (e) => { if (activeTermEl && !pop.contains(e.target) && !activeTermEl.contains(e.target)) hidePopover(); });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (activeTermEl) { hidePopover(); return; }
-      const fm = document.getElementById('faqModal');
-      if (fm && !fm.classList.contains('hidden')) return;
       const ap = document.getElementById('authorPopover');
       if (ap && !ap.classList.contains('hidden')) return;
       if (state.fullscreen) toggleFullscreen(false);
@@ -4371,8 +4371,22 @@
     document.getElementById('anaSqueezeSelect').disabled = !state.anamorphic;
     document.getElementById('peakingOptions').classList.toggle('hidden', !state.peaking);
 
+    // Drawer active badges (keep non-default state obvious while collapsed)
+    const moreSceneCount = (state.infBg !== 'sky' ? 1 : 0) + (state.hfPattern !== 'off' ? 1 : 0) + (state.depthTarget !== 'off' ? 1 : 0);
+    const moreBadge = document.getElementById('moreSceneBadge');
+    if (moreBadge) {
+      moreBadge.textContent = `${moreSceneCount} on`;
+      moreBadge.classList.toggle('hidden', moreSceneCount === 0);
+    }
+    const lensMonCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.snapshotA ? 1 : 0) + (state.blades !== 0 ? 1 : 0) + (state.aspect !== '1.7778' ? 1 : 0);
+    const lensBadge = document.getElementById('lensMonBadge');
+    if (lensBadge) {
+      lensBadge.textContent = `${lensMonCount} on`;
+      lensBadge.classList.toggle('hidden', lensMonCount === 0);
+    }
+
     // Subtle indicator in Base mode if any advanced optical tools are active behind the scenes
-    const advCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.lockFraming ? 1 : 0) + ((Math.abs(state.camXTarget) > 0.01 || Math.abs(state.camYTarget) > 0.01) ? 1 : 0);
+    const advCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.lockFraming ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.blades !== 0 ? 1 : 0) + ((Math.abs(state.camXTarget) > 0.01 || Math.abs(state.camYTarget) > 0.01) ? 1 : 0);
     const badgeEl = document.getElementById('advActiveBadge');
     if (state.uiMode === 'base' && advCount > 0) {
       badgeEl.textContent = `${advCount} on`;
@@ -4394,6 +4408,7 @@
     document.getElementById('fdModeFocus').className = `flex-1 py-1 transition-colors ${isFocus ? 'btn-active' : 'btn-idle'}`;
     document.getElementById('fdModeDist').className = `flex-1 py-1 transition-colors ${!isFocus ? 'btn-active' : 'btn-idle'}`;
     document.getElementById('xPosRow').classList.toggle('hidden', isFocus);
+    document.getElementById('heroHeightRow').classList.toggle('hidden', isFocus || state.selectedElement !== 'hero');
     if (isFocus) {
       document.getElementById('distLabel').textContent = 'Focus Distance';
       document.getElementById('focusVal').textContent = fmtDist(state.focusM);
@@ -4556,7 +4571,7 @@
       document.body.setAttribute('data-ui-mode', state.uiMode);
       document.getElementById('modeBaseBtn').className = `px-2.5 py-1 transition-colors ${state.uiMode === 'base' ? 'btn-active' : 'btn-idle'}`;
       document.getElementById('modeAdvBtn').className = `px-2.5 py-1 transition-colors ${state.uiMode === 'adv' ? 'btn-active' : 'btn-idle'}`;
-      document.getElementById('modeStudyBtn').className = `px-2.5 py-1 transition-colors ${state.uiMode === 'study' ? 'btn-active' : 'btn-idle'}`;
+      document.getElementById('modeStudyBtn').className = `px-2.5 py-1 transition-colors font-semibold ${state.uiMode === 'study' ? 'btn-active' : 'btn-idle'}`;
       if (state.uiMode === 'base') {
         state.fdMode = 'focus';
         syncControlsFromState();
@@ -4572,48 +4587,44 @@
     const applyUiTheme = (theme, save = true) => {
       state.uiTheme = theme === 'vga' ? 'vga' : 'dyslexia';
       document.body.setAttribute('data-ui-theme', state.uiTheme);
-      const tc = document.getElementById('metaThemeColor');
-      if (tc) tc.setAttribute('content', state.uiTheme === 'vga' ? '#030603' : '#faf2de');
       document.getElementById('themeDyslexiaBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'dyslexia' ? 'btn-active' : 'btn-idle'}`;
       document.getElementById('themeVgaBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'vga' ? 'btn-active' : 'btn-idle'}`;
+      const tc = document.getElementById('metaThemeColor');
+      if (tc) tc.setAttribute('content', state.uiTheme === 'vga' ? '#030603' : '#faf2de');
       if (save) { try { localStorage.setItem('dof_ui_theme', state.uiTheme); } catch {} }
       renderAll();
     };
     document.getElementById('themeDyslexiaBtn').addEventListener('click', () => applyUiTheme('dyslexia'));
     document.getElementById('themeVgaBtn').addEventListener('click', () => applyUiTheme('vga'));
 
-    // Collapsible Example Presets (starts collapsed by default)
-    const presetToggleBtn = document.getElementById('presetToggleBtn');
-    const presetBody = document.getElementById('presetBody');
-    const presetCaret = document.getElementById('presetCaret');
-    if (presetToggleBtn && presetBody) {
-      presetToggleBtn.addEventListener('click', () => {
-        const isOpen = presetBody.classList.toggle('hidden') === false;
-        presetToggleBtn.setAttribute('aria-expanded', String(isOpen));
-        if (presetCaret) presetCaret.textContent = isOpen ? '▾' : '▸';
+    // Collapsible Advanced drawers (all start collapsed by default to keep Advanced view clean)
+    const wireAdvDrawer = (toggleId, bodyId, caretId) => {
+      const btn = document.getElementById(toggleId);
+      const body = document.getElementById(bodyId);
+      const caret = document.getElementById(caretId);
+      if (!btn || !body) return;
+      btn.addEventListener('click', () => {
+        const isOpen = body.classList.toggle('hidden') === false;
+        btn.setAttribute('aria-expanded', String(isOpen));
+        btn.classList.toggle('btn-active', isOpen);
+        btn.classList.toggle('btn-idle', !isOpen);
+        if (caret) caret.textContent = isOpen ? '▾' : '▸';
       });
-    }
-
-    // Math & FAQ modal open/close handlers
-    const faqModal = document.getElementById('faqModal');
-    const toggleFaq = (open, sectionId = null) => {
-      faqModal.classList.toggle('hidden', !open);
-      document.body.style.overflow = open ? 'hidden' : (state.fullscreen ? 'hidden' : '');
-      if (open) {
-        document.getElementById('faqCloseBtn').focus();
-        if (sectionId) {
-          requestAnimationFrame(() => {
-            const target = document.getElementById(sectionId);
-            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        }
-      }
     };
-    document.getElementById('faqOpenBtn').addEventListener('click', () => toggleFaq(true));
-    document.getElementById('anaLearnBtn').addEventListener('click', () => toggleFaq(true, 'cml-anamorphic'));
-    document.getElementById('faqCloseBtn').addEventListener('click', () => toggleFaq(false));
-    faqModal.addEventListener('click', (e) => { if (e.target === faqModal) toggleFaq(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !faqModal.classList.contains('hidden')) toggleFaq(false); });
+    wireAdvDrawer('presetToggleBtn', 'presetBody', 'presetCaret');
+    wireAdvDrawer('moreSceneToggleBtn', 'moreSceneBody', 'moreSceneCaret');
+    wireAdvDrawer('lensMonToggleBtn', 'lensMonBody', 'lensMonCaret');
+
+    // Unified Study Hub router (replaces old #faqModal popup)
+    const openStudyHub = (tab = 'guide', anchorId = null) => {
+      if (state.fullscreen) toggleFullscreen(false);
+      if (state.uiMode !== 'study') applyUiMode('study');
+      if (typeof studyOpenTabRef === 'function') studyOpenTabRef(tab, anchorId);
+      const panel = document.getElementById('studyPanel');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    openStudyHubRef = openStudyHub;
+    document.getElementById('anaLearnBtn').addEventListener('click', () => openStudyHub('reference', 'ref-cml-anamorphic'));
 
     // Creator / Copyright interactive popover (clickable links, opaque, viewport-clamped)
     const authorBtn = document.getElementById('authorBtn');
@@ -4885,14 +4896,14 @@
       savedMode = localStorage.getItem('dof_ui_mode') || 'base';
     } catch {}
     initGlossary();
-    initStudyMode(toggleFaq);
+    initStudyMode(openStudyHub);
     applyPreset('avenue');
     applyUiMode(savedMode, false);
     applyUiTheme(savedTheme, false);
   }
 
   // =========================================================
-  // 10. EXTENSIBLE SELF-GUIDED STUDY WORKSHEET & CHALLENGES
+  // 10. EXTENSIBLE SELF-GUIDED STUDY HUB (GUIDE, REFERENCE, PRACTICE)
   // =========================================================
   // To add a new question, append an object to STUDY_QUESTIONS below:
   // {
@@ -4909,7 +4920,7 @@
   //   liveValueFn: (opt)=>opt.nearM,                       // optional helper for 'Use live value'
   //   checkLiveFn: (opt)=>({ ok, msg }),                   // type: 'live'
   //   modelAnswer: 'Worked plain-language explanation.',
-  //   faqSection: 'cml-anamorphic'                         // optional #faqModal section anchor
+  //   faqSection: 'ref-cml-anamorphic'                     // optional Study Hub Reference anchor
   // }
   const STUDY_TOPICS = {
     all: 'All Topics',
@@ -4946,7 +4957,7 @@
       ],
       correctIndex: 0,
       modelAnswer: 'At close focus distances (well below the hyperfocal distance H), Depth of Field splits almost evenly — roughly 48–50% in front of the focus plane and 50–52% behind it. As you focus closer to H, the rear share expands rapidly until it reaches ∞.',
-      faqSection: 'faq-limits'
+      faqSection: 'ref-limits'
     },
     {
       id: 'core-aperture-blur',
@@ -4964,7 +4975,7 @@
         return { ok: false, msg: `Current Total DoF is ${fmtDist(opt.dofM)}. Open the aperture wider (lower f-number) until it is ≤ 0.25 m.` };
       },
       modelAnswer: 'On Full Frame with a 50 mm lens focused at 2.0 m, f/2.8 gives ~0.27 m DoF, while opening to f/2.0 (~0.19 m) or f/1.4 (~0.13 m) brings Total DoF cleanly below 0.25 m.',
-      faqSection: 'faq-pupil'
+      faqSection: 'ref-pupil'
     },
     {
       id: 'core-hyperfocal-near',
@@ -4980,7 +4991,7 @@
       expectedFn: () => computeOptics({ ...state, sensorId: 'ff', focalMm: 24, apIdx: nearestApertureIdx(8.0), focusM: computeOptics({ ...state, sensorId: 'ff', focalMm: 24, apIdx: nearestApertureIdx(8.0) }).H_m }).nearM,
       liveValueFn: (opt) => +opt.nearM.toFixed(2),
       modelAnswer: 'For Full Frame 24 mm at f/8 (CoC ≈ 28.8 µm), H ≈ 2.52 m. Focusing at H puts the Near Limit at H ÷ 2 ≈ 1.26 m — giving sharp coverage from 1.26 m all the way to ∞.',
-      faqSection: 'faq-hyperfocal'
+      faqSection: 'ref-hyperfocal'
     },
     {
       id: 'rack-storytelling',
@@ -4992,7 +5003,7 @@
       preset: { sensorId: 's35', focalMm: 75, ap: 2.0, focusM: 1.2, heroM: 3.6, fgM: 1.2, bgM: 18, subjectType: 'female', fgType: 'clapper', anamorphic: false },
       hint: 'Think about keeping both characters/objects connected in the same continuous space and timing a reveal.',
       modelAnswer: 'A rack focus preserves continuous time and spatial tension in a single shot — e.g., holding focus on a prop in the foreground while a character enters blurred behind it, then revealing the character’s reaction without breaking rhythm via a cut.',
-      faqSection: 'faq-purpose'
+      faqSection: 'ref-tool-faq'
     },
 
     // ---- INTERMEDIATE (4) ----
@@ -5014,7 +5025,7 @@
         return { ok: false, msg: `S35 ${opt.f} mm gives ${opt.hFOV.toFixed(1)}° H; aim close to ${refOpt.hFOV.toFixed(1)}° H (±2.5°).` };
       },
       modelAnswer: 'Full Frame 50 mm gives ~39.6° horizontal FOV. On Super 35 (24.89 mm wide, crop ≈ 1.45×), a ~35 mm lens produces ~39.1° H — and at the same f/2.8 stop, yields noticeably deeper DoF because of the shorter focal length.',
-      faqSection: 'faq-fov'
+      faqSection: 'ref-fov'
     },
     {
       id: 'diffraction-trigger',
@@ -5030,7 +5041,7 @@
         return { ok: false, msg: `Not diffraction-limited yet: Airy ${(opt.airyMm * 1000).toFixed(1)} µm vs. CoC ${(opt.c * 1000).toFixed(1)} µm. Stop down further!` };
       },
       modelAnswer: 'Diffraction diameter is d ≈ 2.44 × λ × N (≈ 1.34 × N µm for green light). On MFT (CoC ≈ 14.4 µm), diffraction crosses the CoC limit above f/11 (at f/11 d ≈ 14.8 µm; at f/22 d ≈ 29.5 µm), softening fine repeating patterns even inside DoF.',
-      faqSection: 'faq-diffraction'
+      faqSection: 'ref-diffraction'
     },
     {
       id: 'anamorphic-fov-mcq',
@@ -5049,7 +5060,7 @@
       ],
       correctIndex: 0,
       modelAnswer: 'A 2.0× anamorphic element squeezes twice the horizontal angle onto the gate (50 ÷ 2.0 = 25 mm horizontal equivalent), while vertical magnification — and therefore vertical DoF — stays identical to a 50 mm spherical lens.',
-      faqSection: 'cml-anamorphic'
+      faqSection: 'ref-cml-anamorphic'
     },
 
     // ---- ADVANCED (1 — ready to expand!) ----
@@ -5063,7 +5074,7 @@
       preset: { sensorId: 's35', focalMm: 50, ap: 2.0, focusM: 2.8, heroM: 2.8, fgM: 1.2, bgM: 18, lighting: 'twilight', infBg: 'stars', anamorphic: true, squeeze: 2.0 },
       hint: 'Compare what focal length gives the horizontal width of a 25 mm spherical lens, and notice the 2:1 vertical stretch on out-of-focus pinpoint lights.',
       modelAnswer: '(a) Because 2× anamorphic captures double the horizontal width, DPs step up to longer focal lengths (e.g., 50 mm instead of 25 mm, or 180 mm instead of 100 mm for close-ups) to fill the frame — that longer focal length is what narrows DoF. (b) Out-of-focus highlights stretch vertically into 2:1 “ellipses of confusion” on screen (4× on the squeezed negative). CG/VFX elements look noticeably fake if composited with ordinary circular defocus.',
-      faqSection: 'cml-anamorphic'
+      faqSection: 'ref-cml-anamorphic'
     }
   ];
 
@@ -5086,10 +5097,11 @@
   };
 
   let studyUiRef = null;
-  function initStudyMode(toggleFaq) {
+  let studyOpenTabRef = null;
+  function initStudyMode(openStudyHub) {
     const STORAGE_KEY = 'dof_study_state';
     const studyState = {
-      tab: 'guide',              // 'guide' | 'practice'
+      tab: 'guide',              // 'guide' | 'reference' | 'practice'
       difficulty: 'all',         // 'all' | 'foundation' | 'intermediate' | 'advanced'
       topic: 'all',              // 'all' | key of STUDY_TOPICS
       randomId: null,            // single question ID when in Random Question mode
@@ -5103,7 +5115,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (saved && typeof saved === 'object') {
-        if (saved.tab === 'practice' || saved.tab === 'guide') studyState.tab = saved.tab;
+        if (saved.tab === 'practice' || saved.tab === 'reference' || saved.tab === 'guide') studyState.tab = saved.tab;
         if (['all', 'foundation', 'intermediate', 'advanced'].includes(saved.difficulty)) studyState.difficulty = saved.difficulty;
         if (saved.topic && STUDY_TOPICS[saved.topic]) studyState.topic = saved.topic;
         if (typeof saved.studentName === 'string') studyState.studentName = saved.studentName;
@@ -5221,7 +5233,7 @@
       const dateStr = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
       const guideEl = document.getElementById('studyGuideScroll');
       const clone = guideEl.cloneNode(true);
-      clone.querySelectorAll('button, #studyGoPracticeBtn').forEach(el => el.remove());
+      clone.querySelectorAll('button, #studyGoPracticeBtn, #studyGoRefBtn').forEach(el => el.remove());
       clone.querySelectorAll('details').forEach(d => d.setAttribute('open', 'open'));
       clone.querySelectorAll('header').forEach(h => h.remove());
       clone.querySelectorAll('article').forEach(a => { a.className = 'sg-print-sec'; });
@@ -5242,7 +5254,7 @@
       });
       // Drop empty CTA wrapper div at bottom
       const lastDiv = clone.lastElementChild;
-      if (lastDiv && lastDiv.tagName === 'DIV' && lastDiv.textContent.includes('Ready to apply')) lastDiv.remove();
+      if (lastDiv && lastDiv.tagName === 'DIV' && lastDiv.textContent.includes('Want exact formulas')) lastDiv.remove();
 
       root.innerHTML = `
         <div class="pq-doc">
@@ -5254,6 +5266,39 @@
             <div class="pq-doc-meta">
               <div><strong>Date:</strong> ${escHtml(dateStr)}</div>
               <div><strong>Edition:</strong> Preliminary v1</div>
+            </div>
+          </header>
+          ${clone.innerHTML}
+          <footer class="pq-doc-footer">
+            © 2027 György László · Depth of Field Studio · Content licensed under CC BY-NC-SA 4.0 (no paid reuse; share alike).
+          </footer>
+        </div>`;
+    };
+
+    const buildPrintableReference = () => {
+      const root = document.getElementById('printWorksheetRoot');
+      const dateStr = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+      const refEl = document.getElementById('studyRefScroll');
+      const clone = refEl.cloneNode(true);
+      clone.querySelectorAll('button, #refGoGuideCocBtn').forEach(el => el.remove());
+      clone.querySelectorAll('article').forEach(a => { a.className = 'sg-print-sec'; });
+      clone.querySelectorAll('h4').forEach(h => {
+        const h2 = document.createElement('h2');
+        h2.textContent = h.textContent;
+        h.replaceWith(h2);
+      });
+      clone.querySelectorAll('.ref-eq').forEach(f => { f.className = 'sg-print-formula'; });
+      clone.querySelectorAll('.ref-example').forEach(ex => { ex.className = 'sg-print-note'; });
+      root.innerHTML = `
+        <div class="pq-doc">
+          <header class="pq-doc-header">
+            <div>
+              <h1>Depth of Field Studio — Formula &amp; Optical Reference</h1>
+              <p class="pq-sub">Symbols, Equations, Worked Examples, CML Anamorphic Debate &amp; Tool FAQ</p>
+            </div>
+            <div class="pq-doc-meta">
+              <div><strong>Date:</strong> ${escHtml(dateStr)}</div>
+              <div><strong>Section:</strong> Study Hub Reference</div>
             </div>
           </header>
           ${clone.innerHTML}
@@ -5345,6 +5390,7 @@
 
     const printStudy = () => {
       if (studyState.tab === 'guide') buildPrintableGuide();
+      else if (studyState.tab === 'reference') buildPrintableReference();
       else buildPrintableWorksheet();
       showToast('Opening print dialog — choose “Save as PDF”.');
       setTimeout(() => window.print(), 80);
@@ -5386,7 +5432,7 @@
       const answerHtml = r.showAnswer
         ? `<div class="rounded-md px-2.5 py-2 text-xs surface-sub border border-[var(--border)] space-y-1.5">
             <div><strong>Worked Answer:</strong> ${escHtml(q.modelAnswer)}</div>
-            ${q.faqSection ? `<button type="button" data-sq-faq="${escHtml(q.faqSection)}" class="px-2 py-0.5 rounded border text-xs btn-idle">Open in Math &amp; FAQ ↗</button>` : ''}
+            ${q.faqSection ? `<button type="button" data-sq-faq="${escHtml(q.faqSection)}" class="px-2 py-0.5 rounded border text-xs btn-idle">Open in Reference ↗</button>` : ''}
           </div>`
         : '';
 
@@ -5420,27 +5466,32 @@
 
     const renderStudyPanel = () => {
       const isGuide = studyState.tab === 'guide';
+      const isRef = studyState.tab === 'reference';
+      const isPractice = studyState.tab === 'practice';
       document.getElementById('studyTabGuide').className = `px-2.5 py-1 transition-colors ${isGuide ? 'btn-active' : 'btn-idle'}`;
-      document.getElementById('studyTabPractice').className = `px-2.5 py-1 transition-colors ${!isGuide ? 'btn-active' : 'btn-idle'}`;
+      document.getElementById('studyTabRef').className = `px-2.5 py-1 transition-colors ${isRef ? 'btn-active' : 'btn-idle'}`;
+      document.getElementById('studyTabPractice').className = `px-2.5 py-1 transition-colors ${isPractice ? 'btn-active' : 'btn-idle'}`;
       document.getElementById('studyTabGuide').setAttribute('aria-selected', String(isGuide));
-      document.getElementById('studyTabPractice').setAttribute('aria-selected', String(!isGuide));
+      document.getElementById('studyTabRef').setAttribute('aria-selected', String(isRef));
+      document.getElementById('studyTabPractice').setAttribute('aria-selected', String(isPractice));
 
       const badge = document.getElementById('studyHeaderBadge');
-      if (badge) badge.textContent = isGuide ? 'Draft v1' : `${STUDY_QUESTIONS.length} questions`;
-      document.getElementById('studyStudentInput').classList.toggle('hidden', isGuide);
-      document.getElementById('studyPdfAnswersWrap').classList.toggle('hidden', isGuide);
+      if (badge) badge.textContent = isGuide ? 'Draft v1' : isRef ? 'Formulas & CML' : `${STUDY_QUESTIONS.length} questions`;
+      document.getElementById('studyStudentInput').classList.toggle('hidden', !isPractice);
+      document.getElementById('studyPdfAnswersWrap').classList.toggle('hidden', !isPractice);
       document.getElementById('studyStudentInput').value = studyState.studentName;
       document.getElementById('studyPdfAnswersChk').checked = !!studyState.includeAnswersPdf;
 
       document.getElementById('studyGuideView').classList.toggle('hidden', !isGuide);
-      document.getElementById('studyPracticeView').classList.toggle('hidden', isGuide);
+      document.getElementById('studyReferenceView').classList.toggle('hidden', !isRef);
+      document.getElementById('studyPracticeView').classList.toggle('hidden', !isPractice);
 
       const body = document.getElementById('studyBody');
       const collapseBtn = document.getElementById('studyCollapseBtn');
       body.classList.toggle('hidden', !!studyState.collapsed);
       collapseBtn.textContent = studyState.collapsed ? 'Expand' : 'Collapse';
 
-      if (isGuide) return;
+      if (!isPractice) return;
 
       // Render Difficulty filter pills with live counts matching active topic
       const pillsEl = document.getElementById('studyDiffPills');
@@ -5517,7 +5568,7 @@
       list.querySelectorAll('[data-sq-ans]').forEach(b => b.addEventListener('click', () => {
         const r = ensureResp(b.dataset.sqAns); r.showAnswer = !r.showAnswer; persistStudy(); renderStudyPanel();
       }));
-      list.querySelectorAll('[data-sq-faq]').forEach(b => b.addEventListener('click', () => toggleFaq(true, b.dataset.sqFaq)));
+      list.querySelectorAll('[data-sq-faq]').forEach(b => b.addEventListener('click', () => openStudyHub('reference', b.dataset.sqFaq)));
       list.querySelectorAll('[data-sq-uselive]').forEach(b => b.addEventListener('click', () => {
         const q = STUDY_QUESTIONS.find(x => x.id === b.dataset.sqUselive);
         if (q && q.liveValueFn) {
@@ -5539,24 +5590,40 @@
       }));
     };
 
+    const scrollInside = (boxId, anchorId) => {
+      if (!anchorId) return;
+      requestAnimationFrame(() => {
+        const target = document.getElementById(anchorId);
+        const box = document.getElementById(boxId);
+        if (target && box) box.scrollTo({ top: target.offsetTop - box.offsetTop - 6, behavior: 'smooth' });
+      });
+    };
+
+    const openStudyTab = (tab = 'guide', anchorId = null) => {
+      studyState.tab = (tab === 'reference' || tab === 'practice') ? tab : 'guide';
+      studyState.collapsed = false;
+      persistStudy();
+      renderStudyPanel();
+      if (anchorId) {
+        if (studyState.tab === 'reference') scrollInside('studyRefScroll', anchorId);
+        else if (studyState.tab === 'guide') scrollInside('studyGuideScroll', anchorId);
+      }
+    };
+
     // Populate topic dropdown dynamically from STUDY_TOPICS
     document.getElementById('studyTopicSelect').innerHTML = Object.entries(STUDY_TOPICS).map(([k, lbl]) => `<option value="${k}">${escHtml(lbl)}</option>`).join('');
 
-    // Wire tab switchers, Study Guide jumps, and live demos
-    document.getElementById('studyTabGuide').addEventListener('click', () => {
-      studyState.tab = 'guide'; studyState.collapsed = false; persistStudy(); renderStudyPanel();
-    });
-    document.getElementById('studyTabPractice').addEventListener('click', () => {
-      studyState.tab = 'practice'; studyState.collapsed = false; persistStudy(); renderStudyPanel();
-    });
+    // Wire tab switchers, Guide & Reference jumps, cross-links, and live demos
+    document.getElementById('studyTabGuide').addEventListener('click', () => openStudyTab('guide'));
+    document.getElementById('studyTabRef').addEventListener('click', () => openStudyTab('reference'));
+    document.getElementById('studyTabPractice').addEventListener('click', () => openStudyTab('practice'));
+    document.getElementById('studyGoRefBtn').addEventListener('click', () => openStudyTab('reference', 'ref-symbols'));
     document.getElementById('studyGoPracticeBtn').addEventListener('click', () => {
-      studyState.tab = 'practice'; studyState.randomId = null; studyState.collapsed = false; persistStudy(); renderStudyPanel();
+      studyState.randomId = null; openStudyTab('practice');
     });
-    document.querySelectorAll('[data-sg-jump]').forEach(btn => btn.addEventListener('click', () => {
-      const target = document.getElementById(btn.dataset.sgJump);
-      const box = document.getElementById('studyGuideScroll');
-      if (target && box) box.scrollTo({ top: target.offsetTop - box.offsetTop - 6, behavior: 'smooth' });
-    }));
+    document.getElementById('refGoGuideCocBtn').addEventListener('click', () => openStudyTab('guide', 'sg-sec-6'));
+    document.querySelectorAll('[data-sg-jump]').forEach(btn => btn.addEventListener('click', () => scrollInside('studyGuideScroll', btn.dataset.sgJump)));
+    document.querySelectorAll('[data-ref-jump]').forEach(btn => btn.addEventListener('click', () => scrollInside('studyRefScroll', btn.dataset.refJump)));
     document.querySelectorAll('[data-sg-demo]').forEach(btn => btn.addEventListener('click', () => {
       const demo = STUDY_GUIDE_DEMOS[btn.dataset.sgDemo];
       if (demo) applyStudyPreset(demo.preset, demo.label);
@@ -5576,6 +5643,7 @@
     document.getElementById('studyCollapseBtn').addEventListener('click', () => { studyState.collapsed = !studyState.collapsed; persistStudy(); renderStudyPanel(); });
 
     studyUiRef = renderStudyPanel;
+    studyOpenTabRef = openStudyTab;
     renderStudyPanel();
   }
 
