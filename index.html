@@ -1103,11 +1103,18 @@
               <button id="modeT" class="px-2.5 py-1 transition-colors btn-idle" data-term="tStop">T</button>
             </div>
 
-            <!-- Compare (Set A) moved from header -->
-            <button id="pinABtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="compareA" tabindex="0">
-              <span id="pinADot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-              <span id="pinALabel">Compare (Set A)</span>
+            <!-- Compare: Shot A vs. Live -->
+            <button id="shotASaveBtn" type="button" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="compareA" tabindex="0">
+              <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span>Save Shot A</span>
             </button>
+            <div id="shotAGroup" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-amber-500 surface-card" role="group" aria-label="Shot A comparison controls">
+              <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+              <span class="font-semibold text-[var(--foreground)] mr-0.5" data-term="compareA" tabindex="0">Shot A</span>
+              <button id="shotASwapBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-active font-semibold" title="Swap Shot A with the live setup">⇄ Swap</button>
+              <button id="shotAUpdateBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Overwrite Shot A with current live setup">Update</button>
+              <button id="shotAClearBtn" type="button" class="px-1.5 py-0.5 rounded border text-xs btn-idle" title="Clear Shot A" aria-label="Clear Shot A">×</button>
+            </div>
           </div>
 
           <!-- Focus Peaking -->
@@ -1153,6 +1160,21 @@
               <span id="fsLabel">Full</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Active Shot A Quick Strip (visible whenever Shot A is saved, even in Base / Fullscreen / collapsed drawers) -->
+      <div id="shotABar" class="hidden flex flex-wrap items-center justify-between gap-2 px-3.5 py-1.5 border-b border-[var(--card-border)] text-xs surface-card" style="border-left:0;border-right:0;border-radius:0;">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+          <strong class="font-semibold text-[var(--foreground)]">Shot A saved:</strong>
+          <span id="shotABarSummary" class="font-mono tabular-nums text-[var(--foreground)]"></span>
+          <span id="shotABarDelta" class="text-[var(--muted-foreground)] font-medium"></span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="shotABarSwapBtn" type="button" class="px-2.5 py-0.5 rounded border text-xs btn-active font-semibold" title="Swap Shot A with current live setup">⇄ Swap A / Live</button>
+          <button id="shotABarUpdateBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Overwrite Shot A with current live setup">Update A</button>
+          <button id="shotABarClearBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Clear Shot A">Clear</button>
         </div>
       </div>
 
@@ -1430,12 +1452,18 @@
         </section>
 
         <section id="compareCard" class="hidden surface-card rounded-xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-[var(--foreground)] flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-              Snapshot A vs Live Setup
-            </span>
-            <button id="clearABtn" class="text-xs px-2 py-0.5 rounded border btn-idle">Clear A</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-xs font-semibold text-[var(--foreground)] flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                <span>Compare: Shot A vs. Live</span>
+              </span>
+              <span id="compareASummary" class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)] block mt-0.5"></span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="compareSwapBtn" type="button" class="text-xs px-2 py-0.5 rounded border btn-active font-semibold" title="Swap Shot A with current live setup">⇄ Swap</button>
+              <button id="clearABtn" type="button" class="text-xs px-2 py-0.5 rounded border btn-idle">Clear</button>
+            </div>
           </div>
           <div id="compareBody" class="text-xs space-y-1 font-mono tabular-nums"></div>
         </section>
@@ -1612,7 +1640,7 @@
     blades: { title: 'Iris Blades', plain: 'Aperture leaf count controlling polygonal vs circular bokeh shape.', formula: 'Sides = blade count', live: () => state.blades === 0 ? 'Circular' : `${state.blades}-sided polygon` },
     peaking: { title: 'Focus Peaking', plain: 'Bright neon outline or zebra stripes highlighting sharp high-contrast edges inside DoF.', formula: 'Luminance/contour edge detector', live: () => state.peaking ? `${state.peakingStyle} · ${getPeakCol().name}` : 'Off' },
     rackFocus: { title: 'Rack Focus (Pull Between Two Planes)', plain: 'Smoothly shifts the lens focus ring from one scene distance to another without cutting, guiding the viewer’s eye (e.g., from a foreground prop to the subject). Pick your pair in Scene Distances & Rack Focus, then click the Pull button — it always shows the exact destination name and distance.', formula: 'Animates focus plane s over 1.2 seconds.', live: () => { const labels = { 'fg-hero': `FG (${fmtDist(state.fgM, true)}) ↔ Subj (${fmtDist(state.heroM, true)})`, 'hero-bg': `Subj (${fmtDist(state.heroM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'fg-bg': `FG (${fmtDist(state.fgM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'hero-inf': `Subj (${fmtDist(state.heroM, true)}) ↔ ∞` }; return labels[state.rackPair] || ''; } },
-    compareA: { title: 'Compare (Set A)', plain: 'Saves current setup as Reference A so you can tweak one variable and inspect side-by-side metrics + amber ghost overlays on Stage & Sensor Sizes.', formula: 'Isolates cause & effect across formats/lenses.', live: () => state.snapshotA ? `A: ${getSensor(state.snapshotA.sensorId).short} ${state.snapshotA.focalMm}mm f/${APERTURES[state.snapshotA.apIdx]}` : 'Click to pin current setup' },
+    compareA: { title: 'Compare: Shot A vs. Live', plain: 'Saves your current camera setup as Shot A so you can tweak any variable and see exact Δ changes in the comparison strip, sidebar table, Stage bar, and Sensor Sizes overlay. Use ⇄ Swap anytime to flip Shot A and Live back and forth.', formula: 'Stores optics & scene only — no UI lock-in.', live: () => state.snapshotA ? `Shot A: ${getSensor(state.snapshotA.sensorId).short} ${state.snapshotA.focalMm} mm ${fmtStop(APERTURES[state.snapshotA.apIdx])} @ ${fmtDist(state.snapshotA.focusM, true)}` : 'Click “Save Shot A” to capture a baseline' },
     presets: { title: 'Example Presets (Teaching Scenarios)', plain: 'One-click starting-point setups — not browser history or saved tabs. Picking one loads a matched sensor, lens, lighting mood, and test targets to illustrate a specific concept right away. Tweak any slider and the preset clears automatically.', formula: '8 curated setups for classroom exploration.', live: () => { const p = PRESETS.find(x => x.id === state.activePreset); return p ? `Active: ${p.label}` : 'Custom setup (no preset active)'; } },
     hintsHelp: { title: 'Glossary Hints Toggle', plain: 'Hide popovers during classroom quizzes, or keep them On while learning.', formula: 'Hover (desktop) · Tap (mobile) · Esc (close)', live: () => state.hintsOn ? 'ON' : 'OFF' },
     themeToggle: { title: 'Colour Scheme (Dyslexia-Friendly / VGA)', plain: 'Dyslexia-Friendly (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'vga' ? 'Active: VGA High-Contrast (AAA)' : 'Active: Dyslexia-Friendly (BDA)' },
@@ -4158,7 +4186,7 @@
     for (let d = 0; d <= maxM; d += step) { const gx = xOf(d); ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, h - padB); ctx.stroke(); ctx.fillText(state.units === 'ft' ? `${Math.round(d * 3.28084)}ft` : `${d}m`, gx, h - 10); }
     ctx.strokeStyle = t.border; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(w - padR, midY); ctx.stroke(); ctx.setLineDash([]);
 
-    if (state.snapshotA) { const optA = computeOptics(state.snapshotA), ax1 = xOf(optA.nearM), ax2 = optA.farM === Infinity ? w - padR : xOf(optA.farM); ctx.fillStyle = t.isVga ? 'rgba(255, 224, 51, 0.25)' : 'rgba(245, 158, 11, 0.25)'; ctx.fillRect(ax1, midY - plotH * 0.43, Math.max(2, ax2 - ax1), 10); ctx.fillStyle = t.c2; ctx.textAlign = 'left'; ctx.fillText('A', ax1 + 2, midY - plotH * 0.43 - 3); }
+    if (state.snapshotA) { const optA = computeOptics(state.snapshotA), ax1 = xOf(optA.nearM), ax2 = optA.farM === Infinity ? w - padR : xOf(optA.farM); ctx.fillStyle = t.isVga ? 'rgba(255, 224, 51, 0.25)' : 'rgba(245, 158, 11, 0.25)'; ctx.fillRect(ax1, midY - plotH * 0.43, Math.max(2, ax2 - ax1), 10); ctx.fillStyle = t.c2; ctx.textAlign = 'left'; ctx.fillText('Shot A', ax1 + 2, midY - plotH * 0.43 - 3); }
     const halfRad = Math.min(0.46 * Math.PI, (opt.hFOV * Math.PI) / 360), maxSpread = plotH * 0.46;
     const conePath = () => { ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(w - padR, midY - maxSpread); ctx.lineTo(w - padR, midY + maxSpread); ctx.closePath(); };
     conePath(); ctx.fillStyle = t.isVga ? 'rgba(51, 255, 85, 0.06)' : 'rgba(37, 99, 235, 0.08)'; ctx.fill(); ctx.strokeStyle = t.isVga ? 'rgba(51, 255, 85, 0.35)' : 'rgba(37, 99, 235, 0.28)'; ctx.stroke();
@@ -4242,19 +4270,145 @@
 
   function nearestApertureIdx(N) { let best = 0, diff = Infinity; APERTURES.forEach((v, i) => { const d = Math.abs(v - N); if (d < diff) { diff = d; best = i; } }); return best; }
 
-  function renderCompare(opt) {
-    const card = document.getElementById('compareCard');
-    if (!state.snapshotA) {
-      card.classList.add('hidden'); document.getElementById('pinADot').style.background = '#94a3b8'; document.getElementById('pinALabel').textContent = 'Compare (Set A)';
-      document.getElementById('pinABtn').className = 'px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5'; return;
+  const SHOT_A_KEYS = [
+    'sensorId', 'focalMm', 'apIdx', 'focusM', 'cocMode', 'customCocUm',
+    'anamorphic', 'squeeze', 'blades', 'aspect',
+    'heroM', 'fgM', 'bgM', 'fgX', 'heroX', 'bgX', 'heroHeightM',
+    'lighting', 'fgType', 'subjectType', 'bgType', 'infBg', 'hfPattern', 'depthTarget'
+  ];
+  function captureOpticalSnapshot(src = state) {
+    const snap = {};
+    for (const k of SHOT_A_KEYS) {
+      if (src[k] !== undefined) snap[k] = src[k];
     }
-    card.classList.remove('hidden'); document.getElementById('pinADot').style.background = '#f59e0b'; document.getElementById('pinALabel').textContent = 'Re-pin A ✓';
-    document.getElementById('pinABtn').className = 'px-2.5 py-1 rounded-md border text-xs btn-active transition-colors flex items-center gap-1.5';
+    return snap;
+  }
+  function applyOpticalSnapshot(snap) {
+    if (!snap) return;
+    if (state.rackAnimId) { cancelAnimationFrame(state.rackAnimId); state.rackAnimId = null; }
+    for (const k of SHOT_A_KEYS) {
+      if (snap[k] !== undefined) state[k] = snap[k];
+    }
+    state.activePreset = null;
+  }
+  function formatShotSummary(opt) {
+    const ana = opt.anamorphic ? ` ${opt.squeeze.toFixed(1)}×` : '';
+    return `${opt.sensor.short} · ${opt.f} mm${ana} · ${fmtStop(opt.N)} · ${opt.isInf ? '∞' : fmtDist(opt.s_m, true)}`;
+  }
+  function fmtDeltaDist(aVal, bVal) {
+    if (!Number.isFinite(aVal) && !Number.isFinite(bVal)) return '—';
+    if (!Number.isFinite(aVal)) return 'from ∞';
+    if (!Number.isFinite(bVal)) return '→ ∞';
+    const d = bVal - aVal;
+    if (Math.abs(d) < 0.005) return '—';
+    const unit = state.units === 'ft' ? 'ft' : 'm';
+    const conv = state.units === 'ft' ? d * 3.28084 : d;
+    return `${conv > 0 ? '+' : '−'}${Math.abs(conv).toFixed(2)} ${unit}`;
+  }
+  function fmtDeltaNum(aVal, bVal, decimals = 1, suffix = '', eps = 0.05) {
+    const d = bVal - aVal;
+    if (Math.abs(d) < eps) return '—';
+    return `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(decimals)}${suffix}`;
+  }
+  function saveShotA(toastMsg = 'Saved Shot A — change any setting to compare') {
+    state.snapshotA = captureOpticalSnapshot(state);
+    showToast(toastMsg);
+    renderAll();
+  }
+  function swapShotA() {
+    if (!state.snapshotA) return;
+    const prevLive = captureOpticalSnapshot(state);
+    applyOpticalSnapshot(state.snapshotA);
+    state.snapshotA = prevLive;
+    syncControlsFromState();
+    showToast('Swapped Shot A ↔ Live');
+    renderAll();
+  }
+  function clearShotA() {
+    state.snapshotA = null;
+    showToast('Cleared Shot A');
+    renderAll();
+  }
+
+  function renderCompare(opt) {
+    const hasA = !!state.snapshotA;
+    const saveBtn = document.getElementById('shotASaveBtn');
+    const groupEl = document.getElementById('shotAGroup');
+    const barEl = document.getElementById('shotABar');
+    const card = document.getElementById('compareCard');
+
+    if (saveBtn) saveBtn.classList.toggle('hidden', hasA);
+    if (groupEl) groupEl.classList.toggle('hidden', !hasA);
+    if (barEl) barEl.classList.toggle('hidden', !hasA);
+    if (!hasA) {
+      if (card) card.classList.add('hidden');
+      return;
+    }
+
     const a = computeOptics(state.snapshotA);
-    const row = (l, va, vb) => `<div class="grid grid-cols-3 gap-1 py-0.5 border-b border-[var(--card-border)] last:border-0"><span class="text-[var(--muted-foreground)] font-sans">${l}</span><span class="text-right text-amber-500 font-semibold">${va}</span><span class="text-right text-[var(--foreground)]">${vb}</span></div>`;
-    document.getElementById('compareBody').innerHTML = `<div class="grid grid-cols-3 gap-1 pb-1 text-[var(--muted-foreground)] font-sans"><span>Metric</span><span class="text-right">A</span><span class="text-right">Live</span></div>` +
-      row('Setup', `${a.sensor.short} ${a.f} ${fmtStop(a.N)}`, `${opt.sensor.short} ${opt.f} ${fmtStop(opt.N)}`) +
-      row('Total DoF', fmtDist(a.dofM, true), fmtDist(opt.dofM, true)) + row('Near', fmtDist(a.nearM, true), fmtDist(opt.nearM, true)) + row('Far', fmtDist(a.farM, true), fmtDist(opt.farM, true)) + row('hFOV', `${a.hFOV.toFixed(0)}°`, `${opt.hFOV.toFixed(0)}°`) + row('Pupil', `${a.pupilMm.toFixed(1)}`, `${opt.pupilMm.toFixed(1)}`);
+    const summaryA = formatShotSummary(a);
+    const isSameSetup = (
+      a.sensor.id === opt.sensor.id &&
+      Math.abs(a.f - opt.f) < 0.05 &&
+      Math.abs(a.N - opt.N) < 0.02 &&
+      ((a.isInf && opt.isInf) || Math.abs(a.s_m - opt.s_m) < 0.01) &&
+      a.anamorphic === opt.anamorphic &&
+      (!a.anamorphic || Math.abs(a.squeeze - opt.squeeze) < 0.01) &&
+      Math.abs(a.c - opt.c) < 0.0005 &&
+      a.blades === opt.blades
+    );
+
+    const barSum = document.getElementById('shotABarSummary');
+    const barDelta = document.getElementById('shotABarDelta');
+    if (barSum) barSum.textContent = summaryA;
+    if (barDelta) {
+      if (isSameSetup) {
+        barDelta.textContent = '· No changes yet — tweak a slider to compare';
+      } else {
+        const dDoF = fmtDeltaDist(a.dofM, opt.dofM);
+        const dFov = fmtDeltaNum(a.hFOV, opt.hFOV, 1, '°', 0.1);
+        const bits = [];
+        if (dDoF !== '—') bits.push(`DoF ${dDoF}`);
+        if (dFov !== '—') bits.push(`hFOV ${dFov}`);
+        barDelta.textContent = bits.length ? `· Δ ${bits.join(' · ')}` : '· Setup changed';
+      }
+    }
+
+    if (!card || state.fullscreen) return;
+    card.classList.remove('hidden');
+    const cardSum = document.getElementById('compareASummary');
+    if (cardSum) cardSum.textContent = summaryA;
+
+    const row = (lbl, va, vb, delta, changed) => `
+      <div class="grid grid-cols-[1.1fr_1fr_1fr_1fr] gap-1 py-0.5 border-b border-[var(--card-border)] last:border-0 items-center ${changed ? 'font-semibold' : 'opacity-70'}">
+        <span class="text-[var(--muted-foreground)] font-sans truncate">${lbl}</span>
+        <span class="text-right" style="color:var(--t-warn);">${va}</span>
+        <span class="text-right text-[var(--foreground)]">${vb}</span>
+        <span class="text-right" style="color:${changed ? 'var(--t-accent)' : 'var(--t-muted)'};">${delta}</span>
+      </div>`;
+
+    const dDof = fmtDeltaDist(a.dofM, opt.dofM);
+    const dNear = fmtDeltaDist(a.nearM, opt.nearM);
+    const dFar = fmtDeltaDist(a.farM, opt.farM);
+    const dFov = fmtDeltaNum(a.hFOV, opt.hFOV, 1, '°', 0.1);
+    const dPupil = fmtDeltaNum(a.pupilMm, opt.pupilMm, 1, ' mm', 0.1);
+    const dFocus = (a.isInf && opt.isInf) ? '—' : fmtDeltaDist(a.isInf ? Infinity : a.s_m, opt.isInf ? Infinity : opt.s_m);
+    const setupChanged = a.sensor.id !== opt.sensor.id || Math.abs(a.f - opt.f) >= 0.05 || Math.abs(a.N - opt.N) >= 0.02 || a.anamorphic !== opt.anamorphic;
+
+    const noteHtml = isSameSetup
+      ? `<p class="text-[11px] font-sans text-[var(--muted-foreground)] pb-1">Identical to Live right now — adjust a slider to see differences.</p>`
+      : '';
+
+    document.getElementById('compareBody').innerHTML =
+      noteHtml +
+      `<div class="grid grid-cols-[1.1fr_1fr_1fr_1fr] gap-1 pb-1 text-[var(--muted-foreground)] font-sans border-b border-[var(--border)]"><span>Metric</span><span class="text-right">Shot A</span><span class="text-right">Live</span><span class="text-right">Δ</span></div>` +
+      row('Setup', `${a.sensor.short} ${a.f} ${fmtStop(a.N)}`, `${opt.sensor.short} ${opt.f} ${fmtStop(opt.N)}`, setupChanged ? 'changed' : '—', setupChanged) +
+      row('Focus', a.isInf ? '∞' : fmtDist(a.s_m, true), opt.isInf ? '∞' : fmtDist(opt.s_m, true), dFocus, dFocus !== '—') +
+      row('Total DoF', fmtDist(a.dofM, true), fmtDist(opt.dofM, true), dDof, dDof !== '—') +
+      row('Near', fmtDist(a.nearM, true), fmtDist(opt.nearM, true), dNear, dNear !== '—') +
+      row('Far', fmtDist(a.farM, true), fmtDist(opt.farM, true), dFar, dFar !== '—') +
+      row('hFOV', `${a.hFOV.toFixed(0)}°`, `${opt.hFOV.toFixed(0)}°`, dFov, dFov !== '—') +
+      row('Pupil Ø', `${a.pupilMm.toFixed(1)}`, `${opt.pupilMm.toFixed(1)}`, dPupil, dPupil !== '—');
   }
 
   // =========================================================
@@ -4479,13 +4633,13 @@
     if (activeTermEl && activeTermEl.dataset.term) populatePopover(activeTermEl.dataset.term);
 
     renderViewfinder(opt);
+    renderCompare(opt);
     if (!state.fullscreen) {
       if (state.activeTab === 'stage') renderStage(opt);
       else if (state.activeTab === 'sensors') renderSensorDiagram(opt);
       else if (state.activeTab === 'rays') renderRays(opt);
       else if (state.activeTab === 'curve') renderCurve(opt);
       else if (state.activeTab === 'hyperfocal') renderHyperfocalTable(opt);
-      renderCompare(opt);
     }
   }
 
@@ -4782,8 +4936,15 @@
     const setStopMode = (m) => { state.stopMode = m; document.getElementById('modeF').className = `px-2.5 py-1 transition-colors ${m === 'f' ? 'btn-active' : 'btn-idle'}`; document.getElementById('modeT').className = `px-2.5 py-1 transition-colors ${m === 'T' ? 'btn-active' : 'btn-idle'}`; renderAll(); };
     document.getElementById('modeF').addEventListener('click', () => setStopMode('f')); document.getElementById('modeT').addEventListener('click', () => setStopMode('T'));
 
-    document.getElementById('pinABtn').addEventListener('click', () => { state.snapshotA = { ...state }; showToast('Saved Snapshot A — adjust settings to compare'); renderAll(); });
-    document.getElementById('clearABtn').addEventListener('click', () => { state.snapshotA = null; renderAll(); });
+    document.getElementById('shotASaveBtn').addEventListener('click', () => saveShotA());
+    document.getElementById('shotASwapBtn').addEventListener('click', swapShotA);
+    document.getElementById('shotAUpdateBtn').addEventListener('click', () => saveShotA('Updated Shot A to match Live setup'));
+    document.getElementById('shotAClearBtn').addEventListener('click', clearShotA);
+    document.getElementById('shotABarSwapBtn').addEventListener('click', swapShotA);
+    document.getElementById('shotABarUpdateBtn').addEventListener('click', () => saveShotA('Updated Shot A to match Live setup'));
+    document.getElementById('shotABarClearBtn').addEventListener('click', clearShotA);
+    document.getElementById('compareSwapBtn').addEventListener('click', swapShotA);
+    document.getElementById('clearABtn').addEventListener('click', clearShotA);
     document.getElementById('rackPairSelect').addEventListener('change', (e) => { state.rackPair = e.target.value; renderAll(); });
     document.getElementById('rackPullBtn').addEventListener('click', () => {
       const pairs = { 'fg-hero': [state.fgM, state.heroM], 'hero-bg': [state.heroM, state.bgM], 'fg-bg': [state.fgM, state.bgM], 'hero-inf': [state.heroM, 10000] };
@@ -5013,7 +5174,7 @@
       difficulty: 'intermediate',
       type: 'live',
       title: 'Matching Horizontal Framing Across Sensors',
-      prompt: 'With Full Frame 50 mm f/2.8 pinned as Reference A, switch the Sensor Size to Super 35 (4-Perf). Adjust Focal Length until the horizontal Field of View (hFOV) matches Reference A within ±2.5°.',
+      prompt: 'With Full Frame 50 mm f/2.8 saved as Shot A, switch the Sensor Size to Super 35 (4-Perf). Adjust Focal Length until the horizontal Field of View (hFOV) matches Shot A within ±2.5°.',
       preset: { sensorId: 's35', focalMm: 50, ap: 2.8, focusM: 2.5, heroM: 2.5, fgM: 1.2, bgM: 16, pinA: { sensorId: 'ff', focalMm: 50, apIdx: APERTURES.indexOf(2.8), focusM: 2.5 }, anamorphic: false },
       hint: 'Super 35 is narrower than Full Frame (crop ≈ 1.44×). You need a wider (shorter) focal length — roughly 50 ÷ 1.44 — to capture the same horizontal angle.',
       checkLiveFn: (opt) => {
@@ -5169,7 +5330,7 @@
       if (p.hfPattern) state.hfPattern = p.hfPattern;
       if (typeof p.anamorphic === 'boolean') state.anamorphic = p.anamorphic;
       if (typeof p.squeeze === 'number') state.squeeze = p.squeeze;
-      if (p.pinA) state.snapshotA = { ...state, ...p.pinA };
+      if (p.pinA) state.snapshotA = captureOpticalSnapshot({ ...state, ...p.pinA });
       state.camX = 0; state.camXTarget = 0; state.camY = 0; state.camYTarget = 0;
       state.fdMode = 'focus';
       state.activePreset = null;
