@@ -680,11 +680,9 @@
             <label class="flex flex-col gap-1 text-xs min-w-0">
               <span class="text-[var(--muted-foreground)] font-medium">Foreground Prop</span>
               <select id="fgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="clapper" selected>Clapper &amp; Slate</option>
+                <option value="linepair" selected>Line-Pair Chart (Large)</option>
                 <option value="siemens">Siemens Star (Large)</option>
-                <option value="linepair">Line-Pair Chart (Large)</option>
-                <option value="lantern">Brass Lantern</option>
-                <option value="foliage">Botanical Leaves</option>
+                <option value="clapper">Clapper &amp; Slate</option>
                 <option value="glass">Wine Glass &amp; Bottle</option>
                 <option value="none">None</option>
               </select>
@@ -846,7 +844,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-1.5 border-t border-b border-[var(--card-border)] text-xs text-[var(--muted-foreground)] surface-sub" style="border-left:0;border-right:0;border-radius:0;">
         <div class="flex items-center gap-3 flex-wrap">
           <span id="vfMeta" class="font-mono tabular-nums text-[var(--foreground)]"></span>
-          <span>Click FG, Subject, or BG in frame to rack focus</span>
+          <span>Double-click anywhere on the image to pull focus</span>
         </div>
         <div class="flex items-center gap-3 flex-wrap font-mono tabular-nums">
           <span id="vfBgBlur" data-term="cocInf" tabindex="0"></span>
@@ -1378,37 +1376,37 @@
   const PRESETS = [
     {
       id: 'avenue', label: 'City Avenue (1–100m)', sensor: 'ff', focal: 35, ap: 2.8, focus: 2.0, hero: 2.0, fg: 1.2, bg: 16.0,
-      lighting: 'daylight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', ana: false, squeeze: 2.0,
-      lesson: 'Line-pair targets at BG, 36 m, and 75 m plus infinity pinpoints and colourful LED matrices make even subtle defocus or diffraction softening immediately obvious.'
+      lighting: 'daylight', fgType: 'linepair', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', ana: false, squeeze: 2.0,
+      lesson: 'Line-pair targets at FG, BG, 36 m, and 75 m plus infinity pinpoints and colourful LED matrices make even subtle defocus or diffraction softening immediately obvious.'
     },
     {
       id: 'anamorphic', label: 'Anamorphic 2×', sensor: 's35', focal: 50, ap: 2.0, focus: 3.2, hero: 3.2, fg: 1.35, bg: 18.0,
-      lighting: 'twilight', fgType: 'lantern', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', ana: true, squeeze: 2.0,
-      lesson: 'Starfield pinpoints, LEDs, car headlights, and streetlamps stretch into tall 2:1 oval bokeh with subtle cyan streaks while the 50 mm vertical DoF stays intact.'
+      lighting: 'twilight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', ana: true, squeeze: 2.0,
+      lesson: 'Starfield pinpoints, LEDs, and car headlights stretch into tall 2:1 oval bokeh with subtle cyan streaks while the 50 mm vertical DoF stays intact.'
     },
     {
       id: 'stars', label: 'Night Sky & LEDs (∞)', sensor: 'ff', focal: 35, ap: 1.4, focus: 10000, hero: 3.5, fg: 1.4, bg: 18.0,
-      lighting: 'twilight', fgType: 'lantern', subjectType: 'male', bgType: 'avenue', infBg: 'stars', hfPattern: 'all', ana: false, squeeze: 2.0,
-      lesson: 'Focused at ∞, the multi-ray coloured stars and wide 75 m line-pair target snap razor sharp while the foreground lantern and portrait soften. Try dragging focus back to H!'
+      lighting: 'twilight', fgType: 'clapper', subjectType: 'male', bgType: 'avenue', infBg: 'stars', hfPattern: 'all', ana: false, squeeze: 2.0,
+      lesson: 'Focused at ∞, the multi-ray coloured stars and wide 75 m line-pair target snap razor sharp while the foreground clapperboard and portrait soften. Try dragging focus back to H!'
     },
     {
       id: 'chart', label: 'Resolution Chart', sensor: 's35', focal: 50, ap: 2.0, focus: 2.8, hero: 2.8, fg: 1.25, bg: 14.0,
-      lighting: 'studio', fgType: 'clapper', subjectType: 'chart', bgType: 'linepair', infBg: 'siemens', hfPattern: 'lines', ana: false, squeeze: 2.0,
+      lighting: 'studio', fgType: 'linepair', subjectType: 'chart', bgType: 'linepair', infBg: 'siemens', hfPattern: 'lines', ana: false, squeeze: 2.0,
       lesson: 'Large Siemens stars and wide vertical/horizontal line-pair targets at FG, Subject, BG, and ∞ isolate optical sharpness and f/16–f/22 diffraction softening.'
     },
     {
       id: 'portrait_m', label: 'Male Portrait', sensor: 'ff', focal: 85, ap: 1.4, focus: 3.0, hero: 3.0, fg: 1.3, bg: 16.0,
-      lighting: 'golden', fgType: 'foliage', subjectType: 'male', bgType: 'bokehwall', hfPattern: 'leds', ana: false, squeeze: 2.0,
+      lighting: 'golden', fgType: 'glass', subjectType: 'male', bgType: 'bokehwall', hfPattern: 'leds', ana: false, squeeze: 2.0,
       lesson: 'Detailed 2.5D shading, stubble texture, glasses, hair strands, and catchlights make millimetre-thin f/1.4 focus planes unmistakable.'
     },
     {
       id: 'rack', label: 'Rack Focus', sensor: 's35', focal: 75, ap: 2.0, focus: 1.35, hero: 3.8, fg: 1.35, bg: 18.0,
-      lighting: 'twilight', fgType: 'lantern', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', ana: false, squeeze: 2.0, autoRack: true,
-      lesson: 'Click “⇄ Pull” in Scene Distances & Rack Focus to sweep sharpness smoothly between the foreground lantern and the hero portrait.'
+      lighting: 'twilight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'all', ana: false, squeeze: 2.0, autoRack: true,
+      lesson: 'Click “⇄ Pull” in Scene Distances & Rack Focus (or double-click anywhere on the image) to sweep sharpness smoothly between the foreground clapperboard and the hero portrait.'
     },
     {
       id: 'landscape', label: 'Hyperfocal', sensor: 'ff', focal: 24, ap: 11, focus: 'hyperfocal', hero: 4.0, fg: 1.35, bg: 28.0,
-      lighting: 'daylight', fgType: 'foliage', subjectType: 'camera', bgType: 'trees', hfPattern: 'all', ana: false, squeeze: 2.0,
+      lighting: 'daylight', fgType: 'linepair', subjectType: 'camera', bgType: 'trees', hfPattern: 'all', ana: false, squeeze: 2.0,
       lesson: 'Focusing at H keeps everything from H/2 straight through the 75 m line-pair target and sky pinpoints acceptably sharp.'
     },
     {
@@ -1477,12 +1475,13 @@
     anamorphic: false, squeeze: 2.0,
     depthTarget: 'off', camX: 0, camXTarget: 0, camAnimId: null,
     peaking: false, peakingStyle: 'outline', peakingColor: 'magenta',
-    lighting: 'daylight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue',
+    lighting: 'daylight', fgType: 'linepair', subjectType: 'female', bgType: 'avenue',
     infBg: 'sky', // 'sky' | 'linepairs' | 'siemens' | 'stars'
     hfPattern: 'all', // 'all' | 'lines' | 'leds' | 'stars' | 'off'
     sensorAlign: 'center', hintsOn: true, fullscreen: false,
     activeTab: 'stage', activePreset: null, snapshotA: null,
     rackPair: 'fg-hero', rackAnimId: null, hoverCurveDist: null,
+    vfGeom: null, focusPulse: null,
     hitRegions: [], sensorHitBoxes: [],
   };
 
@@ -2291,8 +2290,6 @@
         if (state.fgType === 'clapper') drawClapperSlate(c, fgMid, fgAnchor);
         else if (state.fgType === 'siemens') drawSiemensChartAt(c, fgMid, fgAnchor, 0.58, 0.44);
         else if (state.fgType === 'linepair') drawLinePairChartAt(c, fgMid, fgAnchor, 0.64, 0.46);
-        else if (state.fgType === 'lantern') drawLantern(c, fgMid, fgAnchor);
-        else if (state.fgType === 'foliage') drawFoliage(c, fgMid, fgAnchor);
         else if (state.fgType === 'glass') drawGlassBottle(c, fgMid, fgAnchor);
       });
     }
@@ -2301,10 +2298,25 @@
     const bgMid = proj(state.bgX, 1.48 + state.bgY, state.bgM);
     const fgMidHit = proj(state.fgX, 1.24 + state.fgY, state.fgM);
     if (captureHits) {
+      const baseScale = Math.max(fw / (2 * tanH), fh / (2 * tanV));
+      state.vfGeom = { fx, fy, fw, fh, horizonY, eyeHeight, baseScale };
       state.hitRegions = [];
-      if (state.fgType !== 'none') state.hitRegions.push({ id: 'fg', label: 'FG', dist: state.fgM, x: fgMidHit.x, y: fgMidHit.y, r: Math.max(24, 0.2 * fgMidHit.s) });
-      state.hitRegions.push({ id: 'hero', label: 'Subj', dist: state.heroM, x: heroMid.x, y: heroMid.y, r: Math.max(28, 0.34 * heroMid.s * heroScale) });
-      if (state.bgType !== 'sweep' && state.bgType !== 'bokehwall') state.hitRegions.push({ id: 'bg', label: 'BG', dist: state.bgM, x: bgMid.x, y: bgMid.y, r: Math.max(26, 0.3 * bgMid.s) });
+      if (state.fgType !== 'none') {
+        const fs = fgMidHit.s;
+        const fwHalf = Math.max(26, (state.fgType === 'linepair' || state.fgType === 'siemens' ? 0.34 : 0.22) * fs);
+        const fhHalf = Math.max(26, (state.fgType === 'linepair' || state.fgType === 'siemens' ? 0.26 : 0.22) * fs);
+        state.hitRegions.push({ id: 'fg', label: 'FG', dist: state.fgM, x: fgMidHit.x, y: fgMidHit.y, r: Math.max(fwHalf, fhHalf), bx0: fgMidHit.x - fwHalf, by0: fgMidHit.y - fhHalf, bx1: fgMidHit.x + fwHalf, by1: Math.max(fgMidHit.y + fhHalf, fgAnchor.y) });
+      }
+      const hs = heroAnchor.s * heroScale;
+      const hwHalf = Math.max(30, (state.subjectType === 'chart' || state.subjectType === 'linepair' ? 0.78 : 0.34) * hs);
+      const hTopY = Math.min(heroMid.y - 0.32 * hs, heroAnchor.y - 1.76 * hs);
+      state.hitRegions.push({ id: 'hero', label: 'Subj', dist: state.heroM, x: heroMid.x, y: heroMid.y, r: Math.max(30, 0.34 * hs), bx0: heroAnchor.x - hwHalf, by0: hTopY, bx1: heroAnchor.x + hwHalf, by1: heroAnchor.y + 8 });
+      if (state.bgType !== 'sweep' && state.bgType !== 'bokehwall') {
+        const bgTopY = proj(state.bgX, 1.8 + state.bgY, state.bgM).y;
+        const bgBotY = proj(state.bgX, state.bgY, state.bgM).y;
+        const bwHalf = Math.max(26, (state.bgType === 'siemens' || state.bgType === 'linepair' ? 4.2 : 0.36) * bgMid.s);
+        state.hitRegions.push({ id: 'bg', label: 'BG', dist: state.bgM, x: bgMid.x, y: bgMid.y, r: Math.max(26, 0.32 * bgMid.s), bx0: bgMid.x - bwHalf, by0: Math.min(bgTopY, bgMid.y - 26), bx1: bgMid.x + bwHalf, by1: Math.max(bgBotY + 6, bgMid.y + 26) });
+      }
     }
 
     ctx.restore();
@@ -2336,6 +2348,39 @@
         ctx.moveTo(bx + bw - tk, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by + bh - tk); ctx.stroke();
       }
     });
+
+    // Brief animated reticle confirming exact double-click focus target
+    if (captureHits && state.focusPulse) {
+      const age = performance.now() - state.focusPulse.t0;
+      const dur = 760;
+      if (age < dur) {
+        const t = age / dur;
+        const alpha = Math.max(0, 1 - t);
+        const rad = 14 + t * 28;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(state.focusPulse.x, state.focusPulse.y, rad, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(state.focusPulse.x - 10, state.focusPulse.y); ctx.lineTo(state.focusPulse.x + 10, state.focusPulse.y);
+        ctx.moveTo(state.focusPulse.x, state.focusPulse.y - 10); ctx.lineTo(state.focusPulse.x, state.focusPulse.y + 10);
+        ctx.stroke();
+        if (state.focusPulse.label) {
+          ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
+          const lw = ctx.measureText(state.focusPulse.label).width + 12;
+          const lx = Math.max(fx + 6, Math.min(fx + fw - lw - 6, state.focusPulse.x - lw / 2));
+          const ly = Math.max(fy + 8, state.focusPulse.y - rad - 24);
+          ctx.fillStyle = 'rgba(0,0,0,0.78)';
+          ctx.beginPath(); ctx.roundRect(lx, ly, lw, 20, 4); ctx.fill();
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillText(state.focusPulse.label, lx + 6, ly + 14);
+        }
+        ctx.restore();
+      } else {
+        state.focusPulse = null;
+      }
+    }
 
     const anaTag = state.anamorphic ? `  ${opt.squeeze.toFixed(1)}× ANA` : '';
     const peekTag = Math.abs(state.camX) > 0.02 ? `  PEEK ${state.camX > 0 ? '+' : ''}${state.camX.toFixed(2)}m` : '';
@@ -2843,36 +2888,160 @@
     ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(cx, footY - 1.56 * s, 0.115 * s, 0.145 * s, 0, 0, Math.PI * 2); ctx.fill();
   }
   function drawClapperSlate(ctx, mid, base) {
-    const s = mid.s, cx = mid.x, cy = mid.y, sw = 0.30 * s, sh = 0.23 * s;
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(2, 0.02 * s); ctx.beginPath(); ctx.moveTo(cx, cy + sh * 0.5); ctx.lineTo(base.x, base.y); ctx.stroke();
-    ctx.fillStyle = '#334155'; ctx.fillRect(cx - sw / 2 + 4, cy - sh / 2 + 4, sw, sh);
-    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = Math.max(1.2, 0.012 * s); ctx.beginPath(); ctx.roundRect(cx - sw / 2, cy - sh / 2, sw, sh, 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = Math.max(1, 0.008 * s);
-    ctx.beginPath(); ctx.moveTo(cx - sw * 0.44, cy - sh * 0.08); ctx.lineTo(cx + sw * 0.44, cy - sh * 0.08); ctx.moveTo(cx - sw * 0.44, cy + sh * 0.16); ctx.lineTo(cx + sw * 0.44, cy + sh * 0.16); ctx.moveTo(cx, cy - sh * 0.08); ctx.lineTo(cx, cy + sh * 0.42); ctx.stroke();
-    ctx.save(); ctx.translate(cx - sw / 2, cy - sh / 2); ctx.rotate(-0.14);
-    const barH = sh * 0.22; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, -barH, sw, barH); ctx.fillStyle = '#0f172a';
-    for (let i = 0; i < 4; i++) { const sx = sw * (0.12 + i * 0.22); ctx.beginPath(); ctx.moveTo(sx, -barH); ctx.lineTo(sx + sw * 0.1, -barH); ctx.lineTo(sx + sw * 0.04, 0); ctx.lineTo(sx - sw * 0.06, 0); ctx.closePath(); ctx.fill(); }
-    ctx.restore();
-  }
-  function drawLantern(ctx, mid, base) {
-    const s = mid.s, cx = mid.x, cy = mid.y, lw = 0.19 * s, lh = 0.29 * s;
-    ctx.strokeStyle = '#181c28'; ctx.lineWidth = Math.max(2, 0.022 * s); ctx.beginPath(); ctx.moveTo(cx, cy + lh * 0.5); ctx.lineTo(base.x, base.y); ctx.stroke();
-    const bg = ctx.createLinearGradient(cx - lw / 2, 0, cx + lw / 2, 0); bg.addColorStop(0, '#92400e'); bg.addColorStop(0.5, '#f59e0b'); bg.addColorStop(1, '#451a03');
-    ctx.fillStyle = '#1d2230'; ctx.strokeStyle = bg; ctx.lineWidth = Math.max(1.5, 0.018 * s); ctx.beginPath(); ctx.roundRect(cx - lw / 2, cy - lh / 2, lw, lh, 4); ctx.fill(); ctx.stroke();
-    const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, lw * 0.55); g.addColorStop(0, '#fffdf0'); g.addColorStop(0.5, '#ffbe6b'); g.addColorStop(1, '#b45309');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(cx - lw * 0.34, cy - lh * 0.36, lw * 0.68, lh * 0.72, 2); ctx.fill();
-    ctx.strokeStyle = '#1e222e'; ctx.lineWidth = Math.max(1, 0.012 * s); ctx.beginPath(); ctx.moveTo(cx - lw * 0.34, cy); ctx.lineTo(cx + lw * 0.34, cy); ctx.moveTo(cx, cy - lh * 0.36); ctx.lineTo(cx, cy + lh * 0.36); ctx.stroke();
-    ctx.fillStyle = '#111520'; ctx.fillRect(cx - lw * 0.55, cy - lh * 0.55, lw * 1.1, lh * 0.12);
-  }
-  function drawFoliage(ctx, mid, base) {
     const s = mid.s, cx = mid.x, cy = mid.y;
-    ctx.strokeStyle = '#14532d'; ctx.lineWidth = Math.max(2, 0.022 * s); ctx.beginPath(); ctx.moveTo(cx, base.y); ctx.quadraticCurveTo(cx + 0.05 * s, cy + 0.2 * s, cx, cy); ctx.stroke();
-    [[-0.22, -0.1, -0.8], [0.22, -0.14, 0.75], [-0.15, 0.12, -1.1], [0.16, 0.1, 1.0], [0, -0.22, 0]].forEach(([ox, oy, rot]) => {
-      ctx.save(); ctx.translate(cx + ox * s * 0.65, cy + oy * s * 0.7); ctx.rotate(rot);
-      const lg = ctx.createLinearGradient(-0.07 * s, 0, 0.07 * s, 0); lg.addColorStop(0, '#22c55e'); lg.addColorStop(0.5, '#15803d'); lg.addColorStop(1, '#14532d');
-      ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(0, 0, 0.075 * s, 0.14 * s, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#86efac'; ctx.lineWidth = Math.max(1, 0.008 * s); ctx.beginPath(); ctx.moveTo(0, -0.12 * s); ctx.lineTo(0, 0.12 * s); ctx.stroke(); ctx.restore();
+    const sw = 0.34 * s, sh = 0.25 * s, barH = sh * 0.18;
+    const left = cx - sw / 2, top = cy - sh / 2;
+
+    // Grounded contact shadow & matte-black C-stand riser post + clamp
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath(); ctx.ellipse(base.x + 0.04 * s, base.y + 0.01 * s, 0.16 * s, 0.03 * s, 0, 0, Math.PI * 2); ctx.fill();
+    const postGrad = ctx.createLinearGradient(cx - 0.012 * s, 0, cx + 0.012 * s, 0);
+    postGrad.addColorStop(0, '#0f172a'); postGrad.addColorStop(0.45, '#475569'); postGrad.addColorStop(1, '#020617');
+    ctx.strokeStyle = postGrad; ctx.lineWidth = Math.max(2.2, 0.022 * s);
+    ctx.beginPath(); ctx.moveTo(cx, top + sh); ctx.lineTo(base.x, base.y); ctx.stroke();
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = Math.max(0.8, 0.006 * s);
+    ctx.beginPath(); ctx.roundRect(cx - 0.03 * s, top + sh - 0.015 * s, 0.06 * s, 0.038 * s, 2); ctx.fill(); ctx.stroke();
+
+    // Soft bevelled depth edge (2.5D acrylic thickness)
+    ctx.fillStyle = '#020617';
+    ctx.beginPath(); ctx.roundRect(left + 0.012 * s, top + 0.012 * s, sw, sh, Math.max(2, 0.014 * s)); ctx.fill();
+
+    // Classic matte-black cinema acrylic slate body
+    const bodyGrad = ctx.createLinearGradient(left, top, left + sw, top + sh);
+    bodyGrad.addColorStop(0, '#1e293b'); bodyGrad.addColorStop(0.55, '#0f172a'); bodyGrad.addColorStop(1, '#090d16');
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = Math.max(1.2, 0.010 * s);
+    ctx.beginPath(); ctx.roundRect(left, top, sw, sh, Math.max(2, 0.012 * s)); ctx.fill(); ctx.stroke();
+
+    // Subtle glass specular diagonal reflection
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(left + 1, top + 1, sw - 2, sh - 2, Math.max(2, 0.010 * s)); ctx.clip();
+    const sheen = ctx.createLinearGradient(left, top, left + sw * 0.72, top + sh * 0.85);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.14)'); sheen.addColorStop(0.32, 'rgba(255,255,255,0.03)'); sheen.addColorStop(0.55, 'rgba(255,255,255,0.0)');
+    ctx.fillStyle = sheen; ctx.fillRect(left, top, sw, sh);
+
+    // Lower fixed zebra stick mated directly along top edge
+    const drawStickStripes = (yTop, hBar, dir) => {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(left, yTop, sw, hBar);
+      ctx.fillStyle = '#090d16';
+      const num = 6, step = sw / num;
+      for (let i = 0; i < num; i++) {
+        const sx = left + i * step + step * 0.10;
+        const slant = hBar * 0.65 * dir;
+        ctx.beginPath();
+        ctx.moveTo(sx, yTop);
+        ctx.lineTo(sx + step * 0.48, yTop);
+        ctx.lineTo(sx + step * 0.48 + slant, yTop + hBar);
+        ctx.lineTo(sx + slant, yTop + hBar);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(0.7, 0.005 * s);
+      ctx.strokeRect(left, yTop, sw, hBar);
+    };
+    drawStickStripes(top, barH, -1);
+
+    // Authentic ruled production slate grid
+    const gridTop = top + barH + sh * 0.04;
+    const gridH = sh - barH - sh * 0.09;
+    const padX = sw * 0.05;
+    const gw = sw - padX * 2;
+    const row1Y = gridTop + gridH * 0.25;
+    const row2Y = gridTop + gridH * 0.62;
+    const row3Y = gridTop + gridH * 0.84;
+
+    ctx.strokeStyle = 'rgba(241,245,249,0.88)'; ctx.lineWidth = Math.max(0.75, 0.006 * s);
+    ctx.strokeRect(left + padX, gridTop, gw, gridH);
+    ctx.beginPath();
+    ctx.moveTo(left + padX, row1Y); ctx.lineTo(left + padX + gw, row1Y);
+    ctx.moveTo(left + padX, row2Y); ctx.lineTo(left + padX + gw, row2Y);
+    ctx.moveTo(left + padX, row3Y); ctx.lineTo(left + padX + gw, row3Y);
+    ctx.moveTo(left + padX + gw * 0.28, row1Y); ctx.lineTo(left + padX + gw * 0.28, row2Y);
+    ctx.moveTo(left + padX + gw * 0.68, row1Y); ctx.lineTo(left + padX + gw * 0.68, row2Y);
+    ctx.moveTo(left + padX + gw * 0.50, row2Y); ctx.lineTo(left + padX + gw * 0.50, row3Y);
+    ctx.moveTo(left + padX + gw * 0.44, row3Y); ctx.lineTo(left + padX + gw * 0.44, gridTop + gridH);
+    ctx.moveTo(left + padX + gw * 0.74, row3Y); ctx.lineTo(left + padX + gw * 0.74, gridTop + gridH);
+    ctx.stroke();
+
+    // Crisp slate labels, chalk/marker entries & colour calibration dots
+    const lblPx = Math.max(4, sh * 0.055);
+    if (lblPx >= 4.5) {
+      ctx.fillStyle = 'rgba(226,232,240,0.86)';
+      ctx.font = `700 ${lblPx.toFixed(1)}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.fillText('PROD.', left + padX + 3, gridTop + lblPx * 1.15);
+      ctx.fillText('ROLL', left + padX + 3, row1Y + lblPx * 1.12);
+      ctx.fillText('SCENE', left + padX + gw * 0.28 + 3, row1Y + lblPx * 1.12);
+      ctx.fillText('TAKE', left + padX + gw * 0.68 + 3, row1Y + lblPx * 1.12);
+      ctx.fillText('DIR.', left + padX + 3, row2Y + lblPx * 1.12);
+      ctx.fillText('D.O.P.', left + padX + gw * 0.50 + 3, row2Y + lblPx * 1.12);
+      ctx.fillText('DATE', left + padX + 3, row3Y + lblPx * 1.05);
+      ctx.fillText('EXT', left + padX + gw * 0.44 + 3, row3Y + lblPx * 1.05);
+      ctx.fillText('SYNC', left + padX + gw * 0.74 + 3, row3Y + lblPx * 1.05);
+
+      const valPx = Math.max(6, sh * 0.145);
+      ctx.fillStyle = '#fef9c3';
+      ctx.font = `800 ${(valPx * 0.66).toFixed(1)}px ui-monospace, SFMono-Regular, monospace`;
+      ctx.fillText('DoF STUDIO', left + padX + gw * 0.26, gridTop + gridH * 0.20);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${valPx.toFixed(1)}px ui-monospace, SFMono-Regular, monospace`;
+      ctx.fillText('A01', left + padX + 4, row2Y - sh * 0.032);
+      ctx.fillText('14A', left + padX + gw * 0.30 + 2, row2Y - sh * 0.032);
+      ctx.fillText('03', left + padX + gw * 0.71 + 2, row2Y - sh * 0.032);
+      ctx.font = `600 ${(valPx * 0.44).toFixed(1)}px ui-monospace, SFMono-Regular, monospace`;
+      ctx.fillStyle = 'rgba(241,245,249,0.92)';
+      ctx.fillText('AUB FILM', left + padX + gw * 0.18, row3Y - sh * 0.025);
+      ctx.fillText('GL', left + padX + gw * 0.72, row3Y - sh * 0.025);
+      const swD = Math.max(1.8, sh * 0.026);
+      ['#ef4444', '#facc15', '#22c55e', '#3b82f6'].forEach((dc, di) => {
+        ctx.fillStyle = dc;
+        ctx.fillRect(left + padX + gw * 0.56 + di * (swD + 1.5), row3Y + (gridTop + gridH - row3Y - swD) / 2, swD, swD);
+      });
+    }
+    ctx.restore();
+
+    // Hinged upper clapper jaw (cracked open at ~11° with brushed steel pivot & opposing stripes)
+    ctx.save();
+    ctx.translate(left, top);
+    ctx.rotate(-0.19);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(0, -barH * 0.12, sw, barH * 0.18);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, -barH, sw, barH);
+    ctx.fillStyle = '#090d16';
+    const numU = 6, stepU = sw / numU;
+    for (let i = 0; i < numU; i++) {
+      const sx = i * stepU + stepU * 0.10;
+      const slant = barH * 0.65;
+      ctx.beginPath();
+      ctx.moveTo(sx, -barH);
+      ctx.lineTo(sx + stepU * 0.48, -barH);
+      ctx.lineTo(sx + stepU * 0.48 + slant, 0);
+      ctx.lineTo(sx + slant, 0);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(0.8, 0.006 * s);
+    ctx.strokeRect(0, -barH, sw, barH);
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = Math.max(0.6, 0.004 * s);
+    ctx.beginPath(); ctx.moveTo(0, -barH + 0.5); ctx.lineTo(sw, -barH + 0.5); ctx.stroke();
+    ctx.restore();
+
+    // Steel hinge bracket & 3 dome rivets joining lower & upper sticks
+    const hW = sw * 0.10, hH = barH * 1.45;
+    const hGrad = ctx.createLinearGradient(left - hW * 0.15, top - barH * 0.4, left + hW, top + hH * 0.7);
+    hGrad.addColorStop(0, '#475569'); hGrad.addColorStop(0.5, '#cbd5e1'); hGrad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = hGrad; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(0.6, 0.005 * s);
+    ctx.beginPath(); ctx.roundRect(left - 0.004 * s, top - barH * 0.42, hW, hH, 2); ctx.fill(); ctx.stroke();
+    const rivR = Math.max(1.2, 0.009 * s);
+    [[0.30, -0.15], [0.68, 0.25], [0.30, 0.65]].forEach(([rx, ry]) => {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(left + hW * rx, top + hH * ry * 0.7, rivR, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f1f5f9';
+      ctx.beginPath(); ctx.arc(left + hW * rx - rivR * 0.25, top + hH * ry * 0.7 - rivR * 0.25, rivR * 0.35, 0, Math.PI * 2); ctx.fill();
     });
+    ctx.restore();
   }
   function drawGlassBottle(ctx, mid, base) {
     const s = mid.s, cx = mid.x, cy = mid.y;
@@ -3582,11 +3751,55 @@
       for (let i = state.sensorHitBoxes.length - 1; i >= 0; i--) { const b = state.sensorHitBoxes[i]; if (x >= b.rx && x <= b.rx + b.rw && y >= b.ry && y <= b.ry + b.rh) { state.sensorId = b.id; state.activePreset = null; syncControlsFromState(); renderAll(); break; } }
     });
 
-    document.getElementById('viewfinderCanvas').addEventListener('click', (e) => {
-      const rect = e.target.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
-      let hit = null, bestD = Infinity;
-      state.hitRegions.forEach(hr => { const d = Math.hypot(x - hr.x, y - hr.y); if (d <= hr.r * 1.15 && d < bestD) { bestD = d; hit = hr; } });
-      if (hit) { state.activePreset = null; state.fdMode = 'focus'; pullFocusTo(hit.dist, 720); }
+    document.getElementById('viewfinderCanvas').addEventListener('dblclick', (e) => {
+      const canvas = e.currentTarget;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const g = state.vfGeom;
+      if (!g || x < g.fx || x > g.fx + g.fw || y < g.fy || y > g.fy + g.fh) return;
+
+      // 1. Check front-to-back object bounding boxes (FG -> Hero -> BG)
+      let targetDist = null;
+      let targetLabel = '';
+      for (let i = 0; i < state.hitRegions.length; i++) {
+        const hr = state.hitRegions[i];
+        if (hr.bx0 !== undefined && x >= hr.bx0 && x <= hr.bx1 && y >= hr.by0 && y <= hr.by1) {
+          targetDist = hr.dist;
+          targetLabel = `${hr.label} · ${fmtDist(hr.dist, true)}`;
+          break;
+        }
+      }
+
+      // 2. Otherwise compute exact distance from inverse perspective projection
+      if (targetDist === null) {
+        const isSolidWall = state.bgType === 'bokehwall' || state.bgType === 'siemens' || state.bgType === 'linepair';
+        if (y <= g.horizonY + 2) {
+          if (isSolidWall) {
+            targetDist = state.bgM;
+            targetLabel = `BG · ${fmtDist(targetDist, true)}`;
+          } else {
+            targetDist = 10000;
+            targetLabel = '∞ (Horizon / Sky)';
+          }
+        } else {
+          const zGround = (g.eyeHeight * g.baseScale) / Math.max(1, y - g.horizonY);
+          if (zGround >= 80) {
+            targetDist = 10000;
+            targetLabel = '∞ (Far Horizon)';
+          } else {
+            targetDist = Math.max(0.4, Math.min(80, +zGround.toFixed(2)));
+            targetLabel = fmtDist(targetDist, true);
+          }
+        }
+      }
+
+      state.activePreset = null;
+      state.fdMode = 'focus';
+      state.focusPulse = { x, y, label: targetLabel, t0: performance.now() };
+      pullFocusTo(targetDist, 720);
+      setTimeout(() => { if (state.focusPulse && performance.now() - state.focusPulse.t0 >= 750) { state.focusPulse = null; renderAll(); } }, 800);
+      showToast(`Focus → ${targetLabel}`);
     });
 
     const stageCanvas = document.getElementById('stageCanvas'); let dragging = null;
@@ -3731,7 +3944,7 @@
       type: 'reflection',
       title: 'Rack Focus vs. Cutting',
       prompt: 'Load the Rack Focus setup, then open Scene Distances & Rack Focus and press the ⇄ Pull button to shift focus smoothly between FG (1.2 m) and Subject (3.6 m). Describe one dramatic moment where pulling focus works better than cutting to a new shot.',
-      preset: { sensorId: 's35', focalMm: 75, ap: 2.0, focusM: 1.2, heroM: 3.6, fgM: 1.2, bgM: 18, subjectType: 'female', fgType: 'lantern', anamorphic: false },
+      preset: { sensorId: 's35', focalMm: 75, ap: 2.0, focusM: 1.2, heroM: 3.6, fgM: 1.2, bgM: 18, subjectType: 'female', fgType: 'clapper', anamorphic: false },
       hint: 'Think about keeping both characters/objects connected in the same continuous space and timing a reveal.',
       modelAnswer: 'A rack focus preserves continuous time and spatial tension in a single shot — e.g., holding focus on a prop in the foreground while a character enters blurred behind it, then revealing the character’s reaction without breaking rhythm via a cut.',
       faqSection: 'faq-purpose'
