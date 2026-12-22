@@ -704,10 +704,9 @@
               <span class="text-[var(--muted-foreground)] font-medium">Deep Background</span>
               <select id="bgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
                 <option value="avenue" selected>City Avenue &amp; Traffic</option>
+                <option value="figure">Detailed Human Figure</option>
                 <option value="siemens">Siemens Star Wall (Large)</option>
                 <option value="linepair">Line-Pair Chart Wall (Large)</option>
-                <option value="trees">Tree-Lined Boulevard</option>
-                <option value="arches">Colonnade &amp; Traffic</option>
                 <option value="bokehwall">Bokeh Light Wall</option>
                 <option value="sweep">Clean Studio Sweep</option>
               </select>
@@ -1406,12 +1405,12 @@
     },
     {
       id: 'landscape', label: 'Hyperfocal', sensor: 'ff', focal: 24, ap: 11, focus: 'hyperfocal', hero: 4.0, fg: 1.35, bg: 28.0,
-      lighting: 'daylight', fgType: 'linepair', subjectType: 'camera', bgType: 'trees', hfPattern: 'all', ana: false, squeeze: 2.0,
+      lighting: 'daylight', fgType: 'linepair', subjectType: 'camera', bgType: 'avenue', hfPattern: 'all', ana: false, squeeze: 2.0,
       lesson: 'Focusing at H keeps everything from H/2 straight through the 75 m line-pair target and sky pinpoints acceptably sharp.'
     },
     {
       id: 'diffraction', label: 'Diffraction Limit', sensor: 'mft', focal: 25, ap: 22, focus: 3.5, hero: 3.5, fg: 1.4, bg: 16.0,
-      lighting: 'studio', fgType: 'clapper', subjectType: 'chart', bgType: 'arches', hfPattern: 'lines', ana: false, squeeze: 2.0,
+      lighting: 'studio', fgType: 'clapper', subjectType: 'chart', bgType: 'avenue', hfPattern: 'lines', ana: false, squeeze: 2.0,
       lesson: 'At f/22 on Micro Four Thirds, the Airy disc exceeds CoC — watch the finest stripes on the line-pair charts soften across the frame.'
     }
   ];
@@ -2080,9 +2079,9 @@
       ctx.fillRect(fx, horizonY, fw, hh);
     }
 
-    // 3. Distant Horizon Mountains & Skyline (90 m) — hide behind ∞ test targets so full chart stays crisp & visible
+    // 3. Distant Horizon Mountains & Skyline (90 m) — hide behind ∞ test targets & clean backdrops
     const isInfTarget = state.infBg === 'linepairs' || state.infBg === 'siemens';
-    if (!isInfTarget && state.bgType !== 'sweep' && state.bgType !== 'bokehwall' && state.bgType !== 'siemens' && state.bgType !== 'linepair') {
+    if (!isInfTarget && state.bgType === 'avenue') {
       drawPlaneWithBlur(ctx, w, h, dpr, blurPxFor(90), state.peaking, inFocus(90), sq, (c) => {
         c.fillStyle = pal.mountain; c.beginPath(); c.moveTo(fx, horizonY + 2);
         [[-55, 7], [-38, 13], [-24, 8], [-11, 17], [3, 9], [16, 15], [32, 8], [48, 14], [65, 6]].forEach(([mx, my]) => { const p = proj(mx, my, 95); c.lineTo(p.x, p.y); });
@@ -2112,27 +2111,20 @@
     } else if (state.bgType === 'linepair') {
       // Giant Wide Line-Pair Chart Wall filling a large portion of the deep background
       drawList.push({ z: state.bgM, draw: (c) => drawLinePairWallAt(c, state.bgX, state.bgM, 8.8, 5.2, proj, pal, state.bgY) });
-    } else if (state.bgType !== 'sweep') {
-      if (state.bgType === 'avenue' || state.bgType === 'arches') {
-        [{ x: -6.8, z: 64, w: 6.2, h: 17, side: 'L', alt: true }, { x: 6.8, z: 60, w: 6.0, h: 19, side: 'R', alt: false }, { x: -6.6, z: 42, w: 6.0, h: 14, side: 'L', alt: false }, { x: 6.6, z: 38, w: 6.0, h: 15, side: 'R', alt: true }, { x: -6.4, z: 22, w: 5.8, h: 11, side: 'L', alt: true }, { x: 6.4, z: 25, w: 5.8, h: 12, side: 'R', alt: false }].forEach(b =>
-          drawList.push({ z: b.z, draw: (c) => draw25DBuilding(c, b, proj, pal, hazeAlpha(b.z)) }));
-      }
-      if (state.bgType === 'arches') drawList.push({ z: state.bgM, draw: (c) => drawArchwayAt(c, state.bgM, proj, pal, hazeAlpha(state.bgM)) });
+    } else if (state.bgType === 'avenue') {
+      // City Avenue & Traffic: buildings + cars only (smaller headlights so DoF changes read clearly, no stray trees or human figure)
+      [{ x: -6.8, z: 64, w: 6.2, h: 17, side: 'L', alt: true }, { x: 6.8, z: 60, w: 6.0, h: 19, side: 'R', alt: false }, { x: -6.6, z: 42, w: 6.0, h: 14, side: 'L', alt: false }, { x: 6.6, z: 38, w: 6.0, h: 15, side: 'R', alt: true }, { x: -6.4, z: 22, w: 5.8, h: 11, side: 'L', alt: true }, { x: 6.4, z: 25, w: 5.8, h: 12, side: 'R', alt: false }].forEach(b =>
+        drawList.push({ z: b.z, draw: (c) => draw25DBuilding(c, b, proj, pal, hazeAlpha(b.z)) }));
 
-      const treeZs = state.bgType === 'trees' ? [9, 15, 22, 31, 42, 56, 72] : [13, 29, 49, 70];
-      treeZs.forEach((tz, i) => {
-        drawList.push({ z: tz, draw: (c) => draw25DTree(c, tz, i % 2 === 0 ? -3.1 : 3.1, 4.4 + (i % 3) * 0.7, proj, pal, hazeAlpha(tz)) });
-        if (state.bgType === 'trees') drawList.push({ z: tz + 2, draw: (c) => draw25DTree(c, tz + 2, i % 2 === 0 ? 3.1 : -3.1, 4.6 + ((i + 1) % 3) * 0.6, proj, pal, hazeAlpha(tz)) });
+      [{ x: -0.95, z: 68, toward: true, col: '#cbd5e1' }, { x: 1.05, z: 44, toward: false, col: '#b91c1c' }, { x: -0.92, z: Math.max(8, state.bgM + 6), toward: true, col: '#2563eb' }].forEach(car => {
+        drawList.push({ z: car.z, draw: (c) => draw25DCar(c, car, proj, pal, hazeAlpha(car.z)) });
+        drawList.push({ z: car.z - 0.1, directBokeh: true, draw: (c) => {
+          [-0.6, 0.6].forEach(ox => drawBokehBulb(c, proj(car.x + ox, 0.68, car.z), bokehRadiusPx(car.z, car.toward ? 52 : 42), car.toward ? '#fff5cc' : '#ff3b30', pal.darkScene || car.toward, w, h, sq, state.anamorphic));
+        }});
       });
-
-      if (state.bgType === 'avenue') {
-        [{ x: -0.95, z: 68, toward: true, col: '#cbd5e1' }, { x: 1.05, z: 44, toward: false, col: '#b91c1c' }, { x: -0.92, z: Math.max(8, state.bgM + 6), toward: true, col: '#2563eb' }].forEach(car => {
-          drawList.push({ z: car.z, draw: (c) => draw25DCar(c, car, proj, pal, hazeAlpha(car.z)) });
-          drawList.push({ z: car.z - 0.1, directBokeh: true, draw: (c) => {
-            [-0.6, 0.6].forEach(ox => drawBokehBulb(c, proj(car.x + ox, 0.68, car.z), bokehRadiusPx(car.z, car.toward ? 150 : 120), car.toward ? '#fff5cc' : '#ff3b30', pal.darkScene || car.toward, w, h, sq, state.anamorphic));
-          }});
-        });
-      }
+    } else if (state.bgType === 'figure') {
+      // Dedicated detailed 2.5D Deep Background human figure at real world (state.bgX, state.bgY, state.bgM)
+      drawList.push({ z: state.bgM, draw: (c) => drawBgHumanFigure(c, proj(state.bgX, state.bgY, state.bgM), pal, hazeAlpha(state.bgM)) });
     }
 
     // Symmetrical Equally Spaced Trees Depth Target (works across avenue & studio sweep!)
@@ -2148,7 +2140,7 @@
     // LARGE / WIDE HIGH-FREQUENCY LINE-PAIR TARGETS at BG, 36 m, and 75 m!
     if (showLines && state.bgType !== 'linepair' && state.bgType !== 'siemens') {
       drawList.push({ z: state.bgM + 0.5, draw: (c) => drawLinePairBoard(c, state.bgX + (state.bgX > 0 ? -1.45 : 1.45), state.bgM + 0.5, 2.3, 1.75, proj, pal) });
-      if (state.bgType !== 'sweep') {
+      if (state.bgType !== 'sweep' && state.bgType !== 'figure') {
         drawList.push({ z: 36, draw: (c) => drawLinePairBoard(c, 3.1, 36, 4.9, 3.4, proj, pal) });
         drawList.push({ z: 75, draw: (c) => drawLinePairBoard(c, -3.8, 75, 9.6, 6.4, proj, pal) });
       }
@@ -2158,7 +2150,7 @@
     if (showLeds) {
       const ledCols = ['#ff2d55', '#ff9500', '#ffe600', '#34c759', '#00f5ff', '#3b82f6', '#d946ef'];
       [{ z: state.bgM + 0.2, y: 2.95, span: 5.0, n: 11, sz: 72 }, { z: 32, y: 4.5, span: 8.4, n: 13, sz: 95 }, { z: 65, y: 7.4, span: 15, n: 15, sz: 130 }].forEach(row => {
-        if (state.bgType === 'sweep' && row.z > 25) return;
+        if ((state.bgType === 'sweep' || state.bgType === 'figure') && row.z > 25) return;
         drawList.push({ z: row.z, directBokeh: true, draw: (c) => {
           for (let i = 0; i < row.n; i++) {
             const x = -row.span / 2 + (i / (row.n - 1)) * row.span;
@@ -2167,11 +2159,6 @@
           }
         }});
       });
-    }
-
-    // BG reference figure at real world (state.bgX, state.bgY, state.bgM)
-    if (state.bgType !== 'sweep' && state.bgType !== 'bokehwall' && state.bgType !== 'siemens' && state.bgType !== 'linepair') {
-      drawList.push({ z: state.bgM, draw: (c) => drawMaleFigure(c, proj(state.bgX, state.bgY, state.bgM), { ...pal, coat: '#334155', coatLight: '#475569', rimA: '#e2e8f0', rimB: '#93c5fd' }, hazeAlpha(state.bgM), true) });
     }
 
     drawList.sort((a, b) => b.z - a.z);
@@ -2384,8 +2371,7 @@
     }
 
     const anaTag = state.anamorphic ? `  ${opt.squeeze.toFixed(1)}× ANA` : '';
-    const peekTag = Math.abs(state.camX) > 0.02 ? `  PEEK ${state.camX > 0 ? '+' : ''}${state.camX.toFixed(2)}m` : '';
-    const hud = `${opt.f}mm${anaTag}${peekTag}  ${fmtStop(opt.N)}  Focus ${fmtDist(state.focusM, true)}  DoF ${fmtDist(opt.dofM, true)}`;
+    const hud = `${opt.f}mm${anaTag}  ${fmtStop(opt.N)}  Focus ${fmtDist(state.focusM, true)}  DoF ${fmtDist(opt.dofM, true)}`;
     ctx.font = '600 12px ui-monospace, SFMono-Regular, monospace';
     const hw = ctx.measureText(hud).width + 14;
     ctx.fillStyle = pal.hudBg; ctx.beginPath(); ctx.roundRect(fx + 10, fy + fh - 30, hw, 22, 4); ctx.fill();
@@ -3289,6 +3275,342 @@
     if (haze > 0.02) applyHaze(ctx, pal, haze * 0.7, cx - 0.32 * s, footY - 1.78 * s, 0.68 * s, 1.78 * s);
   }
 
+  // ---- DETAILED 2.5D DEEP BACKGROUND HUMAN FIGURE (FIELD COAT, SCARF & RANGEFINDER CAMERA) ----
+  function drawBgHumanFigure(ctx, anchor, pal, haze = 0) {
+    const s = anchor.s, cx = anchor.x, footY = anchor.y;
+    if (1.74 * s < 8) return;
+    const fine = s > 20;
+
+    // Ground cast shadow
+    ctx.fillStyle = pal.shadow;
+    ctx.beginPath();
+    ctx.ellipse(cx + 0.14 * s, footY + 0.01 * s, 0.40 * s, 0.058 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cognac leather ankle boots with dark rubber soles & subtle laces
+    const drawBoot = (bx, dir) => {
+      const by = footY - 0.012 * s;
+      const bg = ctx.createLinearGradient(bx - 0.06 * s, 0, bx + 0.06 * s, 0);
+      bg.addColorStop(0, '#a1622a'); bg.addColorStop(0.55, '#7c4519'); bg.addColorStop(1, '#4a260c');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(bx - 0.048 * s, by - 0.115 * s);
+      ctx.lineTo(bx + 0.048 * s, by - 0.115 * s);
+      ctx.lineTo(bx + (dir > 0 ? 0.088 : 0.052) * s, by - 0.028 * s);
+      ctx.lineTo(bx - (dir < 0 ? 0.088 : 0.052) * s, by - 0.028 * s);
+      ctx.closePath();
+      ctx.fill();
+      // Dark welt & heel sole
+      ctx.fillStyle = '#1f1814';
+      ctx.beginPath();
+      ctx.roundRect(bx - (dir < 0 ? 0.090 : 0.054) * s, by - 0.030 * s, 0.144 * s, 0.028 * s, 0.008 * s);
+      ctx.fill();
+      if (fine) {
+        ctx.strokeStyle = '#361b08';
+        ctx.lineWidth = Math.max(0.7, 0.006 * s);
+        for (let i = 0; i < 3; i++) {
+          const ly = by - (0.056 + i * 0.017) * s;
+          ctx.beginPath();
+          ctx.moveTo(bx - 0.016 * s + dir * 0.008 * s, ly);
+          ctx.lineTo(bx + 0.020 * s + dir * 0.008 * s, ly);
+          ctx.stroke();
+        }
+      }
+    };
+    drawBoot(cx - 0.098 * s, -1);
+    drawBoot(cx + 0.098 * s, 1);
+
+    // Charcoal slim tailored trousers (2.5D cylindrical shading per leg)
+    const drawTrouser = (xOut, xIn, xAO, xAI, lightL) => {
+      const xMin = Math.min(xOut, xIn), xMax = Math.max(xOut, xIn);
+      const tg = ctx.createLinearGradient(cx + xMin * s, 0, cx + xMax * s, 0);
+      if (lightL) { tg.addColorStop(0, '#475569'); tg.addColorStop(0.5, '#2b3444'); tg.addColorStop(1, '#141923'); }
+      else { tg.addColorStop(0, '#141923'); tg.addColorStop(0.5, '#2b3444'); tg.addColorStop(1, '#0f141d'); }
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.moveTo(cx + xOut * s, footY - 0.72 * s);
+      ctx.lineTo(cx + xIn * s, footY - 0.72 * s);
+      ctx.lineTo(cx + xAI * s, footY - 0.11 * s);
+      ctx.lineTo(cx + xAO * s, footY - 0.11 * s);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawTrouser(-0.145, -0.012, -0.132, -0.044, true);
+    drawTrouser(0.145, 0.012, 0.132, 0.044, false);
+
+    // Back layered hair mass behind shoulders/scarf
+    const headY = footY - 1.545 * s, headR = 0.118 * s;
+    const hairBackG = ctx.createLinearGradient(cx - 0.19 * s, 0, cx + 0.19 * s, 0);
+    hairBackG.addColorStop(0, '#5a2b1c'); hairBackG.addColorStop(0.5, '#3f1c12'); hairBackG.addColorStop(1, '#24100a');
+    ctx.fillStyle = hairBackG;
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.145 * s, footY - 1.56 * s);
+    ctx.bezierCurveTo(cx - 0.22 * s, footY - 1.44 * s, cx - 0.21 * s, footY - 1.31 * s, cx - 0.135 * s, footY - 1.28 * s);
+    ctx.lineTo(cx + 0.135 * s, footY - 1.28 * s);
+    ctx.bezierCurveTo(cx + 0.21 * s, footY - 1.31 * s, cx + 0.22 * s, footY - 1.44 * s, cx + 0.145 * s, footY - 1.56 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Arms & cuffs (both relaxed, natural hands)
+    const coatL = '#d99e4e', coatM = '#b97a2e', coatD = '#754614';
+    const drawArm = (side) => {
+      const ag = ctx.createLinearGradient(cx + side * 0.26 * s, 0, cx + side * 0.16 * s, 0);
+      ag.addColorStop(0, coatL); ag.addColorStop(0.55, coatM); ag.addColorStop(1, coatD);
+      ctx.fillStyle = ag;
+      ctx.beginPath();
+      ctx.moveTo(cx + side * 0.185 * s, footY - 1.325 * s);
+      ctx.quadraticCurveTo(cx + side * 0.258 * s, footY - 1.26 * s, cx + side * 0.260 * s, footY - 1.04 * s);
+      ctx.quadraticCurveTo(cx + side * 0.252 * s, footY - 0.90 * s, cx + side * 0.228 * s, footY - 0.785 * s);
+      ctx.lineTo(cx + side * 0.166 * s, footY - 0.79 * s);
+      ctx.quadraticCurveTo(cx + side * 0.182 * s, footY - 0.96 * s, cx + side * 0.168 * s, footY - 1.16 * s);
+      ctx.closePath();
+      ctx.fill();
+      // Cuff strap + hand
+      ctx.fillStyle = coatD;
+      ctx.fillRect(cx + (side > 0 ? 0.164 : -0.232) * s, footY - 0.815 * s, 0.068 * s, 0.028 * s);
+      const hg = ctx.createRadialGradient(cx + side * 0.205 * s, footY - 0.755 * s, 0.005 * s, cx + side * 0.198 * s, footY - 0.742 * s, 0.052 * s);
+      hg.addColorStop(0, pal.skinLight); hg.addColorStop(0.6, pal.skin); hg.addColorStop(1, pal.skinDark);
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      ctx.ellipse(cx + side * 0.198 * s, footY - 0.742 * s, 0.028 * s, 0.046 * s, side * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + side * 0.172 * s, footY - 0.755 * s, 0.013 * s, 0.024 * s, -side * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    drawArm(-1);
+    drawArm(1);
+
+    // Structured belted ochre/camel field coat (mid-thigh length)
+    const coatG = ctx.createLinearGradient(cx - 0.22 * s, 0, cx + 0.22 * s, 0);
+    coatG.addColorStop(0, coatL); coatG.addColorStop(0.45, coatM); coatG.addColorStop(0.88, '#8d561c'); coatG.addColorStop(1, coatD);
+    ctx.fillStyle = coatG;
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.195 * s, footY - 1.325 * s);
+    ctx.quadraticCurveTo(cx - 0.135 * s, footY - 1.375 * s, cx - 0.070 * s, footY - 1.375 * s);
+    ctx.lineTo(cx + 0.070 * s, footY - 1.375 * s);
+    ctx.quadraticCurveTo(cx + 0.135 * s, footY - 1.375 * s, cx + 0.195 * s, footY - 1.325 * s);
+    ctx.quadraticCurveTo(cx + 0.175 * s, footY - 1.04 * s, cx + 0.205 * s, footY - 0.62 * s);
+    ctx.lineTo(cx - 0.205 * s, footY - 0.62 * s);
+    ctx.quadraticCurveTo(cx - 0.175 * s, footY - 1.04 * s, cx - 0.195 * s, footY - 1.325 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Inner dark charcoal turtleneck V
+    ctx.fillStyle = '#1f2937';
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.068 * s, footY - 1.375 * s);
+    ctx.lineTo(cx, footY - 1.16 * s);
+    ctx.lineTo(cx + 0.068 * s, footY - 1.375 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Lapels, waist belt, patch pockets & horn buttons
+    if (fine) {
+      // Wide coat lapels
+      ctx.fillStyle = '#9c6221';
+      ctx.beginPath();
+      ctx.moveTo(cx - 0.070 * s, footY - 1.375 * s);
+      ctx.lineTo(cx - 0.132 * s, footY - 1.29 * s);
+      ctx.lineTo(cx - 0.056 * s, footY - 1.15 * s);
+      ctx.lineTo(cx, footY - 1.16 * s);
+      ctx.closePath();
+      ctx.moveTo(cx + 0.070 * s, footY - 1.375 * s);
+      ctx.lineTo(cx + 0.132 * s, footY - 1.29 * s);
+      ctx.lineTo(cx + 0.056 * s, footY - 1.15 * s);
+      ctx.lineTo(cx, footY - 1.16 * s);
+      ctx.closePath();
+      ctx.fill();
+      // Double-breasted button rows
+      ctx.fillStyle = '#2d1c10';
+      [1.08, 0.96, 0.80].forEach(by => {
+        ctx.beginPath();
+        ctx.arc(cx - 0.048 * s, footY - by * s, Math.max(1.0, 0.009 * s), 0, Math.PI * 2);
+        ctx.arc(cx + 0.048 * s, footY - by * s, Math.max(1.0, 0.009 * s), 0, Math.PI * 2);
+        ctx.fill();
+      });
+      // Center seam + front patch pockets
+      ctx.strokeStyle = 'rgba(65,36,10,0.45)';
+      ctx.lineWidth = Math.max(0.7, 0.006 * s);
+      ctx.beginPath(); ctx.moveTo(cx, footY - 1.16 * s); ctx.lineTo(cx, footY - 0.625 * s); ctx.stroke();
+      [-0.14, 0.068].forEach(px => {
+        ctx.fillStyle = '#9c6221';
+        ctx.beginPath(); ctx.roundRect(cx + px * s, footY - 0.82 * s, 0.074 * s, 0.088 * s, 0.007 * s); ctx.fill();
+        ctx.fillStyle = coatD; ctx.fillRect(cx + px * s, footY - 0.824 * s, 0.074 * s, 0.020 * s);
+      });
+      // Waist tie belt + brass buckle
+      ctx.fillStyle = coatD;
+      ctx.fillRect(cx - 0.172 * s, footY - 0.905 * s, 0.344 * s, 0.036 * s);
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.roundRect(cx - 0.026 * s, footY - 0.910 * s, 0.052 * s, 0.046 * s, 0.006 * s); ctx.fill();
+      ctx.fillStyle = coatD; ctx.fillRect(cx - 0.012 * s, footY - 0.898 * s, 0.024 * s, 0.022 * s);
+    }
+
+    // Draped crimson knit scarf around collar with hanging fringed tail
+    ctx.fillStyle = '#881337';
+    ctx.beginPath();
+    ctx.roundRect(cx - 0.105 * s, footY - 1.395 * s, 0.210 * s, 0.072 * s, 0.030 * s);
+    ctx.fill();
+    const scTailG = ctx.createLinearGradient(cx - 0.09 * s, 0, cx - 0.01 * s, 0);
+    scTailG.addColorStop(0, '#be123c'); scTailG.addColorStop(1, '#6f112d');
+    ctx.fillStyle = scTailG;
+    ctx.beginPath();
+    ctx.roundRect(cx - 0.095 * s, footY - 1.345 * s, 0.072 * s, 0.24 * s, 0.014 * s);
+    ctx.fill();
+    if (fine) {
+      ctx.strokeStyle = 'rgba(255,215,220,0.22)';
+      ctx.lineWidth = Math.max(0.6, 0.005 * s);
+      for (let i = 0; i < 4; i++) {
+        const fx = cx - (0.088 - i * 0.018) * s;
+        ctx.beginPath(); ctx.moveTo(fx, footY - 1.105 * s); ctx.lineTo(fx, footY - 1.078 * s); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(255,225,230,0.18)';
+      for (let i = -3; i <= 3; i++) {
+        ctx.beginPath(); ctx.moveTo(cx + i * 0.024 * s, footY - 1.392 * s); ctx.lineTo(cx + i * 0.020 * s, footY - 1.326 * s); ctx.stroke();
+      }
+    }
+
+    // Crossbody vintage rangefinder camera on stitched leather strap (sharp DoF target!)
+    ctx.strokeStyle = '#4a2912';
+    ctx.lineWidth = Math.max(1.2, 0.017 * s);
+    ctx.beginPath();
+    ctx.moveTo(cx + 0.095 * s, footY - 1.35 * s);
+    ctx.lineTo(cx - 0.03 * s, footY - 1.05 * s);
+    ctx.lineTo(cx - 0.145 * s, footY - 0.87 * s);
+    ctx.stroke();
+    // Camera body
+    const camX = cx + 0.012 * s, camY = footY - 1.035 * s;
+    const camW = 0.135 * s, camH = 0.082 * s;
+    ctx.fillStyle = 'rgba(15,23,42,0.28)';
+    ctx.beginPath(); ctx.roundRect(camX - camW / 2 + 0.008 * s, camY - camH / 2 + 0.008 * s, camW, camH, 0.010 * s); ctx.fill();
+    // Leather wrap lower body + brushed silver top plate
+    ctx.fillStyle = '#18181b';
+    ctx.beginPath(); ctx.roundRect(camX - camW / 2, camY - camH / 2, camW, camH, 0.010 * s); ctx.fill();
+    const topPlateG = ctx.createLinearGradient(camX - camW / 2, 0, camX + camW / 2, 0);
+    topPlateG.addColorStop(0, '#f1f5f9'); topPlateG.addColorStop(0.55, '#cbd5e1'); topPlateG.addColorStop(1, '#64748b');
+    ctx.fillStyle = topPlateG;
+    ctx.beginPath(); ctx.roundRect(camX - camW / 2, camY - camH / 2, camW, camH * 0.30, [0.010 * s, 0.010 * s, 0, 0]); ctx.fill();
+    // Optical viewfinder window & shutter button
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(camX - camW * 0.34, camY - camH * 0.42, camW * 0.18, camH * 0.15);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(camX + camW * 0.24, camY - camH * 0.57, camW * 0.14, camH * 0.10);
+    // Multi-coated camera lens barrel + blue-green glass specular dot!
+    const lr = camH * 0.37;
+    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(camX + 0.004 * s, camY + 0.008 * s, lr * 1.16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(camX + 0.004 * s, camY + 0.008 * s, lr, 0, Math.PI * 2); ctx.fill();
+    const glG = ctx.createRadialGradient(camX - lr * 0.2, camY - lr * 0.12, lr * 0.08, camX + 0.004 * s, camY + 0.008 * s, lr * 0.78);
+    glG.addColorStop(0, '#38bdf8'); glG.addColorStop(0.5, '#0f3d56'); glG.addColorStop(1, '#020617');
+    ctx.fillStyle = glG; ctx.beginPath(); ctx.arc(camX + 0.004 * s, camY + 0.008 * s, lr * 0.78, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(camX - lr * 0.20, camY - lr * 0.14, Math.max(0.8, lr * 0.18), 0, Math.PI * 2); ctx.fill();
+
+    // Shoulder rim highlights matching lighting mood
+    ctx.strokeStyle = pal.rimA;
+    ctx.lineWidth = Math.max(1.2, 0.015 * s);
+    ctx.beginPath(); ctx.moveTo(cx - 0.19 * s, footY - 1.325 * s); ctx.quadraticCurveTo(cx - 0.135 * s, footY - 1.375 * s, cx - 0.072 * s, footY - 1.375 * s); ctx.stroke();
+    ctx.strokeStyle = pal.rimB;
+    ctx.beginPath(); ctx.moveTo(cx + 0.19 * s, footY - 1.325 * s); ctx.quadraticCurveTo(cx + 0.135 * s, footY - 1.375 * s, cx + 0.072 * s, footY - 1.375 * s); ctx.stroke();
+
+    // Neck with soft jaw shadow
+    const ng = ctx.createLinearGradient(cx - 0.05 * s, 0, cx + 0.05 * s, 0);
+    ng.addColorStop(0, pal.skinLight); ng.addColorStop(0.55, pal.skin); ng.addColorStop(1, pal.skinDark);
+    ctx.fillStyle = ng;
+    ctx.fillRect(cx - 0.048 * s, footY - 1.455 * s, 0.096 * s, 0.08 * s);
+    ctx.fillStyle = 'rgba(40,22,14,0.28)';
+    ctx.beginPath(); ctx.ellipse(cx, footY - 1.430 * s, 0.050 * s, 0.028 * s, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Inner-shaded ears + tiny gold studs
+    ctx.fillStyle = pal.skin;
+    ctx.beginPath();
+    ctx.ellipse(cx - headR * 0.85, headY + headR * 0.06, headR * 0.125, headR * 0.22, -0.08, 0, Math.PI * 2);
+    ctx.ellipse(cx + headR * 0.85, headY + headR * 0.06, headR * 0.125, headR * 0.22, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = pal.skinDark;
+    ctx.beginPath();
+    ctx.ellipse(cx - headR * 0.84, headY + headR * 0.07, headR * 0.06, headR * 0.12, -0.08, 0, Math.PI * 2);
+    ctx.ellipse(cx + headR * 0.84, headY + headR * 0.07, headR * 0.06, headR * 0.12, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath();
+    ctx.arc(cx - headR * 0.86, headY + headR * 0.22, Math.max(0.9, headR * 0.065), 0, Math.PI * 2);
+    ctx.arc(cx + headR * 0.86, headY + headR * 0.22, Math.max(0.9, headR * 0.065), 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sculpted youthful head (warm radial gradient)
+    const hg = ctx.createRadialGradient(cx - headR * 0.28, headY - headR * 0.25, headR * 0.08, cx, headY, headR * 1.18);
+    hg.addColorStop(0, pal.skinLight); hg.addColorStop(0.55, pal.skin); hg.addColorStop(1, pal.skinDark);
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.moveTo(cx, headY - headR * 1.02);
+    ctx.bezierCurveTo(cx + headR * 0.72, headY - headR * 1.02, cx + headR * 0.86, headY - headR * 0.36, cx + headR * 0.82, headY + headR * 0.14);
+    ctx.bezierCurveTo(cx + headR * 0.78, headY + headR * 0.62, cx + headR * 0.42, headY + headR * 1.01, cx, headY + headR * 1.04);
+    ctx.bezierCurveTo(cx - headR * 0.42, headY + headR * 1.01, cx - headR * 0.78, headY + headR * 0.62, cx - headR * 0.82, headY + headR * 0.14);
+    ctx.bezierCurveTo(cx - headR * 0.86, headY - headR * 0.36, cx - headR * 0.72, headY - headR * 1.02, cx, headY - headR * 1.02);
+    ctx.closePath();
+    ctx.fill();
+
+    // Full-detail facial features (eyebrows, eyes with catchlights, nose, smile)
+    if (headR > 3.5) {
+      const ey = headY - headR * 0.02, ex = headR * 0.32;
+      ctx.fillStyle = 'rgba(215,105,90,0.14)';
+      ctx.beginPath();
+      ctx.ellipse(cx - headR * 0.44, headY + headR * 0.24, headR * 0.17, headR * 0.095, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + headR * 0.44, headY + headR * 0.24, headR * 0.17, headR * 0.095, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#3d1c12';
+      ctx.lineWidth = Math.max(0.9, headR * 0.072);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - ex - headR * 0.18, ey - headR * 0.21); ctx.quadraticCurveTo(cx - ex, ey - headR * 0.29, cx - ex + headR * 0.16, ey - headR * 0.21);
+      ctx.moveTo(cx + ex - headR * 0.16, ey - headR * 0.21); ctx.quadraticCurveTo(cx + ex, ey - headR * 0.29, cx + ex + headR * 0.18, ey - headR * 0.21);
+      ctx.stroke();
+      [-ex, ex].forEach(ox => {
+        ctx.fillStyle = '#fdfcfb'; ctx.beginPath(); ctx.ellipse(cx + ox, ey, headR * 0.14, headR * 0.084, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#3f5a40'; ctx.beginPath(); ctx.arc(cx + ox, ey, Math.max(0.8, headR * 0.072), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0e1116'; ctx.beginPath(); ctx.arc(cx + ox, ey, Math.max(0.6, headR * 0.039), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx + ox - headR * 0.028, ey - headR * 0.028, Math.max(0.5, headR * 0.025), 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#26120c'; ctx.lineWidth = Math.max(0.8, headR * 0.035);
+        ctx.beginPath(); ctx.moveTo(cx + ox - headR * 0.15, ey - headR * 0.015); ctx.quadraticCurveTo(cx + ox, ey - headR * 0.105, cx + ox + headR * 0.15, ey - headR * 0.015); ctx.stroke();
+      });
+      ctx.strokeStyle = 'rgba(255,242,232,0.42)'; ctx.lineWidth = Math.max(0.8, headR * 0.055);
+      ctx.beginPath(); ctx.moveTo(cx, headY - headR * 0.11); ctx.lineTo(cx, headY + headR * 0.22); ctx.stroke();
+      ctx.fillStyle = 'rgba(92,50,34,0.26)';
+      ctx.beginPath(); ctx.ellipse(cx, headY + headR * 0.26, headR * 0.12, headR * 0.045, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#9f3b4a';
+      ctx.beginPath(); ctx.ellipse(cx, headY + headR * 0.48, headR * 0.19, headR * 0.068, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,220,224,0.48)';
+      ctx.beginPath(); ctx.ellipse(cx, headY + headR * 0.505, headR * 0.10, headR * 0.024, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.lineCap = 'butt';
+    }
+
+    // Layered textured dark-auburn wavy bob + glossy strand highlights
+    const hairG = ctx.createLinearGradient(cx - headR, headY - headR * 1.15, cx + headR, headY + headR * 0.3);
+    hairG.addColorStop(0, '#6c3422'); hairG.addColorStop(0.5, '#462014'); hairG.addColorStop(1, '#220f09');
+    ctx.fillStyle = hairG;
+    ctx.beginPath();
+    ctx.moveTo(cx - headR * 0.92, headY + headR * 0.12);
+    ctx.quadraticCurveTo(cx - headR * 1.10, headY - headR * 0.72, cx - headR * 0.56, headY - headR * 1.10);
+    ctx.quadraticCurveTo(cx, headY - headR * 1.32, cx + headR * 0.56, headY - headR * 1.10);
+    ctx.quadraticCurveTo(cx + headR * 1.10, headY - headR * 0.72, cx + headR * 0.92, headY + headR * 0.12);
+    ctx.lineTo(cx + headR * 0.80, headY - headR * 0.14);
+    ctx.quadraticCurveTo(cx + headR * 0.42, headY - headR * 0.58, cx - headR * 0.06, headY - headR * 0.52);
+    ctx.quadraticCurveTo(cx - headR * 0.52, headY - headR * 0.46, cx - headR * 0.80, headY - headR * 0.08);
+    ctx.closePath();
+    ctx.fill();
+    if (headR > 3.5) {
+      ctx.strokeStyle = 'rgba(245,198,162,0.36)';
+      ctx.lineWidth = Math.max(0.7, headR * 0.030);
+      [-0.48, -0.18, 0.22, 0.52].forEach(f => {
+        ctx.beginPath();
+        ctx.moveTo(cx + f * headR * 0.85, headY - headR * 0.92);
+        ctx.quadraticCurveTo(cx + f * headR * 1.12, headY - headR * 0.25, cx + f * headR * 0.94, headY + headR * 0.65);
+        ctx.stroke();
+      });
+    }
+
+    if (haze > 0.02) applyHaze(ctx, pal, haze * 0.65, cx - 0.32 * s, footY - 1.76 * s, 0.64 * s, 1.76 * s);
+  }
+
   // ---- EXISTING 2.5D ENVIRONMENT HELPERS ----
   function applyHaze(ctx, pal, alpha, x, y, w, h) {
     if (alpha <= 0.02) return;
@@ -3307,13 +3629,6 @@
       ctx.fillRect(tl.x + ww * (k * 2 + 1), tl.y + wh * (r * 2 + 1.2), Math.max(1.2, ww), Math.max(1.2, wh));
     }
     if (haze > 0.02) applyHaze(ctx, pal, haze, Math.min(tl.x, sFT.x), tl.y, Math.max(br.x, sFB.x) - Math.min(tl.x, sFT.x), Math.max(br.y, sFB.y) - tl.y);
-  }
-  function drawArchwayAt(ctx, z, proj, pal, haze) {
-    const top = proj(0, 5.2, z), bot = proj(0, 0, z), s = bot.s, pL = proj(-2.4, 0, z), pR = proj(2.4, 0, z), pw = Math.max(8, 0.55 * s);
-    ctx.fillStyle = pal.bldgFront; ctx.fillRect(pL.x - pw / 2, top.y, pw, pL.y - top.y); ctx.fillRect(pR.x - pw / 2, top.y, pw, pR.y - top.y);
-    ctx.fillRect(pL.x - pw / 2, top.y, (pR.x - pL.x) + pw, Math.max(5, 0.7 * s));
-    ctx.fillStyle = pal.bldgTrim; ctx.fillRect(pL.x - pw / 2, top.y, (pR.x - pL.x) + pw, Math.max(2, 0.16 * s));
-    applyHaze(ctx, pal, haze, pL.x - pw / 2, top.y, (pR.x - pL.x) + pw, pL.y - top.y);
   }
   function draw25DTree(ctx, z, x, height, proj, pal, haze) {
     const base = proj(x, 0, z), s = base.s; if (s * height < 5) return;
