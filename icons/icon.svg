@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DoF Studio">
+  <rect width="512" height="512" rx="102" fill="#faf2de"/>
+  <circle cx="256" cy="256" r="186" fill="#fdf8ec" stroke="#1e40af" stroke-width="24"/>
+  <path d="M140 189a134 134 0 0 1 232 0" fill="none" stroke="#b45309" stroke-width="11" stroke-linecap="round"/>
+  <path d="M372 323a134 134 0 0 1-232 0" fill="none" stroke="#b45309" stroke-width="11" stroke-linecap="round"/>
+  <path d="M256 76v88M256 348v88M76 256h88M348 256h88" stroke="#1d2438" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="56" fill="#1e40af" stroke="#1d2438" stroke-width="11"/>
+  <circle cx="256" cy="256" r="24" fill="#faf2de"/>
+</svg>
