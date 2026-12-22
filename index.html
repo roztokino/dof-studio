@@ -471,6 +471,27 @@
       color: var(--t-muted);
       opacity: 0.72;
     }
+    .sg-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .sg-table th, .sg-table td {
+      border: 1px solid var(--t-border);
+      padding: 0.45rem 0.6rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .sg-table th {
+      background: var(--t-card);
+      font-weight: 700;
+      color: var(--t-fg);
+    }
+    .sg-formula {
+      border: 1px solid var(--t-border-strong);
+      background: var(--t-card);
+      color: var(--t-accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .sg-diff-head {
+      border-bottom: 1px solid var(--t-border-strong);
+    }
     #printWorksheetRoot { display: none; }
 
     /* Dedicated crisp white-paper PDF layout regardless of active screen theme */
@@ -528,6 +549,18 @@
         font-size: 9pt;
         color: #1e293b !important;
       }
+      .sg-print-sec { margin-bottom: 12px; }
+      .sg-print-sec h2 { font-size: 11.5pt; font-weight: 700; margin: 10px 0 4px 0; color: #111827 !important; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
+      .sg-print-sec h3 { font-size: 10pt; font-weight: 700; margin: 7px 0 3px 0; color: #1f2937 !important; }
+      .sg-print-sec p { margin: 4px 0; color: #111827 !important; }
+      .sg-print-sec ul { margin: 4px 0 6px 18px; padding: 0; }
+      .sg-print-sec li { margin: 2px 0; color: #111827 !important; }
+      .sg-print-sec table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 8.8pt; }
+      .sg-print-sec th, .sg-print-sec td { border: 1px solid #94a3b8; padding: 4px 6px; text-align: left; vertical-align: top; color: #111827 !important; }
+      .sg-print-sec th { background: #f1f5f9 !important; font-weight: 700; }
+      .sg-print-formula { text-align: center; font-family: monospace; font-weight: 700; font-size: 11pt; border: 1px solid #475569; padding: 6px; margin: 6px 0; background: #f8fafc !important; }
+      .sg-print-note { border-left: 3px solid #1e40af; padding: 6px 9px; background: #f8fafc !important; margin: 6px 0; font-size: 9pt; }
+      .pq-diff-title { font-size: 11pt; font-weight: 700; margin: 12px 0 6px 0; border-bottom: 1px solid #475569; padding-bottom: 2px; color: #111827 !important; }
       .pq-doc-footer {
         margin-top: 16px;
         padding-top: 8px;
@@ -593,20 +626,20 @@
       </div>
     </header>
 
-    <!-- Self-Guided Study Worksheet & Challenge Panel (visible in Study mode only) -->
-    <section id="studyPanel" class="surface-card rounded-xl overflow-hidden border border-[var(--border)]" aria-label="Self-guided study worksheet">
+    <!-- Study Panel: Study Guide + Merged Practice (visible in Study mode only) -->
+    <section id="studyPanel" class="surface-card rounded-xl overflow-hidden border border-[var(--border)]" aria-label="Study Guide and Practice">
       <div class="px-3.5 py-2.5 surface-sub border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <h2 class="text-sm font-bold leading-none">Study Worksheet</h2>
-          <span id="studyBankBadge" class="px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-card">8 in bank</span>
-          <div class="btn-seg-wrap text-xs" role="group" aria-label="Study activity type">
-            <button id="studySubWorksheet" type="button" class="px-2.5 py-1 transition-colors btn-active">Worksheet</button>
-            <button id="studySubChallenge" type="button" class="px-2.5 py-1 transition-colors btn-idle">Self-Test Challenge</button>
+          <h2 class="text-sm font-bold leading-none">Study</h2>
+          <div class="btn-seg-wrap text-xs" role="tablist" aria-label="Study sections">
+            <button id="studyTabGuide" type="button" role="tab" class="px-2.5 py-1 transition-colors btn-active">Study Guide</button>
+            <button id="studyTabPractice" type="button" role="tab" class="px-2.5 py-1 transition-colors btn-idle">Practice</button>
           </div>
+          <span id="studyHeaderBadge" class="px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-card">Draft v1</span>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 text-xs">
-          <input id="studyStudentInput" type="text" placeholder="Student name (for PDF)" class="rounded-md px-2 py-1 text-xs w-40" aria-label="Student name for printable PDF" />
-          <label class="inline-flex items-center gap-1 cursor-pointer select-none px-1.5">
+          <input id="studyStudentInput" type="text" placeholder="Student name (for PDF)" class="hidden rounded-md px-2 py-1 text-xs w-40" aria-label="Student name for printable PDF" />
+          <label id="studyPdfAnswersWrap" class="hidden inline-flex items-center gap-1 cursor-pointer select-none px-1.5">
             <input id="studyPdfAnswersChk" type="checkbox" class="accent-[#2563eb]" checked />
             <span>Answers in PDF</span>
           </label>
@@ -615,40 +648,219 @@
         </div>
       </div>
 
-      <div id="studyBody" class="p-3.5 space-y-3">
-        <!-- Filter & Generator Toolbar -->
-        <div class="flex flex-wrap items-end gap-2 pb-2.5 border-b border-[var(--border)] text-xs">
-          <label class="flex flex-col gap-1">
-            <span class="text-[var(--muted-foreground)] font-medium">Difficulty</span>
-            <select id="studyDiffSelect" class="rounded-md px-2 py-1 text-xs">
-              <option value="all" selected>Any Level</option>
-              <option value="foundation">Foundation</option>
-              <option value="intermediate">Intermediate</option>
-              <option value="advanced">Advanced</option>
-            </select>
-          </label>
-          <label id="studyTopicWrap" class="flex flex-col gap-1">
-            <span class="text-[var(--muted-foreground)] font-medium">Topic</span>
-            <select id="studyTopicSelect" class="rounded-md px-2 py-1 text-xs"></select>
-          </label>
-          <label id="studyCountWrap" class="flex flex-col gap-1">
-            <span class="text-[var(--muted-foreground)] font-medium">Questions</span>
-            <select id="studyCountSelect" class="rounded-md px-2 py-1 text-xs">
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4" selected>4</option>
-              <option value="6">6</option>
-              <option value="8">8</option>
-              <option value="all">All matching</option>
-            </select>
-          </label>
-          <button id="studyGenBtn" type="button" class="px-3 py-1.5 rounded-md text-xs btn-primary-action font-semibold">Generate Worksheet</button>
-          <button id="studyDrawBtn" type="button" class="hidden px-3 py-1.5 rounded-md text-xs btn-primary-action font-semibold">Next Challenge ↻</button>
-          <span class="text-[var(--muted-foreground)] ml-auto hidden sm:inline">Self-guided only — use the visualiser below to test every problem.</span>
+      <div id="studyBody" class="p-3.5">
+        <!-- TAB 1: STUDY GUIDE (Preliminary v1) -->
+        <div id="studyGuideView" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)] text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-sg-jump="sg-sec-1" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">1. What Is DoF?</button>
+              <button type="button" data-sg-jump="sg-sec-2" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">2. Storytelling</button>
+              <button type="button" data-sg-jump="sg-sec-3" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">3. Four Variables</button>
+              <button type="button" data-sg-jump="sg-sec-4" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">4. The Equation</button>
+              <button type="button" data-sg-jump="sg-sec-5" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">5. Moving the Camera</button>
+              <button type="button" data-sg-jump="sg-sec-6" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">6. FL Myth &amp; Sensors</button>
+            </div>
+            <span class="text-[var(--muted-foreground)] italic">Preliminary draft (v1) — read alongside the visualiser below.</span>
+          </div>
+
+          <div id="studyGuideScroll" class="space-y-4 max-h-[460px] overflow-y-auto pr-2 text-xs sm:text-sm leading-relaxed">
+            <header class="rounded-lg surface-sub border border-[var(--border)] p-3 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-base font-bold">Depth of Field (DoF) — Student Study Guide</h3>
+                <span class="px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-card">Preliminary v1</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">Storytelling, optical math, the focal length myth &amp; sensor reality — © 2027 György László (CC BY-NC-SA 4.0).</p>
+            </header>
+
+            <article id="sg-sec-1" class="space-y-2">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">1. Introduction: What Is Depth of Field?</h4>
+              <p>Every time you look through a cinema lens or still camera viewfinder, you are negotiating a constraint of optical physics: a lens can only bring <strong>one single, infinitely thin plane</strong> into razor-sharp focus. That plane sits parallel to your sensor or film gate at the distance dialled on the focus ring. Anything strictly on that plane converges into crisp points of light; everything in front of or behind it spreads into tiny blur circles.</p>
+              <p>Yet we rarely see only a paper-thin slice as sharp. There is a recognizable zone—extending slightly in front of the focus point and somewhat further behind it—where objects still look <em>acceptably sharp</em> to the human eye. That zone is called the <strong>Depth of Field (DoF)</strong>.</p>
+              <p>Understanding that DoF is a <strong>zone of acceptable sharpness</strong>—not a hard physical wall—is the biggest conceptual leap for an emerging cinematographer. Sharpness falls off gradually. How quickly that fall-off becomes visible depends on lens geometry, subject distance, aperture, sensor format, and—crucially—how large the final image is displayed and how close the audience sits.</p>
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                <button type="button" data-sg-demo="shallow" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Try shallow focus (f/1.4) →</button>
+              </div>
+            </article>
+
+            <article id="sg-sec-2" class="space-y-2">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">2. Beyond Technique: DoF as a Storytelling Tool</h4>
+              <p>Beginners often treat shallow DoF as an automatic badge of “cinematic” quality. In professional cinematography, DoF is never just decoration or a lighting side-effect—it is a psychological tool for guiding the audience’s eye, controlling pacing, and defining a character’s relationship to their world.</p>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
+                  <strong class="block text-xs sm:text-sm">Large (Deep) DoF: Letting the Eye Wander</strong>
+                  <p class="text-xs leading-relaxed">Keeping foreground props, midground actors, and distant backgrounds legible lets the viewer actively scan the frame and discover visual clues in their own time. In ensemble dramas, comedy, and suspense, staging action in depth creates dramatic irony without cutting back and forth.</p>
+                  <button type="button" data-sg-demo="deep" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Try deep focus (f/11) →</button>
+                </div>
+                <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
+                  <strong class="block text-xs sm:text-sm">Shallow DoF: Directing Attention Directly</strong>
+                  <p class="text-xs leading-relaxed">Acts like a spotlight without changing the lighting ratio. Human vision locks onto crisp edges and ignores blur—creating intimacy, subjectivity, and isolation. Combined with a <strong>rack focus</strong>, shifting sharpness mid-shot becomes an in-camera edit.</p>
+                  <button type="button" data-sg-demo="isolate" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Try isolation (85 mm f/1.4) →</button>
+                </div>
+              </div>
+            </article>
+
+            <article id="sg-sec-3" class="space-y-2">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">3. The Four Variables &amp; Why Beginners Over-Rely on Aperture</h4>
+              <p>Entry-level courses often teach one rule: “lower f-number = blurrier background.” That builds strong <strong>aperture-intuition</strong>—assuming aperture is the master lever. In reality, four variables govern DoF together:</p>
+              <div class="overflow-x-auto">
+                <table class="sg-table">
+                  <thead>
+                    <tr>
+                      <th>Symbol</th>
+                      <th>Variable</th>
+                      <th>Definition</th>
+                      <th>Mathematical Impact</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="font-mono font-bold">u</td>
+                      <td><strong>Subject Distance</strong></td>
+                      <td>Distance from the camera’s focal plane (sensor/film) to the subject.</td>
+                      <td><strong>u is squared.</strong> Cutting distance in half reduces DoF to roughly one-quarter.</td>
+                    </tr>
+                    <tr>
+                      <td class="font-mono font-bold">f</td>
+                      <td><strong>Focal Length</strong></td>
+                      <td>Focal length of the lens (e.g., 24 mm, 50 mm, 100 mm).</td>
+                      <td><strong>f is squared in the denominator.</strong> Doubling focal length from the same spot cuts DoF to roughly one-quarter.</td>
+                    </tr>
+                    <tr>
+                      <td class="font-mono font-bold">N</td>
+                      <td><strong>Aperture (f-number)</strong></td>
+                      <td>Relative aperture setting (e.g., f/2.8, f/5.6, f/11).</td>
+                      <td><strong>N is linear.</strong> Doubling f-number (closing 2 stops) roughly doubles DoF.</td>
+                    </tr>
+                    <tr>
+                      <td class="font-mono font-bold">c</td>
+                      <td><strong>Circle of Confusion</strong></td>
+                      <td>Max blur-spot diameter on the sensor before the eye sees it as unsharp at a given viewing size.</td>
+                      <td>Brings sensor size and viewing conditions into the math (typically diagonal ÷ 1500).</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article id="sg-sec-4" class="space-y-2">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">4. The DoF Equation: Why “Aperture-Intuition” Is Wrong</h4>
+              <p>For typical shooting distances well beyond macro and well short of hyperfocal distance, total depth of field is approximated by:</p>
+              <div class="sg-formula rounded-lg px-3 py-2.5 text-center font-bold text-sm sm:text-base tracking-wide">
+                DoF &nbsp;≈&nbsp; ( 2 · u² · N · c ) &nbsp;/&nbsp; f²
+              </div>
+              <p>Aperture (<strong>N</strong>) is only linear (exponent 1), whereas subject distance (<strong>u</strong>) and focal length (<strong>f</strong>) are <strong>squared</strong>:</p>
+              <ul class="list-disc pl-5 space-y-1">
+                <li><strong>Aperture (N) is linear:</strong> Closing 1 stop (f/2.0 → f/2.8) multiplies DoF by only ~1.4×. Even a full 2-stop jump (f/4 → f/8) merely doubles DoF while costing 75% of your light.</li>
+                <li><strong>Subject distance (u) is squared:</strong> Halving your distance cuts DoF to <strong>one-quarter (¼)</strong>. Stepping twice as far back quadruples DoF with zero lighting change.</li>
+                <li><strong>Focal length (f) is squared in the denominator:</strong> From the same spot, doubling focal length (50 mm → 100 mm at the same f-stop) cuts DoF to roughly <strong>one-quarter (¼)</strong>.</li>
+              </ul>
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                <button type="button" data-sg-demo="dist2m" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">50 mm f/2.8 @ 2 m →</button>
+                <button type="button" data-sg-demo="dist4m" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">50 mm f/2.8 @ 4 m (4× DoF) →</button>
+                <button type="button" data-sg-demo="fl100" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">100 mm f/2.8 @ 4 m (¼× DoF) →</button>
+              </div>
+            </article>
+
+            <article id="sg-sec-5" class="space-y-2">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">5. Moving the Camera: Your Fastest, Most Practical Lever</h4>
+              <p>Because <strong>u</strong> is squared and costs zero stops of light, physically moving the camera is often the fastest way to reshape DoF on set:</p>
+              <div class="grid sm:grid-cols-3 gap-2">
+                <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
+                  <strong class="block text-xs">Scenario A — Isolate with a Slow Kit Lens</strong>
+                  <p class="text-xs leading-relaxed">Locked at f/4 or f/5.6 with a busy wall behind? Move closer (e.g. 2 m → 1 m) and pull the subject away from the background—slicing DoF by 4× without needing an f/1.4 prime.</p>
+                  <button type="button" data-sg-demo="scenA" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Load f/4 @ 1.2 m →</button>
+                </div>
+                <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
+                  <strong class="block text-xs">Scenario B — Rescue a Tight Focus Pull</strong>
+                  <p class="text-xs leading-relaxed">If your 1st AC struggles on a handheld interview, step back modestly (e.g. 1.5 m → 2.4 m) instead of stopping down to f/5.6 and needing bigger lights.</p>
+                  <button type="button" data-sg-demo="scenB" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Load f/2.8 @ 2.4 m →</button>
+                </div>
+                <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
+                  <strong class="block text-xs">Scenario C — Macro &amp; Tabletop Props</strong>
+                  <p class="text-xs leading-relaxed">Very close to a prop, u² becomes tiny—even f/16–f/22 leaves edges soft and risks diffraction. Backing off slightly restores usable depth cleanly.</p>
+                  <button type="button" data-sg-demo="scenC" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Load close-up @ 0.65 m →</button>
+                </div>
+              </div>
+            </article>
+
+            <article id="sg-sec-6" class="space-y-2.5">
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">6. Focal Length, Sensor Size &amp; the Circle of Confusion</h4>
+              <div class="space-y-1.5">
+                <strong class="block text-xs sm:text-sm">The Focal Length Myth</strong>
+                <p>Whenever you change lenses <em>and</em> move your feet to match subject framing, the ratio <strong>u ÷ f</strong> stays nearly constant. So a 24 mm close-up and a 100 mm shot stepped far back at the same f-stop have <strong>virtually identical total DoF around the subject</strong>. What changes radically is <strong>background blur size and perspective compression</strong>: the 100 mm magnifies a tiny slice of the background into huge washes of colour, while the 24 mm shrinks a wide swath into busy, seemingly sharper detail.</p>
+                <div class="flex flex-wrap gap-1.5 pt-0.5">
+                  <button type="button" data-sg-demo="myth24" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Matched 24 mm @ 1.5 m →</button>
+                  <button type="button" data-sg-demo="myth100" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Matched 100 mm @ 6.2 m →</button>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <strong class="block text-xs sm:text-sm">Sensor Size &amp; the Circle of Confusion (Two Scenarios)</strong>
+                <p>The silicon sensor has zero effect on the light rays hitting it—DoF only exists once an image is enlarged to a viewing size (encoded by <strong>c</strong>). Which sensor looks shallower depends on what you hold constant:</p>
+                <div class="overflow-x-auto">
+                  <table class="sg-table">
+                    <thead>
+                      <tr>
+                        <th>Comparison Setup</th>
+                        <th>Shallower DoF</th>
+                        <th>Why?</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Pure Lab Test</strong><br><span class="text-[var(--muted-foreground)]">Same lens, same distance, same f-stop (different framing)</span></td>
+                        <td><strong>Smaller sensor</strong></td>
+                        <td>To fill the same screen, the smaller crop must be enlarged more—magnifying blur past the eye’s sharpness threshold (smaller <strong>c</strong>).</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Real-World Set</strong><br><span class="text-[var(--muted-foreground)]">Matched framing (same FoV and f-stop)</span></td>
+                        <td><strong>Larger sensor</strong></td>
+                        <td>Matching framing forces a longer lens (wider physical entrance pupil, <strong>f ÷ N</strong>) or moving closer (smaller <strong>u</strong>). Both thin DoF more than <strong>c</strong> widens it.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <details class="rounded-lg surface-sub border border-[var(--border)] p-2.5">
+                <summary class="cursor-pointer font-semibold text-xs sm:text-sm select-none">Advanced Deep Dive: Photosite (Pixel) Size &amp; the 24MP vs. 24MP Scenario</summary>
+                <div class="pt-2 space-y-1.5 text-xs leading-relaxed">
+                  <p>A common intuition is that blur looks shallower on smaller sensors because a blur circle spans more pixels. That only happens when two sensors share the same total resolution. If pixel pitch is identical (e.g., 48MP Full Frame vs. 12MP MFT), the smaller sensor still looks shallower at the same screen size because its pixels are stretched further. Tiny photosites do not create more blur—they simply sample the same physical blur more finely. Film obeys the same enlargement rule.</p>
+                  <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>Same lens, same spot, same f-stop (50 mm f/2.8, 24MP FF vs. 24MP APS-C):</strong> A 0.03 mm blur spot spans ~5 px on Full Frame vs. ~7.5 px on APS-C. Scaled to the same 4K screen, APS-C looks blurrier (~1.5× greater enlargement).</li>
+                    <li><strong>Matched framing (50 mm f/2.8 FF vs. ~33 mm f/2.8 APS-C):</strong> Full Frame gives shallower DoF (~1–1.3 stops). The 50 mm entrance pupil is physically larger (17.8 mm vs. 11.8 mm), widening the light cone enough to cover more total pixels.</li>
+                    <li><strong>Real-world diffraction limit:</strong> Tighter pixels on the same-resolution APS-C sensor cause Airy discs to spill across multiple pixels sooner (around f/8–f/11 vs. f/13–f/16 on Full Frame), limiting how deep you can stop down cleanly.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <div class="rounded-lg surface-sub border border-[var(--border)] p-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-[var(--muted-foreground)]">Ready to apply these concepts interactively?</span>
+              <button id="studyGoPracticeBtn" type="button" class="px-3 py-1.5 rounded-md text-xs btn-primary-action font-semibold">Continue to Practice →</button>
+            </div>
+          </div>
         </div>
 
-        <!-- Scrollable Question Cards -->
-        <div id="studyQuestionsList" class="space-y-2.5 max-h-[440px] overflow-y-auto pr-1"></div>
+        <!-- TAB 2: PRACTICE (Merged Worksheet + Self-Test, grouped by difficulty) -->
+        <div id="studyPracticeView" class="hidden space-y-3">
+          <div class="flex flex-wrap items-end gap-2 pb-2.5 border-b border-[var(--border)] text-xs">
+            <div class="flex flex-col gap-1">
+              <span class="text-[var(--muted-foreground)] font-medium">Difficulty</span>
+              <div id="studyDiffPills" class="flex flex-wrap gap-1" role="group" aria-label="Filter questions by difficulty"></div>
+            </div>
+            <label class="flex flex-col gap-1">
+              <span class="text-[var(--muted-foreground)] font-medium">Topic</span>
+              <select id="studyTopicSelect" class="rounded-md px-2 py-1 text-xs"></select>
+            </label>
+            <button id="studyRandomBtn" type="button" class="px-3 py-1.5 rounded-md text-xs btn-primary-action font-semibold">🎲 Random Question</button>
+            <button id="studyShowAllBtn" type="button" class="hidden px-2.5 py-1.5 rounded-md border text-xs btn-idle font-semibold">Show all matching</button>
+            <span class="text-[var(--muted-foreground)] ml-auto hidden md:inline">Use the visualiser below to test every problem.</span>
+          </div>
+
+          <!-- Grouped Question Cards (or single Random Question) -->
+          <div id="studyQuestionsList" class="space-y-3 max-h-[460px] overflow-y-auto pr-1"></div>
+        </div>
       </div>
     </section>
 
@@ -1452,7 +1664,7 @@
     themeToggle: { title: 'Colour Scheme (Dyslexia / Light / VGA)', plain: 'Dyslexia (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. Light keeps the classic bright studio look. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'dyslexia' ? 'Active: Dyslexia-Friendly (BDA)' : state.uiTheme === 'light' ? 'Active: Light Studio' : 'Active: VGA High-Contrast (AAA)' },
     depthTarget: { title: 'Symmetrical Depth Target', plain: 'Adds matched receding cues on BOTH sides of the asphalt — a picket fence, low checkered wall, or equally spaced row of trees — stretching through the focus plane so depth-of-field falloff and perspective compression are unmistakable.', formula: 'Placed symmetrically along x = ±1.98 m (trees ±2.55 m).', live: () => state.depthTarget === 'off' ? 'Off' : `Active: ${state.depthTarget}` },
     parallaxPeek: { title: 'Camera Dolly (4-Way Movement)', plain: 'Moves the virtual camera left/right (±0.42 m) or up/down (±0.38 m pedestal height) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving a true 3D depth cue. Click an active arrow again or ● to re-center.', formula: 'Shift ∝ (x − camX) ÷ z and (y − eyeHeight) ÷ z', live: () => (Math.abs(state.camX) < 0.02 && Math.abs(state.camY) < 0.02) ? 'Centered (0.00 m, 0.00 m)' : `X ${state.camX >= 0 ? '+' : ''}${state.camX.toFixed(2)} m · Y ${state.camY >= 0 ? '+' : ''}${state.camY.toFixed(2)} m` },
-    uiMode: { title: 'Base / Advanced / Study Mode', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks presets, receding depth targets, Camera Dolly, test charts, Anamorphic, Peaking, and Hero Height. Study opens the self-guided worksheet & challenge generator alongside all controls so you can learn by doing and export a printable PDF.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Worksheet (self-guided)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
+    uiMode: { title: 'Base / Advanced / Study Mode', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks presets, receding depth targets, Camera Dolly, test charts, Anamorphic, Peaking, and Hero Height. Study opens the Study Guide and Practice questions alongside all controls so you can read, test live setups, and save a printable PDF.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study (Guide & Practice)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
   };
 
   // =========================================================
@@ -4879,25 +5091,46 @@
     return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  const STUDY_GUIDE_DEMOS = {
+    shallow: { label: 'Shallow focus (f/1.4)', preset: { sensorId: 'ff', focalMm: 35, ap: 1.4, heroM: 2.0, fgM: 1.2, bgM: 16, focusM: 2.0, lighting: 'daylight', bgType: 'avenue', fgType: 'linepair', subjectType: 'female' } },
+    deep: { label: 'Deep focus (f/11)', preset: { sensorId: 'ff', focalMm: 24, ap: 11, heroM: 2.4, fgM: 1.2, bgM: 16, focusM: 2.4, lighting: 'daylight', bgType: 'avenue', fgType: 'linepair', subjectType: 'female' } },
+    isolate: { label: 'Isolation (85 mm f/1.4)', preset: { sensorId: 'ff', focalMm: 85, ap: 1.4, heroM: 3.0, fgM: 1.3, bgM: 16, focusM: 3.0, lighting: 'golden', bgType: 'bokehwall', fgType: 'none', subjectType: 'female' } },
+    dist2m: { label: '50 mm f/2.8 @ 2 m', preset: { sensorId: 'ff', focalMm: 50, ap: 2.8, heroM: 2.0, fgM: 1.1, bgM: 16, focusM: 2.0, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } },
+    dist4m: { label: '50 mm f/2.8 @ 4 m (4× DoF)', preset: { sensorId: 'ff', focalMm: 50, ap: 2.8, heroM: 4.0, fgM: 1.4, bgM: 16, focusM: 4.0, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } },
+    fl100: { label: '100 mm f/2.8 @ 4 m (¼× DoF)', preset: { sensorId: 'ff', focalMm: 100, ap: 2.8, heroM: 4.0, fgM: 1.4, bgM: 16, focusM: 4.0, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } },
+    scenA: { label: 'Scenario A: f/4 @ 1.2 m', preset: { sensorId: 'ff', focalMm: 35, ap: 4.0, heroM: 1.2, fgM: 0.7, bgM: 12, focusM: 1.2, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } },
+    scenB: { label: 'Scenario B: f/2.8 @ 2.4 m', preset: { sensorId: 'ff', focalMm: 35, ap: 2.8, heroM: 2.4, fgM: 1.2, bgM: 16, focusM: 2.4, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } },
+    scenC: { label: 'Scenario C: close-up @ 0.65 m', preset: { sensorId: 'ff', focalMm: 50, ap: 8.0, heroM: 0.65, fgM: 0.5, bgM: 10, focusM: 0.65, lighting: 'studio', bgType: 'sweep', fgType: 'none', subjectType: 'chart' } },
+    myth24: { label: 'Matched 24 mm @ 1.5 m', preset: { sensorId: 'ff', focalMm: 24, ap: 2.8, heroM: 1.5, fgM: 0.9, bgM: 16, focusM: 1.5, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } },
+    myth100: { label: 'Matched 100 mm @ 6.2 m', preset: { sensorId: 'ff', focalMm: 100, ap: 2.8, heroM: 6.2, fgM: 2.2, bgM: 20, focusM: 6.2, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } }
+  };
+
   let studyUiRef = null;
   function initStudyMode(toggleFaq) {
     const STORAGE_KEY = 'dof_study_state';
     const studyState = {
-      subMode: 'worksheet',      // 'worksheet' | 'challenge'
+      tab: 'guide',              // 'guide' | 'practice'
       difficulty: 'all',         // 'all' | 'foundation' | 'intermediate' | 'advanced'
       topic: 'all',              // 'all' | key of STUDY_TOPICS
-      count: '4',                // '2' | '3' | '4' | '6' | '8' | 'all'
+      randomId: null,            // single question ID when in Random Question mode
+      lastRandomId: null,
       studentName: '',
       includeAnswersPdf: true,
       collapsed: false,
-      activeIds: [],             // ordered question IDs currently shown
-      lastChallengeId: null,
       responses: {},             // { [qId]: { value, checkedMsg, checkedOk, showHint, showAnswer, setupNote } }
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved && typeof saved === 'object') Object.assign(studyState, saved);
+      if (saved && typeof saved === 'object') {
+        if (saved.tab === 'practice' || saved.tab === 'guide') studyState.tab = saved.tab;
+        if (['all', 'foundation', 'intermediate', 'advanced'].includes(saved.difficulty)) studyState.difficulty = saved.difficulty;
+        if (saved.topic && STUDY_TOPICS[saved.topic]) studyState.topic = saved.topic;
+        if (typeof saved.studentName === 'string') studyState.studentName = saved.studentName;
+        if (typeof saved.includeAnswersPdf === 'boolean') studyState.includeAnswersPdf = saved.includeAnswersPdf;
+        if (typeof saved.collapsed === 'boolean') studyState.collapsed = saved.collapsed;
+        if (saved.responses && typeof saved.responses === 'object') studyState.responses = saved.responses;
+      }
     } catch {}
 
     const persistStudy = () => {
@@ -4910,47 +5143,22 @@
         (topic === 'all' || q.topic === topic)
       );
 
-    const shuffle = (arr) => {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    };
-
-    const generateWorksheet = (shouldShuffle = true) => {
+    const drawRandomQuestion = () => {
       const pool = getMatchingQuestions();
       if (!pool.length) {
-        studyState.activeIds = [];
-        persistStudy();
-        renderStudyPanel();
-        showToast('No questions match that filter — try Any Level or All Topics.');
+        showToast('No questions match the current filters.');
         return;
       }
-      const ordered = shouldShuffle ? shuffle(pool) : pool;
-      const limit = studyState.count === 'all' ? ordered.length : Math.min(ordered.length, parseInt(studyState.count, 10) || 4);
-      studyState.activeIds = ordered.slice(0, limit).map(q => q.id);
-      studyState.collapsed = false;
-      persistStudy();
-      renderStudyPanel();
-      showToast(`Generated ${studyState.activeIds.length}-question worksheet`);
-    };
-
-    const drawChallengeQuestion = () => {
-      const pool = getMatchingQuestions(studyState.difficulty, 'all');
-      if (!pool.length) return;
-      const candidates = pool.length > 1 ? pool.filter(q => q.id !== studyState.lastChallengeId) : pool;
+      const candidates = pool.length > 1 ? pool.filter(q => q.id !== studyState.lastRandomId) : pool;
       const pick = candidates[Math.floor(Math.random() * candidates.length)];
-      studyState.lastChallengeId = pick.id;
-      studyState.activeIds = [pick.id];
+      studyState.lastRandomId = pick.id;
+      studyState.randomId = pick.id;
       studyState.collapsed = false;
       persistStudy();
       renderStudyPanel();
     };
 
-    const loadStudyPreset = (q) => {
-      const p = q.preset;
+    const applyStudyPreset = (p, label) => {
       if (!p) return;
       if (state.rackAnimId) { cancelAnimationFrame(state.rackAnimId); state.rackAnimId = null; }
       if (p.sensorId) state.sensorId = p.sensorId;
@@ -4970,12 +5178,13 @@
       if (typeof p.anamorphic === 'boolean') state.anamorphic = p.anamorphic;
       if (typeof p.squeeze === 'number') state.squeeze = p.squeeze;
       if (p.pinA) state.snapshotA = { ...state, ...p.pinA };
+      state.camX = 0; state.camXTarget = 0; state.camY = 0; state.camYTarget = 0;
       state.fdMode = 'focus';
       state.activePreset = null;
       deOverlapItems(true);
       syncControlsFromState();
       renderAll();
-      showToast(`Loaded setup for “${q.title}”`);
+      showToast(`Loaded setup: ${label}`);
     };
 
     const ensureResp = (qId) => {
@@ -5027,11 +5236,70 @@
       renderStudyPanel();
     };
 
+    const buildPrintableGuide = () => {
+      const root = document.getElementById('printWorksheetRoot');
+      const dateStr = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+      const guideEl = document.getElementById('studyGuideScroll');
+      const clone = guideEl.cloneNode(true);
+      clone.querySelectorAll('button, #studyGoPracticeBtn').forEach(el => el.remove());
+      clone.querySelectorAll('details').forEach(d => d.setAttribute('open', 'open'));
+      clone.querySelectorAll('header').forEach(h => h.remove());
+      clone.querySelectorAll('article').forEach(a => { a.className = 'sg-print-sec'; });
+      clone.querySelectorAll('h4').forEach(h => {
+        const h2 = document.createElement('h2');
+        h2.textContent = h.textContent;
+        h.replaceWith(h2);
+      });
+      clone.querySelectorAll('.sg-formula').forEach(f => { f.className = 'sg-print-formula'; });
+      clone.querySelectorAll('details').forEach(d => {
+        d.className = 'sg-print-note';
+        const sum = d.querySelector('summary');
+        if (sum) {
+          const h3 = document.createElement('h3');
+          h3.textContent = sum.textContent;
+          sum.replaceWith(h3);
+        }
+      });
+      // Drop empty CTA wrapper div at bottom
+      const lastDiv = clone.lastElementChild;
+      if (lastDiv && lastDiv.tagName === 'DIV' && lastDiv.textContent.includes('Ready to apply')) lastDiv.remove();
+
+      root.innerHTML = `
+        <div class="pq-doc">
+          <header class="pq-doc-header">
+            <div>
+              <h1>Depth of Field (DoF) — Student Study Guide</h1>
+              <p class="pq-sub">Preliminary Draft (v1) · Storytelling, Optical Math, the Focal Length Myth &amp; Sensor Reality</p>
+            </div>
+            <div class="pq-doc-meta">
+              <div><strong>Date:</strong> ${escHtml(dateStr)}</div>
+              <div><strong>Edition:</strong> Preliminary v1</div>
+            </div>
+          </header>
+          ${clone.innerHTML}
+          <footer class="pq-doc-footer">
+            © 2027 György László · Depth of Field Studio · Content licensed under CC BY-NC-SA 4.0 (no paid reuse; share alike).
+          </footer>
+        </div>`;
+    };
+
+    const getVisiblePracticeQuestions = () => {
+      if (studyState.randomId) {
+        const single = STUDY_QUESTIONS.find(x => x.id === studyState.randomId);
+        if (single) return [single];
+      }
+      return getMatchingQuestions();
+    };
+
     const buildPrintableWorksheet = () => {
       const root = document.getElementById('printWorksheetRoot');
-      const questions = studyState.activeIds.map(id => STUDY_QUESTIONS.find(x => x.id === id)).filter(Boolean);
+      const questions = getVisiblePracticeQuestions();
       const dateStr = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
-      const cardsHtml = questions.map((q, idx) => {
+      const tiers = ['foundation', 'intermediate', 'advanced'];
+      let qCounter = 0;
+
+      const renderPrintCard = (q) => {
+        qCounter += 1;
         const r = studyState.responses[q.id] || {};
         let ansHtml = '';
         if (q.type === 'mcq') {
@@ -5056,7 +5324,7 @@
         return `
           <article class="pq-card">
             <div class="pq-head">
-              <strong>Q${idx + 1}. ${escHtml(q.title)}</strong>
+              <strong>Q${qCounter}. ${escHtml(q.title)}</strong>
               <span class="pq-badge">${escHtml(STUDY_DIFFICULTIES[q.difficulty] || q.difficulty)} · ${escHtml(STUDY_TOPICS[q.topic] || q.topic)}</span>
             </div>
             <p class="pq-prompt">${escHtml(q.prompt)}</p>
@@ -5065,135 +5333,199 @@
             ${statusHtml}
             ${modelHtml}
           </article>`;
-      }).join('');
+      };
+
+      const bodyHtml = studyState.randomId
+        ? questions.map(renderPrintCard).join('')
+        : tiers.map(tier => {
+            const tierQs = questions.filter(q => q.difficulty === tier);
+            if (!tierQs.length) return '';
+            return `<h2 class="pq-diff-title">${escHtml(STUDY_DIFFICULTIES[tier])}</h2>${tierQs.map(renderPrintCard).join('')}`;
+          }).join('');
 
       root.innerHTML = `
         <div class="pq-doc">
           <header class="pq-doc-header">
             <div>
-              <h1>Depth of Field Studio — Self-Guided Study Worksheet</h1>
-              <p class="pq-sub">BA (Hons) Film Production · Optical DoF &amp; Cinematography Practice</p>
+              <h1>Depth of Field Studio — Practice Worksheet</h1>
+              <p class="pq-sub">BA (Hons) Film Production · Self-Guided Optical DoF &amp; Cinematography Practice</p>
             </div>
             <div class="pq-doc-meta">
               <div><strong>Student:</strong> ${studyState.studentName.trim() ? escHtml(studyState.studentName.trim()) : '_______________________'}</div>
               <div><strong>Date:</strong> ${escHtml(dateStr)}</div>
-              <div><strong>Mode:</strong> ${studyState.subMode === 'challenge' ? 'Self-Test Challenge' : `Worksheet (${questions.length} Qs)`} · ${escHtml(STUDY_DIFFICULTIES[studyState.difficulty])}</div>
+              <div><strong>Set:</strong> ${studyState.randomId ? 'Random Question' : `${questions.length} Qs · ${escHtml(STUDY_DIFFICULTIES[studyState.difficulty])}`}</div>
             </div>
           </header>
-          ${cardsHtml || '<p>No questions selected.</p>'}
+          ${bodyHtml || '<p>No questions match the active filters.</p>'}
           <footer class="pq-doc-footer">
             © 2027 György László · Depth of Field Studio · Content licensed under CC BY-NC-SA 4.0 (no paid reuse; share alike).
           </footer>
         </div>`;
     };
 
-    const printWorksheet = () => {
-      if (!studyState.activeIds.length) generateWorksheet(true);
-      buildPrintableWorksheet();
+    const printStudy = () => {
+      if (studyState.tab === 'guide') buildPrintableGuide();
+      else buildPrintableWorksheet();
       showToast('Opening print dialog — choose “Save as PDF”.');
       setTimeout(() => window.print(), 80);
     };
 
+    const renderQuestionCard = (q, displayNum) => {
+      const typeLabelMap = { mcq: 'Multiple Choice', numeric: 'Numeric', live: 'Live Sim Check', reflection: 'Reflection' };
+      const r = ensureResp(q.id);
+      let inputHtml = '';
+      if (q.type === 'mcq') {
+        inputHtml = `<div class="space-y-1.5 pt-1">${q.options.map((o, oi) => `
+          <label class="flex items-start gap-2 rounded-md border border-[var(--border)] px-2.5 py-1.5 cursor-pointer text-xs surface-card">
+            <input type="radio" name="sq-${escHtml(q.id)}" value="${oi}" ${String(r.value) === String(oi) ? 'checked' : ''} data-sq-mcq="${escHtml(q.id)}" class="mt-0.5 accent-[#2563eb]" />
+            <span>${escHtml(o)}</span>
+          </label>`).join('')}</div>`;
+      } else if (q.type === 'numeric') {
+        inputHtml = `
+          <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+            <input type="number" step="any" value="${escHtml(r.value)}" data-sq-num="${escHtml(q.id)}" placeholder="Enter value" class="rounded-md px-2.5 py-1 text-xs w-32 font-mono tabular-nums" aria-label="Numeric answer for ${escHtml(q.title)}" />
+            <span class="font-mono font-semibold">${escHtml(q.unit || '')}</span>
+            ${q.liveValueFn ? `<button type="button" data-sq-uselive="${escHtml(q.id)}" class="px-2 py-1 rounded border text-xs btn-idle">Use live reading</button>` : ''}
+          </div>`;
+      } else if (q.type === 'live') {
+        inputHtml = `
+          <div class="pt-1 space-y-1.5">
+            ${r.setupNote ? `<div class="text-xs font-mono text-[var(--muted-foreground)]">Last checked: ${escHtml(r.setupNote)}</div>` : ''}
+            <textarea rows="2" data-sq-text="${escHtml(q.id)}" placeholder="Optional notes about what you observed in the viewfinder…" class="w-full rounded-md px-2.5 py-1.5 text-xs">${escHtml(r.value)}</textarea>
+          </div>`;
+      } else {
+        inputHtml = `<textarea rows="3" data-sq-text="${escHtml(q.id)}" placeholder="Write your answer / observations here (included in the printable PDF)…" class="w-full rounded-md px-2.5 py-1.5 text-xs mt-1">${escHtml(r.value)}</textarea>`;
+      }
+
+      const feedbackHtml = r.checkedMsg
+        ? `<div class="rounded-md px-2.5 py-1.5 text-xs font-medium border ${r.checkedOk ? 'border-emerald-500' : 'border-amber-500'}" style="color:${r.checkedOk ? 'var(--t-good)' : 'var(--t-warn)'}; background:var(--t-sub);">${escHtml(r.checkedMsg)}</div>`
+        : '';
+      const hintHtml = r.showHint
+        ? `<div class="rounded-md px-2.5 py-1.5 text-xs surface-sub border border-[var(--border)]"><strong>Hint:</strong> ${escHtml(q.hint)}</div>`
+        : '';
+      const answerHtml = r.showAnswer
+        ? `<div class="rounded-md px-2.5 py-2 text-xs surface-sub border border-[var(--border)] space-y-1.5">
+            <div><strong>Worked Answer:</strong> ${escHtml(q.modelAnswer)}</div>
+            ${q.faqSection ? `<button type="button" data-sq-faq="${escHtml(q.faqSection)}" class="px-2 py-0.5 rounded border text-xs btn-idle">Open in Math &amp; FAQ ↗</button>` : ''}
+          </div>`
+        : '';
+
+      const doneMark = r.checkedOk === true ? `<span class="text-xs font-bold" style="color:var(--t-good);" title="Checked correct">✓</span>` : '';
+      return `
+        <article class="study-q-card rounded-lg border border-[var(--border)] surface-sub p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="px-2 py-0.5 rounded font-mono font-bold btn-active">Q${displayNum}</span>
+              <strong class="text-sm font-semibold">${escHtml(q.title)}</strong>
+              ${doneMark}
+            </div>
+            <div class="flex flex-wrap items-center gap-1 text-xs">
+              <span class="px-2 py-0.5 rounded-full border border-[var(--border)] surface-card">${escHtml(STUDY_TOPICS[q.topic])}</span>
+              <span class="px-2 py-0.5 rounded-full border border-[var(--border)] surface-card font-mono">${escHtml(typeLabelMap[q.type])}</span>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm leading-relaxed">${escHtml(q.prompt)}</p>
+          ${inputHtml}
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            ${q.preset ? `<button type="button" data-sq-load="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Load Setup</button>` : ''}
+            ${q.type !== 'reflection' ? `<button type="button" data-sq-check="${escHtml(q.id)}" class="px-2.5 py-1 rounded text-xs btn-primary-action font-semibold">${q.type === 'live' ? 'Check Live Setup' : 'Check Answer'}</button>` : ''}
+            <button type="button" data-sq-hint="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle">${r.showHint ? 'Hide Hint' : 'Show Hint'}</button>
+            <button type="button" data-sq-ans="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle">${r.showAnswer ? 'Hide Answer' : 'Reveal Worked Answer'}</button>
+          </div>
+          ${feedbackHtml}
+          ${hintHtml}
+          ${answerHtml}
+        </article>`;
+    };
+
     const renderStudyPanel = () => {
-      const bankBadge = document.getElementById('studyBankBadge');
-      if (bankBadge) bankBadge.textContent = `${STUDY_QUESTIONS.length} in bank`;
-      document.getElementById('studySubWorksheet').className = `px-2.5 py-1 transition-colors ${studyState.subMode === 'worksheet' ? 'btn-active' : 'btn-idle'}`;
-      document.getElementById('studySubChallenge').className = `px-2.5 py-1 transition-colors ${studyState.subMode === 'challenge' ? 'btn-active' : 'btn-idle'}`;
-      document.getElementById('studyDiffSelect').value = studyState.difficulty;
-      document.getElementById('studyTopicSelect').value = studyState.topic;
-      document.getElementById('studyCountSelect').value = studyState.count;
+      const isGuide = studyState.tab === 'guide';
+      document.getElementById('studyTabGuide').className = `px-2.5 py-1 transition-colors ${isGuide ? 'btn-active' : 'btn-idle'}`;
+      document.getElementById('studyTabPractice').className = `px-2.5 py-1 transition-colors ${!isGuide ? 'btn-active' : 'btn-idle'}`;
+      document.getElementById('studyTabGuide').setAttribute('aria-selected', String(isGuide));
+      document.getElementById('studyTabPractice').setAttribute('aria-selected', String(!isGuide));
+
+      const badge = document.getElementById('studyHeaderBadge');
+      if (badge) badge.textContent = isGuide ? 'Draft v1' : `${STUDY_QUESTIONS.length} questions`;
+      document.getElementById('studyStudentInput').classList.toggle('hidden', isGuide);
+      document.getElementById('studyPdfAnswersWrap').classList.toggle('hidden', isGuide);
       document.getElementById('studyStudentInput').value = studyState.studentName;
       document.getElementById('studyPdfAnswersChk').checked = !!studyState.includeAnswersPdf;
 
-      const isChal = studyState.subMode === 'challenge';
-      document.getElementById('studyTopicWrap').classList.toggle('hidden', isChal);
-      document.getElementById('studyCountWrap').classList.toggle('hidden', isChal);
-      document.getElementById('studyGenBtn').classList.toggle('hidden', isChal);
-      document.getElementById('studyDrawBtn').classList.toggle('hidden', !isChal);
+      document.getElementById('studyGuideView').classList.toggle('hidden', !isGuide);
+      document.getElementById('studyPracticeView').classList.toggle('hidden', isGuide);
 
       const body = document.getElementById('studyBody');
       const collapseBtn = document.getElementById('studyCollapseBtn');
       body.classList.toggle('hidden', !!studyState.collapsed);
       collapseBtn.textContent = studyState.collapsed ? 'Expand' : 'Collapse';
 
-      const questions = studyState.activeIds.map(id => STUDY_QUESTIONS.find(x => x.id === id)).filter(Boolean);
+      if (isGuide) return;
+
+      // Render Difficulty filter pills with live counts matching active topic
+      const pillsEl = document.getElementById('studyDiffPills');
+      const pillDefs = [
+        ['all', 'All'],
+        ['foundation', 'Foundation'],
+        ['intermediate', 'Intermediate'],
+        ['advanced', 'Advanced']
+      ];
+      pillsEl.innerHTML = pillDefs.map(([val, lbl]) => {
+        const cnt = getMatchingQuestions(val, studyState.topic).length;
+        const active = studyState.difficulty === val && !studyState.randomId;
+        return `<button type="button" data-sq-diff="${val}" class="px-2.5 py-1 rounded-full border text-xs transition-colors ${active ? 'btn-active' : 'btn-idle'}">${lbl} <span class="font-mono opacity-80">(${cnt})</span></button>`;
+      }).join('');
+      pillsEl.querySelectorAll('[data-sq-diff]').forEach(btn => btn.addEventListener('click', () => {
+        studyState.difficulty = btn.dataset.sqDiff;
+        studyState.randomId = null;
+        persistStudy();
+        renderStudyPanel();
+      }));
+
+      document.getElementById('studyTopicSelect').value = studyState.topic;
+      const randomBtn = document.getElementById('studyRandomBtn');
+      const showAllBtn = document.getElementById('studyShowAllBtn');
+      randomBtn.textContent = studyState.randomId ? 'Next Random ↻' : '🎲 Random Question';
+      showAllBtn.classList.toggle('hidden', !studyState.randomId);
+
       const list = document.getElementById('studyQuestionsList');
-      if (!questions.length) {
-        list.innerHTML = `<div class="rounded-lg surface-sub p-4 text-xs text-[var(--muted-foreground)] text-center">No questions match the current filters. Try switching to <strong>Any Level</strong> / <strong>All Topics</strong> and clicking <strong>Generate Worksheet</strong>.</div>`;
+      const visible = getVisiblePracticeQuestions();
+      if (!visible.length) {
+        list.innerHTML = `<div class="rounded-lg surface-sub p-4 text-xs text-[var(--muted-foreground)] text-center">No questions match those filters. Try switching to <strong>All</strong> difficulty or <strong>All Topics</strong>.</div>`;
         return;
       }
 
-      const typeLabelMap = { mcq: 'Multiple Choice', numeric: 'Numeric', live: 'Live Sim Check', reflection: 'Reflection' };
-      list.innerHTML = questions.map((q, idx) => {
-        const r = ensureResp(q.id);
-        let inputHtml = '';
-        if (q.type === 'mcq') {
-          inputHtml = `<div class="space-y-1.5 pt-1">${q.options.map((o, oi) => `
-            <label class="flex items-start gap-2 rounded-md border border-[var(--border)] px-2.5 py-1.5 cursor-pointer text-xs surface-card">
-              <input type="radio" name="sq-${escHtml(q.id)}" value="${oi}" ${String(r.value) === String(oi) ? 'checked' : ''} data-sq-mcq="${escHtml(q.id)}" class="mt-0.5 accent-[#2563eb]" />
-              <span>${escHtml(o)}</span>
-            </label>`).join('')}</div>`;
-        } else if (q.type === 'numeric') {
-          inputHtml = `
-            <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
-              <input type="number" step="any" value="${escHtml(r.value)}" data-sq-num="${escHtml(q.id)}" placeholder="Enter value" class="rounded-md px-2.5 py-1 text-xs w-32 font-mono tabular-nums" aria-label="Numeric answer for ${escHtml(q.title)}" />
-              <span class="font-mono font-semibold">${escHtml(q.unit || '')}</span>
-              ${q.liveValueFn ? `<button type="button" data-sq-uselive="${escHtml(q.id)}" class="px-2 py-1 rounded border text-xs btn-idle">Use live reading</button>` : ''}
-            </div>`;
-        } else if (q.type === 'live') {
-          inputHtml = `
-            <div class="pt-1 space-y-1.5">
-              ${r.setupNote ? `<div class="text-xs font-mono text-[var(--muted-foreground)]">Last checked: ${escHtml(r.setupNote)}</div>` : ''}
-              <textarea rows="2" data-sq-text="${escHtml(q.id)}" placeholder="Optional notes about what you observed in the viewfinder…" class="w-full rounded-md px-2.5 py-1.5 text-xs">${escHtml(r.value)}</textarea>
-            </div>`;
-        } else {
-          inputHtml = `<textarea rows="3" data-sq-text="${escHtml(q.id)}" placeholder="Write your answer / observations here (included in the printable PDF)…" class="w-full rounded-md px-2.5 py-1.5 text-xs mt-1">${escHtml(r.value)}</textarea>`;
-        }
-
-        const feedbackHtml = r.checkedMsg
-          ? `<div class="rounded-md px-2.5 py-1.5 text-xs font-medium border ${r.checkedOk ? 'border-emerald-500' : 'border-amber-500'}" style="color:${r.checkedOk ? 'var(--t-good)' : 'var(--t-warn)'}; background:var(--t-sub);">${escHtml(r.checkedMsg)}</div>`
-          : '';
-        const hintHtml = r.showHint
-          ? `<div class="rounded-md px-2.5 py-1.5 text-xs surface-sub border border-[var(--border)]"><strong>Hint:</strong> ${escHtml(q.hint)}</div>`
-          : '';
-        const answerHtml = r.showAnswer
-          ? `<div class="rounded-md px-2.5 py-2 text-xs surface-sub border border-[var(--border)] space-y-1.5">
-              <div><strong>Worked Answer:</strong> ${escHtml(q.modelAnswer)}</div>
-              ${q.faqSection ? `<button type="button" data-sq-faq="${escHtml(q.faqSection)}" class="px-2 py-0.5 rounded border text-xs btn-idle">Open in Math &amp; FAQ ↗</button>` : ''}
-            </div>`
-          : '';
-
-        return `
-          <article class="study-q-card rounded-lg border border-[var(--border)] surface-sub p-3 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                <span class="px-2 py-0.5 rounded font-mono font-bold btn-active">Q${idx + 1}</span>
-                <strong class="text-sm font-semibold">${escHtml(q.title)}</strong>
+      if (studyState.randomId) {
+        const q = visible[0];
+        list.innerHTML = `
+          <div class="flex items-center justify-between text-xs px-1 text-[var(--muted-foreground)]">
+            <span>Random self-test question · <strong>${escHtml(STUDY_DIFFICULTIES[q.difficulty])}</strong></span>
+          </div>
+          ${renderQuestionCard(q, 1)}`;
+      } else {
+        const tiers = ['foundation', 'intermediate', 'advanced'];
+        let qNum = 0;
+        list.innerHTML = tiers.map(tier => {
+          const tierQs = visible.filter(q => q.difficulty === tier);
+          if (!tierQs.length) return '';
+          const doneCount = tierQs.filter(q => (studyState.responses[q.id] || {}).checkedOk === true).length;
+          return `
+            <div class="space-y-2">
+              <div class="sg-diff-head flex items-center justify-between pb-1 pt-1">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">${escHtml(STUDY_DIFFICULTIES[tier])}</h3>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">${doneCount}/${tierQs.length} checked</span>
               </div>
-              <div class="flex flex-wrap items-center gap-1 text-xs">
-                <span class="px-2 py-0.5 rounded-full border border-[var(--border)] surface-card">${escHtml(STUDY_DIFFICULTIES[q.difficulty])}</span>
-                <span class="px-2 py-0.5 rounded-full border border-[var(--border)] surface-card">${escHtml(STUDY_TOPICS[q.topic])}</span>
-                <span class="px-2 py-0.5 rounded-full border border-[var(--border)] surface-card font-mono">${escHtml(typeLabelMap[q.type])}</span>
+              <div class="space-y-2.5">
+                ${tierQs.map(q => { qNum += 1; return renderQuestionCard(q, qNum); }).join('')}
               </div>
-            </div>
-            <p class="text-xs sm:text-sm leading-relaxed">${escHtml(q.prompt)}</p>
-            ${inputHtml}
-            <div class="flex flex-wrap items-center gap-1.5 pt-1">
-              ${q.preset ? `<button type="button" data-sq-load="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Load Setup</button>` : ''}
-              ${q.type !== 'reflection' ? `<button type="button" data-sq-check="${escHtml(q.id)}" class="px-2.5 py-1 rounded text-xs btn-primary-action font-semibold">${q.type === 'live' ? 'Check Live Setup' : 'Check Answer'}</button>` : ''}
-              <button type="button" data-sq-hint="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle">${r.showHint ? 'Hide Hint' : 'Show Hint'}</button>
-              <button type="button" data-sq-ans="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle">${r.showAnswer ? 'Hide Answer' : 'Reveal Worked Answer'}</button>
-            </div>
-            ${feedbackHtml}
-            ${hintHtml}
-            ${answerHtml}
-          </article>`;
-      }).join('');
+            </div>`;
+        }).join('');
+      }
 
       // Wire dynamic card interactions
       list.querySelectorAll('[data-sq-load]').forEach(b => b.addEventListener('click', () => {
         const q = STUDY_QUESTIONS.find(x => x.id === b.dataset.sqLoad);
-        if (q) loadStudyPreset(q);
+        if (q) applyStudyPreset(q.preset, `“${q.title}”`);
       }));
       list.querySelectorAll('[data-sq-check]').forEach(b => b.addEventListener('click', () => {
         const q = STUDY_QUESTIONS.find(x => x.id === b.dataset.sqCheck);
@@ -5230,30 +5562,39 @@
     // Populate topic dropdown dynamically from STUDY_TOPICS
     document.getElementById('studyTopicSelect').innerHTML = Object.entries(STUDY_TOPICS).map(([k, lbl]) => `<option value="${k}">${escHtml(lbl)}</option>`).join('');
 
-    // Wire toolbar controls
-    document.getElementById('studySubWorksheet').addEventListener('click', () => {
-      studyState.subMode = 'worksheet';
-      if (studyState.activeIds.length <= 1) generateWorksheet(true);
-      else { persistStudy(); renderStudyPanel(); }
+    // Wire tab switchers, Study Guide jumps, and live demos
+    document.getElementById('studyTabGuide').addEventListener('click', () => {
+      studyState.tab = 'guide'; studyState.collapsed = false; persistStudy(); renderStudyPanel();
     });
-    document.getElementById('studySubChallenge').addEventListener('click', () => {
-      studyState.subMode = 'challenge';
-      drawChallengeQuestion();
+    document.getElementById('studyTabPractice').addEventListener('click', () => {
+      studyState.tab = 'practice'; studyState.collapsed = false; persistStudy(); renderStudyPanel();
     });
-    document.getElementById('studyDiffSelect').addEventListener('change', (e) => { studyState.difficulty = e.target.value; persistStudy(); });
-    document.getElementById('studyTopicSelect').addEventListener('change', (e) => { studyState.topic = e.target.value; persistStudy(); });
-    document.getElementById('studyCountSelect').addEventListener('change', (e) => { studyState.count = e.target.value; persistStudy(); });
+    document.getElementById('studyGoPracticeBtn').addEventListener('click', () => {
+      studyState.tab = 'practice'; studyState.randomId = null; studyState.collapsed = false; persistStudy(); renderStudyPanel();
+    });
+    document.querySelectorAll('[data-sg-jump]').forEach(btn => btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.sgJump);
+      const box = document.getElementById('studyGuideScroll');
+      if (target && box) box.scrollTo({ top: target.offsetTop - box.offsetTop - 6, behavior: 'smooth' });
+    }));
+    document.querySelectorAll('[data-sg-demo]').forEach(btn => btn.addEventListener('click', () => {
+      const demo = STUDY_GUIDE_DEMOS[btn.dataset.sgDemo];
+      if (demo) applyStudyPreset(demo.preset, demo.label);
+    }));
+
+    // Wire Practice toolbar controls
+    document.getElementById('studyTopicSelect').addEventListener('change', (e) => {
+      studyState.topic = e.target.value; studyState.randomId = null; persistStudy(); renderStudyPanel();
+    });
+    document.getElementById('studyRandomBtn').addEventListener('click', drawRandomQuestion);
+    document.getElementById('studyShowAllBtn').addEventListener('click', () => {
+      studyState.randomId = null; persistStudy(); renderStudyPanel();
+    });
     document.getElementById('studyStudentInput').addEventListener('input', (e) => { studyState.studentName = e.target.value; persistStudy(); });
     document.getElementById('studyPdfAnswersChk').addEventListener('change', (e) => { studyState.includeAnswersPdf = e.target.checked; persistStudy(); });
-    document.getElementById('studyGenBtn').addEventListener('click', () => generateWorksheet(true));
-    document.getElementById('studyDrawBtn').addEventListener('click', () => drawChallengeQuestion());
-    document.getElementById('studyPdfBtn').addEventListener('click', printWorksheet);
+    document.getElementById('studyPdfBtn').addEventListener('click', printStudy);
     document.getElementById('studyCollapseBtn').addEventListener('click', () => { studyState.collapsed = !studyState.collapsed; persistStudy(); renderStudyPanel(); });
 
-    if (!studyState.activeIds.length) {
-      studyState.activeIds = STUDY_QUESTIONS.slice(0, 4).map(q => q.id);
-      persistStudy();
-    }
     studyUiRef = renderStudyPanel;
     renderStudyPanel();
   }
