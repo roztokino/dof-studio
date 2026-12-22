@@ -598,7 +598,7 @@
       <div class="px-3.5 py-2.5 surface-sub border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <h2 class="text-sm font-bold leading-none">Study Worksheet</h2>
-          <span id="studyBankBadge" class="px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-card">12 in bank</span>
+          <span id="studyBankBadge" class="px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-card">8 in bank</span>
           <div class="btn-seg-wrap text-xs" role="group" aria-label="Study activity type">
             <button id="studySubWorksheet" type="button" class="px-2.5 py-1 transition-colors btn-active">Worksheet</button>
             <button id="studySubChallenge" type="button" class="px-2.5 py-1 transition-colors btn-idle">Self-Test Challenge</button>
@@ -782,40 +782,24 @@
               <button id="anaLearnBtn" class="px-1.5 py-0.5 rounded border text-xs btn-idle transition-colors" aria-label="Read CML anamorphic lens debate">Learn more</button>
             </div>
 
-            <!-- Split-Field Diopter Simulation Overlay -->
-            <div class="inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-md surface-sub">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                <input id="diopterChk" type="checkbox" class="accent-[#2563eb]" />
-                <span class="font-medium" data-term="splitDiopter" tabindex="0">Split Diopter</span>
-              </label>
-              <div id="diopterOptions" class="hidden flex flex-wrap items-center gap-1.5">
-                <label class="inline-flex items-center gap-1 text-xs text-[var(--muted-foreground)]">
-                  <span data-term="diopterPower" tabindex="0">Power</span>
-                  <select id="diopterPowerSelect" class="rounded px-1.5 py-0.5 text-xs" data-term="diopterPower" aria-label="Diopter strength">
-                    <option value="auto" selected>Auto (FG)</option>
-                    <option value="0.5">+0.5 D</option>
-                    <option value="1.0">+1.0 D</option>
-                    <option value="2.0">+2.0 D</option>
-                    <option value="3.0">+3.0 D</option>
-                  </select>
-                </label>
-                <select id="diopterSideSelect" class="rounded px-1.5 py-0.5 text-xs" aria-label="Diopter half side">
-                  <option value="right" selected>Right half</option>
-                  <option value="left">Left half</option>
-                </select>
-                <select id="diopterAngleSelect" class="rounded px-1.5 py-0.5 text-xs" aria-label="Diopter seam angle">
-                  <option value="vertical" selected>Vertical</option>
-                  <option value="diagL">Diag ↙</option>
-                  <option value="diagR">Diag ↘</option>
-                  <option value="horiz">Horiz —</option>
-                </select>
-                <label class="inline-flex items-center gap-1 text-xs text-[var(--muted-foreground)]">
-                  <span>Seam</span>
-                  <input id="diopterPosSlider" type="range" min="20" max="80" step="1" value="52" class="w-16" aria-label="Split diopter seam position" />
-                </label>
-                <span id="diopterReadout" class="font-mono tabular-nums font-semibold text-[#2563eb]"></span>
-              </div>
-              <button id="diopterLearnBtn" class="px-1.5 py-0.5 rounded border text-xs btn-idle transition-colors" aria-label="Read CML split-diopter debate">Learn more</button>
+            <!-- Continuous Slanted Focus / Depth Target -->
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md surface-sub">
+              <span class="font-medium whitespace-nowrap" data-term="depthTarget" tabindex="0">Depth Target</span>
+              <select id="depthTargetSelect" class="rounded px-1.5 py-0.5 text-xs" aria-label="Continuous slanted focus and depth target">
+                <option value="ruler" selected>Slanted Metric Ruler</option>
+                <option value="fence">Receding Picket Fence</option>
+                <option value="wall">Check / Brick Wall</option>
+                <option value="both">Ruler + Fence</option>
+                <option value="off">Off</option>
+              </select>
+            </label>
+
+            <!-- Parallax Peek (lateral camera shift) -->
+            <div class="inline-flex items-center gap-1 px-2 py-1 rounded-md surface-sub" role="group" aria-label="Parallax peek camera shift">
+              <span class="font-medium whitespace-nowrap mr-0.5" data-term="parallaxPeek" tabindex="0">Peek</span>
+              <button id="peekLeftBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Shift camera left for motion parallax">←</button>
+              <button id="peekCenterBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-active" title="Center camera">●</button>
+              <button id="peekRightBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Shift camera right for motion parallax">→</button>
             </div>
 
             <select id="aspectSelect" class="rounded-md px-2 py-1 text-xs" title="Frame Guides">
@@ -829,19 +813,16 @@
             <label class="inline-flex items-center gap-1">
               <span class="text-[var(--muted-foreground)]" data-term="blades" tabindex="0">Iris</span>
               <select id="bladeSelect" class="rounded-md px-2 py-1 text-xs">
-                <option value="5">5b</option>
-                <option value="7">7b</option>
-                <option value="9" selected>9b</option>
-                <option value="0">Circ</option>
+                <option value="0" selected>Circular</option>
+                <option value="3">3-blade</option>
+                <option value="5">5-blade</option>
+                <option value="7">7-blade</option>
+                <option value="9">9-blade</option>
               </select>
             </label>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
-            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md surface-sub cursor-pointer select-none">
-              <input id="expMeterChk" type="checkbox" class="accent-[#2563eb]" />
-              <span class="font-medium" data-term="expMeterToggle" tabindex="0">Light Meter</span>
-            </label>
             <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md surface-sub cursor-pointer select-none">
               <input id="peakingChk" type="checkbox" class="accent-[#2563eb]" />
               <span class="font-medium" data-term="peaking" tabindex="0">Peaking</span>
@@ -997,39 +978,6 @@
         </div>
       </div>
 
-      <!-- Exposure / Light-Requirement Meter ("Depth = Budget") — individually toggled inside Advanced -->
-      <div id="exposureMeterStrip" class="hidden adv-only px-3.5 sm:px-4 py-2.5 border-t border-[var(--border)] surface-sub">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="font-semibold text-[var(--foreground)]" data-term="exposureMeter" tabindex="0">Light / Budget Meter (“Depth = Budget”)</span>
-            <label class="inline-flex items-center gap-1 text-[var(--muted-foreground)]">
-              <span>vs. base</span>
-              <select id="expRefSelect" class="rounded px-1.5 py-0.5 text-xs" aria-label="Reference base aperture">
-                <option value="1.4">f/1.4</option>
-                <option value="2.0">f/2.0</option>
-                <option value="2.8" selected>f/2.8</option>
-                <option value="4.0">f/4.0</option>
-                <option value="5.6">f/5.6</option>
-                <option value="8.0">f/8.0</option>
-              </select>
-            </label>
-            <span id="expStopsVal" class="font-mono tabular-nums font-bold px-2 py-0.5 rounded border border-[var(--border)]">0.0 stops</span>
-            <span id="expMultVal" class="font-mono tabular-nums font-bold text-[#2563eb]">1.0× light</span>
-            <span id="expIsoVal" class="font-mono tabular-nums text-[var(--muted-foreground)]">ISO 800 equiv.</span>
-            <span id="expWattsVal" class="font-mono tabular-nums text-[var(--muted-foreground)]">100 W lamp eq.</span>
-          </div>
-          <button id="expLearnBtn" class="px-2 py-0.5 rounded border text-xs btn-idle transition-colors" aria-label="Read CML deep focus and lighting budget debate">Learn more</button>
-        </div>
-        <div class="mt-2 flex items-center gap-2.5">
-          <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">−3</span>
-          <div class="relative flex-1 h-2.5 rounded-full overflow-hidden border border-[var(--border)]" style="background: var(--t-track);" role="meter" aria-label="Exposure stop difference versus reference aperture" aria-valuemin="-3" aria-valuemax="8" id="expMeterAria">
-            <div id="expMeterZero" class="absolute top-0 bottom-0 w-0.5" style="left: 27.27%; background: var(--t-fg); opacity: 0.7;" title="0 stops (matches base)"></div>
-            <div id="expMeterFill" class="absolute top-0 bottom-0 transition-all duration-150" style="left: 27.27%; width: 0%; background: var(--t-accent);"></div>
-          </div>
-          <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">+8 stops</span>
-        </div>
-        <div id="expSummaryLine" class="mt-1.5 text-xs text-[var(--muted-foreground)]"></div>
-      </div>
     </section>
 
     <!-- Key Optical Readout Strip -->
@@ -1207,8 +1155,6 @@
         <a href="#faq-pupil" class="px-2 py-0.5 rounded border btn-idle no-underline">Aperture &amp; Bokeh</a>
         <a href="#faq-diffraction" class="px-2 py-0.5 rounded border btn-idle no-underline">Diffraction</a>
         <a href="#faq-fov" class="px-2 py-0.5 rounded border btn-idle no-underline">FOV &amp; Anamorphic</a>
-        <a href="#cml-split-diopter" class="px-2 py-0.5 rounded border btn-idle no-underline">CML: Split Diopter</a>
-        <a href="#cml-depth-budget" class="px-2 py-0.5 rounded border btn-idle no-underline">CML: Depth = Budget</a>
         <a href="#cml-anamorphic" class="px-2 py-0.5 rounded border btn-idle no-underline">CML: Anamorphic</a>
       </div>
       <div id="faqBody" class="space-y-6 text-sm">
@@ -1327,46 +1273,9 @@
           </div>
         </section>
 
-        <section id="cml-split-diopter" class="space-y-2.5 pt-3 border-t border-[var(--border)]">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base">9. CML Debate: Split-Field Diopters &amp; Selective Focus</h3>
-            <a href="https://cinematography.net/edited-pages/FilmLanguage.htm" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border text-xs btn-active no-underline inline-flex items-center gap-1">
-              <span>Read CML thread</span><span>↗</span>
-            </a>
-          </div>
-          <p><strong>What filmmakers on CML discussed:</strong> How do you keep a close foreground object <em>and</em> a distant subject both razor sharp without blasting the set with huge lamps to shoot at f/16? In the CML <em>Film Language</em> thread, cinematographers highlight the <strong>split-field diopter</strong> — a convex magnifying lens sliced in half and placed in front of the main lens.</p>
-          <p><strong>Classic example cited on CML:</strong> In <em>All the President’s Men</em>, Gordon Willis had a custom geared rig built with split diopters on either side of the frame so Robert Redford stayed sharp while the edges dropped off; as the camera dollied in, the diopters were racked smoothly out of frame. Cinematographers typically hide the soft vertical or diagonal glass seam along an architectural edge (doorframe, pillar, or dark gap).</p>
-          <div class="faq-eq">Diopter focus rule: &nbsp;1 ÷ s_diopter = (1 ÷ s_main) + D &nbsp;&nbsp;(distances in metres, D = diopter power)</div>
-          <div class="faq-example text-xs sm:text-sm">
-            <strong>Plain-language example:</strong> If your main lens is focused at <strong>∞</strong> (so 1 ÷ ∞ = 0) and you slide a <strong>+1.0 D</strong> split diopter across the right half of the frame, that half snaps into sharp focus at <strong>1 ÷ 1.0 = 1.00 m</strong> — giving you simultaneous razor focus at 1 m and the distant horizon!
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)]">Also see CML’s diopter vs. macro thread: <a href="https://cinematography.net/edited-pages/200mm_With_3diopter_or_200mm_Macro.htm" target="_blank" rel="noopener noreferrer" class="underline font-semibold">200mm with +3 diopter or 200mm Macro ↗</a> (notes achromatic diopters improve contrast/flare vs. single-element glass).</p>
-        </section>
-
-        <section id="cml-depth-budget" class="space-y-2.5 pt-3 border-t border-[var(--border)]">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base">10. CML Debate: Deep Focus, Exposure &amp; “Depth = Budget”</h3>
-            <a href="https://www.cinematography.net/edited-pages/CML-Dearth-of-Deep-Focus.htm" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border text-xs btn-active no-underline inline-flex items-center gap-1">
-              <span>Read CML thread</span><span>↗</span>
-            </a>
-          </div>
-          <p><strong>What cinematographers on CML debated:</strong> Why did movies move away from the deep-focus look of <em>Citizen Kane</em> toward shallower DoF? Contributors pointed to four real-world realities rather than just lens physics:</p>
-          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
-            <li><strong>“Depth = Budget”:</strong> Stopping down from f/2.8 to f/8 requires <strong>8× more light</strong>; reaching f/16 requires <strong>32× more light</strong>. On Ken Russell’s <em>The Boyfriend</em> (aiming for T8), studio mains couldn’t handle the load so multiple 1000-amp generators were brought in.</li>
-            <li><strong>Slow early colour stocks &amp; location shooting:</strong> Early 3-strip Technicolor (EI ~10) and Eastmancolor (EI 16–25) forced wide stops indoors. Moving off soundstages onto real locations made massive lighting rigs impractical and unnatural.</li>
-            <li><strong>Colour separation vs. distraction:</strong> David Mullen and others noted that in black-and-white you separate foreground/background with tone and rim light, whereas in colour a bright sharp background patch competes with the actor’s face unless softened slightly.</li>
-            <li><strong>Framing creates the illusion:</strong> Many classic films actually shot near wide open (around f/2.8) — they only <em>feel</em> deep-focus because they favoured wider/medium shots rather than tight close-ups.</li>
-          </ul>
-          <div class="faq-eq">Light multiplier = (N ÷ N_base)² &nbsp;&nbsp;|&nbsp;&nbsp; Stop difference = 2 × log₂(N ÷ N_base)</div>
-          <div class="faq-example text-xs sm:text-sm">
-            <strong>Plain-language example (vs. f/2.8 base at ISO 800):</strong><br>
-            Closing down to <strong>f/11</strong> gives <strong>(11 ÷ 2.8)² ≈ 15.4× ≈ +4 stops</strong> (you need ~16× more lamp power, or push ISO 800 → ~ISO 12,800!). At <strong>f/16</strong> you need ~<strong>32× more light (+5 stops)</strong>.
-          </div>
-        </section>
-
         <section id="cml-anamorphic" class="space-y-2.5 pt-3 border-t border-[var(--border)]">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base">11. CML Debate: Anamorphic Lenses, Oval Bokeh &amp; “Mumps”</h3>
+            <h3 class="text-base">9. CML Debate: Anamorphic Lenses, Oval Bokeh &amp; “Mumps”</h3>
             <a href="https://www.cinematography.net/edited-pages/AnamorphicEntry.htm" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border text-xs btn-active no-underline inline-flex items-center gap-1">
               <span>Read CML thread</span><span>↗</span>
             </a>
@@ -1556,11 +1465,9 @@
     presets: { title: 'Example Presets (Teaching Scenarios)', plain: 'One-click starting-point setups — not browser history or saved tabs. Picking one loads a matched sensor, lens, lighting mood, and test targets to illustrate a specific concept right away. Tweak any slider and the preset clears automatically.', formula: '8 curated setups for classroom exploration.', live: () => { const p = PRESETS.find(x => x.id === state.activePreset); return p ? `Active: ${p.label}` : 'Custom setup (no preset active)'; } },
     hintsHelp: { title: 'Glossary Hints Toggle', plain: 'Hide popovers during classroom quizzes, or keep them On while learning.', formula: 'Hover (desktop) · Tap (mobile) · Esc (close)', live: () => state.hintsOn ? 'ON' : 'OFF' },
     themeToggle: { title: 'Colour Scheme (Dyslexia / Light / VGA)', plain: 'Dyslexia (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. Light keeps the classic bright studio look. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'dyslexia' ? 'Active: Dyslexia-Friendly (BDA)' : state.uiTheme === 'light' ? 'Active: Light Studio' : 'Active: VGA High-Contrast (AAA)' },
-    splitDiopter: { title: 'Split-Field Diopter', plain: 'A half magnifying glass placed in front of the lens so one half of the frame focuses close (e.g. FG) while the other half stays focused far away — cheating deep focus without stopping down! Click “Learn more” for the CML debate & link.', formula: '1 ÷ s_diopter = (1 ÷ s_main) + D', live: () => { const d = computeDiopterOptics(); return state.splitDiopter ? `+${d.diopterD.toFixed(2)} D → ${fmtDist(d.nearFocusM)} | Main ${fmtDist(state.focusM)}` : 'Off — toggle to preview dual-plane focus'; } },
-    exposureMeter: { title: 'Light / Budget Meter (“Depth = Budget”)', plain: 'Shows how many extra stops of light (and lamp power / ISO) you need to reach your chosen aperture compared to a base stop. Every full stop closed down halves light (2× more lamp power needed). Click “Learn more” for the CML debate & link.', formula: 'Light factor = (N ÷ N_base)²', live: () => { const m = computeExposureDiff(); return `${m.stops >= 0 ? '+' : ''}${m.stops.toFixed(1)} stops · ${m.mult >= 1 ? m.mult.toFixed(1) + '× light' : (1 / m.mult).toFixed(1) + '× less (ND)'}`; } },
-    uiMode: { title: 'Base / Advanced / Study Mode', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks presets, test charts, Anamorphic, Split Diopter, Peaking, Hero Height, and Light Meter. Study opens the self-guided worksheet & challenge generator alongside all controls so you can learn by doing and export a printable PDF.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Worksheet (self-guided)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' },
-    diopterPower: { title: 'Diopter Strength (Auto FG vs. Fixed)', plain: 'Auto (FG) automatically computes the exact diopter power (in dioptres, D) needed to snap the diopter half onto your Foreground prop while keeping your main focus distance sharp. Fixed powers (+0.5 D to +3.0 D) act like real rental-kit split diopters. Positive diopters can only pull focus closer.', formula: 'D = (1 ÷ s_FG) − (1 ÷ s_main)', live: () => { const d = computeDiopterOptics(); return d.mainAlreadyCloser ? 'Main focus is already ≤ FG distance' : `Using +${d.diopterD.toFixed(2)} D → sharp at ${fmtDist(d.nearFocusM)}`; } },
-    expMeterToggle: { title: 'Light / Budget Meter Toggle', plain: 'Shows or hides the Exposure / Light-Requirement Meter (“Depth = Budget”) beneath the 4 core cards so you can inspect extra stops, ISO, and lamp power only when you need them.', formula: 'Stop delta = 2 × log₂(N ÷ N_base)', live: () => state.showExpMeter ? 'Meter shown below sliders' : 'Meter hidden (check to open)' }
+    depthTarget: { title: 'Slanted Focus / Depth Target', plain: 'A continuous surface stretching straight through the focus plane (from ~0.8 m to 14–16 m) so you can watch razor-sharp detail melt smoothly into near and far blur — far easier to read than isolated flat cutouts!', formula: 'Sliced into depth strips blurred per local z.', live: () => `Active: ${state.depthTarget}` },
+    parallaxPeek: { title: 'Motion Parallax Peek (← / ● / →)', plain: 'Slides the virtual camera slightly left or right (±0.42 m) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving your brain a natural 3D depth cue.', formula: 'Screen shift ∝ (x − camX) ÷ z', live: () => Math.abs(state.camX) < 0.02 ? 'Centered (0.00 m)' : `Shifted ${state.camX > 0 ? 'right' : 'left'} (${state.camX > 0 ? '+' : ''}${state.camX.toFixed(2)} m)` },
+    uiMode: { title: 'Base / Advanced / Study Mode', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks presets, slanted depth targets, parallax peek, test charts, Anamorphic, Peaking, and Hero Height. Study opens the self-guided worksheet & challenge generator alongside all controls so you can learn by doing and export a printable PDF.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Worksheet (self-guided)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
   };
 
   // =========================================================
@@ -1577,10 +1484,9 @@
     fgY: 0, heroY: 0, bgY: 0,
     fdMode: 'focus', selectedElement: 'hero',
     units: 'm', stopMode: 'f', cocMode: '1500', customCocUm: 29,
-    blades: 9, aspect: '1.7778', lockFraming: false, lockedHeroHeightFraction: 0.56,
+    blades: 0, aspect: '1.7778', lockFraming: false, lockedHeroHeightFraction: 0.56,
     anamorphic: false, squeeze: 2.0,
-    splitDiopter: false, diopterPower: 'auto', diopterSide: 'right', diopterAngle: 'vertical', diopterPos: 52,
-    showExpMeter: false, expRefStop: 2.8,
+    depthTarget: 'ruler', camX: 0, camXTarget: 0, camAnimId: null,
     peaking: false, peakingStyle: 'outline', peakingColor: 'magenta',
     lighting: 'daylight', fgType: 'clapper', subjectType: 'female', bgType: 'avenue',
     infBg: 'sky', // 'sky' | 'linepairs' | 'siemens' | 'stars'
@@ -1632,29 +1538,6 @@
     return { sensor, diag, cropFactor, f, fHoriz, N, c, fEq, pupilMm, airyMm, diffractionLimited, anamorphic: cfg.anamorphic, squeeze, H_m, isInf, s_m: isInf ? Infinity : s_mm / 1000, nearM, farM, dofM, frontM, rearM, frontPct, rearPct, hFOV, vFOV, cocAtInfMm, cocAtDistMm };
   }
 
-  function computeDiopterOptics(cfg = state) {
-    const mainIsInf = cfg.focusM >= 9999;
-    const invMain = mainIsInf ? 0 : (1 / Math.max(0.25, cfg.focusM));
-    if (cfg.diopterPower === 'auto') {
-      const targetNear = Math.max(0.25, cfg.fgM);
-      const rawD = (1 / targetNear) - invMain;
-      const clampedD = Math.max(0.05, Math.min(6.0, rawD));
-      const nearFocusM = 1 / (invMain + clampedD);
-      return { diopterD: clampedD, nearFocusM, autoMatched: true, mainAlreadyCloser: rawD <= 0.05 };
-    }
-    const D = Math.max(0.25, parseFloat(cfg.diopterPower) || 1.0);
-    const nearFocusM = 1 / (invMain + D);
-    return { diopterD: D, nearFocusM, autoMatched: false, mainAlreadyCloser: false };
-  }
-
-  function computeExposureDiff(cfg = state) {
-    const curN = APERTURES[cfg.apIdx], refN = cfg.expRefStop || 2.8;
-    const mult = Math.pow(curN / refN, 2);
-    const stops = 2 * Math.log2(curN / refN);
-    const isoEq = Math.round(800 * mult);
-    const wattsEq = Math.round(100 * mult);
-    return { refN, curN, mult, stops, isoEq, wattsEq };
-  }
 
   // One-shot smart horizontal separation (computed once in real metres, never hijacks focal length!)
   function deOverlapItems(silent = false) {
@@ -1687,6 +1570,7 @@
     state.bgM = +Math.max(state.heroM * 2.8, Math.min(85, Math.max(12, state.heroM * 4.2))).toFixed(1);
     state.focusM = state.heroM;
     state.fgY = 0; state.heroY = 0; state.bgY = 0;
+    state.camX = 0; state.camXTarget = 0;
     state.lockFraming = false;
     state.fdMode = 'focus';
     state.activePreset = null;
@@ -1907,8 +1791,6 @@
   // =========================================================
   // 6. VIEWFINDER SCENE (1 m → 100 m + ∞ HIGH-FREQ PATTERNS!)
   // =========================================================
-  const diopPassCanvas = document.createElement('canvas');
-  const diopPassCtx = diopPassCanvas.getContext('2d');
   function drawScenePass(ctx, w, h, dpr, opt, captureHits = false) {
     const pal = PALETTES[state.lighting] || PALETTES.daylight, sq = opt.squeeze;
     const nativeAsp = (opt.sensor.w * sq) / opt.sensor.h;
@@ -1941,7 +1823,7 @@
     const horizonY = fy + fh * 0.53;
     const proj = (xM, yM, zM) => {
       const z = Math.max(0.25, zM), scale = Math.max(fw / (2 * z * tanH), fh / (2 * z * tanV));
-      return { x: w / 2 + xM * scale, y: horizonY - (yM - eyeHeight) * scale, s: scale };
+      return { x: w / 2 + (xM - state.camX) * scale, y: horizonY - (yM - eyeHeight) * scale, s: scale };
     };
 
     ctx.fillStyle = pal.frameBg; ctx.fillRect(0, 0, w, h);
@@ -2140,15 +2022,24 @@
       if (showStars) renderStarfield(pal.darkScene);
     }
 
-    // 2. Receding Ground (4 depth-blur tiers)
+    // 2. Receding Ground (enhanced texture gradient + atmospheric horizon haze + depth-blur tiers)
     if (state.bgType === 'sweep') {
       const gg = ctx.createLinearGradient(0, horizonY, 0, fy + fh);
       gg.addColorStop(0, pal.sidewalk); gg.addColorStop(1, pal.roadBot);
       ctx.fillStyle = gg; ctx.fillRect(fx, horizonY, fw, fy + fh - horizonY);
-      ctx.strokeStyle = pal.laneLine; ctx.lineWidth = 1;
-      for (const z of [1, 2, 3, 5, 8, 12, 20, 35, 60]) {
+      // Perspective floor grid (distance lines compress toward horizon + converging depth rays)
+      ctx.strokeStyle = pal.darkScene ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)';
+      ctx.lineWidth = 1;
+      for (const gx of [-6, -4, -2, -1, 0, 1, 2, 4, 6]) {
+        const p0 = proj(gx, 0, 0.7), p1 = proj(gx, 0, 80);
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      }
+      for (const z of [0.8, 1.2, 1.6, 2, 2.5, 3, 4, 5, 6, 8, 10, 14, 20, 30, 50]) {
         const pl = proj(-20, 0, z), pr = proj(20, 0, z);
-        if (pl.y > horizonY && pl.y < fy + fh) { ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.lineTo(pr.x, pr.y); ctx.stroke(); }
+        if (pl.y > horizonY && pl.y < fy + fh) {
+          ctx.strokeStyle = (z === 1 || z === 2 || z === 3 || z === 5 || z === 10) ? pal.laneLine : (pal.darkScene ? 'rgba(255,255,255,0.13)' : 'rgba(15,23,42,0.11)');
+          ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.lineTo(pr.x, pr.y); ctx.stroke();
+        }
       }
     } else {
       const rg = ctx.createLinearGradient(0, horizonY, 0, fy + fh);
@@ -2165,15 +2056,55 @@
         if (yBot <= yTop + 1) return;
         ctx.save(); ctx.beginPath(); ctx.rect(fx, yTop, fw, yBot - yTop); ctx.clip();
         drawPlaneWithBlur(ctx, w, h, dpr, blurPxFor(zMid) * 0.85, false, false, sq, (c) => {
+          // Subtle receding surface texture bands (coarse foreground → fine horizon grain)
+          const texStep = z0 < 3 ? 0.45 : z0 < 10 ? 0.95 : z0 < 28 ? 2.2 : 5.5;
+          const texStart = Math.max(0.7, Math.floor(z0 / texStep) * texStep);
+          for (let d = texStart; d < z1; d += texStep) {
+            const pL = proj(-1.9, 0, d), pR = proj(1.9, 0, d);
+            const pL2 = proj(-1.9, 0, d + texStep * 0.46), pR2 = proj(1.9, 0, d + texStep * 0.46);
+            c.fillStyle = pal.darkScene ? 'rgba(255,255,255,0.032)' : 'rgba(15,23,42,0.045)';
+            c.beginPath(); c.moveTo(pL.x, pL.y); c.lineTo(pR.x, pR.y); c.lineTo(pR2.x, pR2.y); c.lineTo(pL2.x, pL2.y); c.closePath(); c.fill();
+            // Cobblestone / asphalt aggregate stipple up close
+            if (d < 8) {
+              c.fillStyle = pal.darkScene ? 'rgba(255,255,255,0.055)' : 'rgba(15,23,42,0.065)';
+              for (let j = -3; j <= 3; j++) {
+                const gx = j * 0.52 + ((Math.round(d / texStep) % 2) * 0.26);
+                const gp = proj(gx, 0, d + texStep * 0.22);
+                const gw = Math.max(1.2, 0.14 * gp.s), gh = Math.max(0.8, 0.025 * gp.s);
+                c.fillRect(gp.x - gw / 2, gp.y - gh / 2, gw, gh);
+              }
+            }
+          }
+          // Curbs & lane markings
           c.strokeStyle = pal.curb;
           [-1.9, 1.9].forEach(cx => { const p0 = proj(cx, 0, Math.max(0.65, z0)), p1 = proj(cx, 0, z1); c.lineWidth = Math.max(1.2, 0.08 * p0.s); c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke(); });
           c.strokeStyle = pal.laneLine;
           for (let d = 1; d < 100; d += 3.5) { if (d + 1.8 < z0 || d > z1) continue; const p0 = proj(0, 0, Math.max(0.7, d)), p1 = proj(0, 0, Math.min(100, d + 1.8)); c.lineWidth = Math.max(1, 0.1 * ((p0.s + p1.s) / 2)); c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke(); }
-          c.strokeStyle = pal.darkScene ? 'rgba(255,255,255,0.13)' : 'rgba(15,23,42,0.16)';
-          for (let d = 1; d < 40; d += 1.2) { if (d < z0 || d > z1) continue; const pl = proj(-3.8, 0, d), pr = proj(-1.9, 0, d), ql = proj(1.9, 0, d), qr = proj(3.8, 0, d); c.lineWidth = Math.max(0.8, 0.025 * pl.s); c.beginPath(); c.moveTo(pl.x, pl.y); c.lineTo(pr.x, pr.y); c.moveTo(ql.x, ql.y); c.lineTo(qr.x, qr.y); c.stroke(); }
+          // Paving slab joints (left & right sidewalks)
+          c.strokeStyle = pal.darkScene ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.19)';
+          for (let d = 0.8; d < 42; d += 0.9) { if (d < z0 || d > z1) continue; const pl = proj(-3.8, 0, d), pr = proj(-1.9, 0, d), ql = proj(1.9, 0, d), qr = proj(3.8, 0, d); c.lineWidth = Math.max(0.8, 0.024 * pl.s); c.beginPath(); c.moveTo(pl.x, pl.y); c.lineTo(pr.x, pr.y); c.moveTo(ql.x, ql.y); c.lineTo(qr.x, qr.y); c.stroke(); }
         });
         ctx.restore();
       });
+      // Calibrated metre ticks painted subtly along right curb edge when markers enabled
+      if (showMarkers) {
+        ctx.save();
+        ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
+        for (const mz of [1, 2, 3, 5, 8, 12, 20]) {
+          const tp = proj(1.72, 0.01, mz);
+          if (tp.y <= horizonY + 2 || tp.y >= fy + fh - 6) continue;
+          ctx.fillStyle = pal.darkScene ? 'rgba(255,255,255,0.58)' : 'rgba(15,23,42,0.62)';
+          ctx.fillText(`${mz}m`, tp.x - 10, tp.y);
+        }
+        ctx.restore();
+      }
+      // Subtle atmospheric horizon perspective blend
+      const hh = Math.max(12, (fy + fh - horizonY) * 0.22);
+      const hazeGrad = ctx.createLinearGradient(0, horizonY, 0, horizonY + hh);
+      hazeGrad.addColorStop(0, pal.darkScene ? 'rgba(43,61,99,0.44)' : state.lighting === 'golden' ? 'rgba(255,217,153,0.42)' : 'rgba(230,238,247,0.50)');
+      hazeGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = hazeGrad;
+      ctx.fillRect(fx, horizonY, fw, hh);
     }
 
     // 3. Distant Horizon Mountains & Skyline (90 m) — hide behind ∞ test targets so full chart stays crisp & visible
@@ -2276,6 +2207,153 @@
       else drawPlaneWithBlur(ctx, w, h, dpr, blurPxFor(item.z), state.peaking && (Math.abs(item.z - state.bgM) < 1.2 || (showLines && (item.z === 36 || item.z === 75))), inFocus(item.z), sq, item.draw);
     });
 
+    // 4b. Continuous Slanted Focus / Depth Targets (sliced far-to-near and blurred per local z!)
+    const dtMode = state.depthTarget || 'ruler';
+    const bgIsSolidWall = state.bgType === 'bokehwall' || state.bgType === 'siemens' || state.bgType === 'linepair';
+    const maxTargetZ = bgIsSolidWall ? Math.max(2.0, Math.min(16.0, state.bgM - 0.35)) : 16.0;
+    const targetStops = [0.85, 1.0, 1.18, 1.38, 1.62, 1.9, 2.25, 2.68, 3.2, 3.85, 4.65, 5.6, 6.8, 8.2, 10.0, 12.0, 14.0, 16.0];
+    const quadPoly = (c, pts) => {
+      c.beginPath(); c.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+      c.closePath();
+    };
+    if (dtMode !== 'off') {
+      const drawRuler = dtMode === 'ruler' || dtMode === 'both';
+      const drawFence = dtMode === 'fence' || dtMode === 'both';
+      const drawWall  = dtMode === 'wall';
+      const rulerMaxZ = Math.min(14.0, maxTargetZ);
+      const rulerXAt = (z) => 0.48 + (z - 0.85) * 0.145;
+      const wallX = -1.78;
+      const labelZs = [1, 1.5, 2, 3, 4, 6, 8, 10, 12, 14];
+
+      for (let i = targetStops.length - 2; i >= 0; i--) {
+        const z0 = targetStops[i], z1 = targetStops[i + 1];
+        if (z0 >= maxTargetZ) continue;
+        const zz1 = Math.min(z1, maxTargetZ);
+        const zMid = (z0 + zz1) * 0.5;
+        const bPx = blurPxFor(zMid);
+        const segPeaking = state.peaking && inFocus(zMid);
+
+        drawPlaneWithBlur(ctx, w, h, dpr, bPx, segPeaking, inFocus(zMid), sq, (c) => {
+          // A) Slanted Metric Calibration Ramp (low along floor, unobstructed by Hero/FG!)
+          if (drawRuler && z0 < rulerMaxZ) {
+            const rz1 = Math.min(zz1, rulerMaxZ);
+            const x0 = rulerXAt(z0), x1 = rulerXAt(rz1);
+            const hTop = 0.34, tiltX = 0.22;
+            const pBL = proj(x0, 0, z0), pBR = proj(x1, 0, rz1);
+            const pTR = proj(x1 + tiltX, hTop, rz1), pTL = proj(x0 + tiltX, hTop, z0);
+
+            // Grounded contact shadow strip
+            const sh0 = proj(x0 + 0.08, 0, z0), sh1 = proj(x1 + 0.08, 0, rz1);
+            const sh2 = proj(x1 + 0.34, 0, rz1), sh3 = proj(x0 + 0.34, 0, z0);
+            c.fillStyle = pal.shadow;
+            quadPoly(c, [sh0, sh1, sh2, sh3]); c.fill();
+
+            // White matte card face
+            c.fillStyle = pal.darkScene ? '#e2e8f0' : '#f8fafc';
+            quadPoly(c, [pBL, pBR, pTR, pTL]); c.fill();
+
+            // Fine alternating calibration stripes every 0.12 m (vertical + diagonal chevron)
+            const step = 0.12;
+            const firstTick = Math.ceil(z0 / step) * step;
+            for (let tz = firstTick; tz < rz1; tz += step) {
+              const tzEnd = Math.min(rz1, tz + step * 0.5);
+              const tx0 = rulerXAt(tz), tx1 = rulerXAt(tzEnd);
+              const isHalf = Math.abs((tz * 2) - Math.round(tz * 2)) < 0.08;
+              const isMeter = Math.abs(tz - Math.round(tz)) < 0.07;
+              c.fillStyle = isMeter ? '#dc2626' : isHalf ? '#1e40af' : '#0f172a';
+              const topFrac = isMeter ? 0.96 : isHalf ? 0.72 : 0.44;
+              quadPoly(c, [
+                proj(tx0, 0.02, tz),
+                proj(tx1, 0.02, tzEnd),
+                proj(tx1 + tiltX * topFrac, hTop * topFrac, tzEnd),
+                proj(tx0 + tiltX * topFrac, hTop * topFrac, tz)
+              ]);
+              c.fill();
+            }
+
+            // Crisp top & bottom border frame
+            c.strokeStyle = '#0f172a';
+            c.lineWidth = Math.max(0.8, 0.015 * pBL.s);
+            quadPoly(c, [pBL, pBR, pTR, pTL]); c.stroke();
+
+            // Readable metre numerals anchored right on the ramp
+            for (const mz of labelZs) {
+              if (mz < z0 || mz >= rz1) continue;
+              const mp = proj(rulerXAt(mz) + tiltX * 0.78, hTop * 0.80, mz);
+              const fPx = Math.max(8, Math.min(20, 0.125 * mp.s));
+              if (fPx < 8.5) continue;
+              c.save();
+              c.font = `800 ${fPx.toFixed(1)}px ui-monospace, SFMono-Regular, monospace`;
+              c.textAlign = 'center'; c.textBaseline = 'middle';
+              const txt = `${mz}m`;
+              const tw = c.measureText(txt).width + 4;
+              c.fillStyle = 'rgba(255,255,255,0.92)';
+              c.fillRect(mp.x - tw / 2, mp.y - fPx * 0.62, tw, fPx * 1.24);
+              c.fillStyle = '#0f172a';
+              c.fillText(txt, mp.x, mp.y);
+              c.restore();
+            }
+          }
+
+          // B) Continuous Receding Picket Fence (left side)
+          if (drawFence) {
+            const p0b = proj(wallX, 0, z0), p1b = proj(wallX, 0, zz1);
+            const railCol = pal.darkScene ? '#64748b' : '#cbd5e1';
+            const railDark = pal.darkScene ? '#334155' : '#94a3b8';
+            // Contact shadow along fence base
+            c.fillStyle = pal.shadow;
+            quadPoly(c, [proj(wallX - 0.12, 0, z0), proj(wallX - 0.12, 0, zz1), proj(wallX + 0.24, 0, zz1), proj(wallX + 0.24, 0, z0)]); c.fill();
+            // Horizontal rails
+            [[0.20, 0.29], [0.72, 0.81]].forEach(([ry0, ry1]) => {
+              c.fillStyle = railDark;
+              quadPoly(c, [proj(wallX, ry0, z0), proj(wallX, ry0, zz1), proj(wallX, ry1, zz1), proj(wallX, ry1, z0)]); c.fill();
+            });
+            // Vertical slats every 0.26 m with subtle 2.5D shading + pointed tips
+            const spacing = 0.26, pFirst = Math.ceil(z0 / spacing) * spacing;
+            for (let pz = pFirst; pz < zz1; pz += spacing) {
+              const wM = 0.115;
+              const bL = proj(wallX, 0.02, pz), bR = proj(wallX, 0.02, pz + wM);
+              const tR = proj(wallX, 0.94, pz + wM), tTip = proj(wallX, 1.06, pz + wM * 0.5), tL = proj(wallX, 0.94, pz);
+              c.fillStyle = (Math.round(pz / spacing) % 2 === 0) ? (pal.darkScene ? '#cbd5e1' : '#f8fafc') : railCol;
+              c.beginPath(); c.moveTo(bL.x, bL.y); c.lineTo(bR.x, bR.y); c.lineTo(tR.x, tR.y); c.lineTo(tTip.x, tTip.y); c.lineTo(tL.x, tL.y); c.closePath();
+              c.fill();
+              c.strokeStyle = '#1e293b'; c.lineWidth = Math.max(0.6, 0.012 * p0b.s); c.stroke();
+            }
+          }
+
+          // C) Continuous Checkered / Brick Calibration Wall (left side)
+          if (drawWall) {
+            const wallH = 1.12;
+            c.fillStyle = pal.shadow;
+            quadPoly(c, [proj(wallX - 0.10, 0, z0), proj(wallX - 0.10, 0, zz1), proj(wallX + 0.30, 0, zz1), proj(wallX + 0.30, 0, z0)]); c.fill();
+            const cols = 4, stepZ = 0.26;
+            const zStart = Math.floor(z0 / stepZ) * stepZ;
+            for (let wz = zStart; wz < zz1; wz += stepZ) {
+              const wa = Math.max(z0, wz), wb = Math.min(zz1, wz + stepZ);
+              if (wb <= wa + 0.002) continue;
+              const colIdx = Math.round(wz / stepZ);
+              for (let row = 0; row < cols; row++) {
+                const y0 = (row / cols) * wallH, y1 = ((row + 1) / cols) * wallH;
+                const isCheck = (row >= 2); // upper half: high-contrast black/white checks; lower half: brick
+                if (isCheck) {
+                  c.fillStyle = (row + colIdx) % 2 === 0 ? '#0f172a' : (pal.darkScene ? '#cbd5e1' : '#f8fafc');
+                } else {
+                  const brickShift = (row % 2) * (stepZ * 0.5);
+                  c.fillStyle = (Math.floor((wz + brickShift) / stepZ) % 2 === 0) ? '#9a3412' : '#b45309';
+                }
+                quadPoly(c, [proj(wallX, y0, wa), proj(wallX, y0, wb), proj(wallX, y1, wb), proj(wallX, y1, wa)]);
+                c.fill();
+                c.strokeStyle = isCheck ? 'rgba(15,23,42,0.45)' : 'rgba(241,245,249,0.55)';
+                c.lineWidth = Math.max(0.5, 0.008 * proj(wallX, y0, wa).s);
+                c.stroke();
+              }
+            }
+          }
+        });
+      }
+    }
+
     // 5. Hero Subject at real world (state.heroX, state.heroY, state.heroM), scaled around its base
     const heroScale = state.heroHeightM / HERO_BASE_HEIGHT_M;
     const heroAnchor = proj(state.heroX, state.heroY, state.heroM);
@@ -2347,77 +2425,6 @@
     const info = drawScenePass(ctx, w, h, dpr, opt, captureHits);
     const { fx, fy, fw, fh, nativeAsp, pal } = info;
 
-    // Optional Split-Field Diopter: render second focus pass & composite across clipped half-frame
-    if (state.splitDiopter) {
-      const diop = computeDiopterOptics();
-      const diopOpt = computeOptics({ ...state, focusM: diop.nearFocusM });
-      const pw = Math.max(1, Math.round(w * dpr)), ph = Math.max(1, Math.round(h * dpr));
-      if (diopPassCanvas.width !== pw || diopPassCanvas.height !== ph) {
-        diopPassCanvas.width = pw; diopPassCanvas.height = ph;
-      }
-      diopPassCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      diopPassCtx.clearRect(0, 0, w, h);
-      drawScenePass(diopPassCtx, w, h, dpr, diopOpt, false);
-
-      // Compute seam geometry inside the active frame
-      const posFrac = Math.max(0.18, Math.min(0.82, state.diopterPos / 100));
-      const pivotX = fx + fw * posFrac, pivotY = fy + fh * posFrac;
-      const isHoriz = state.diopterAngle === 'horiz';
-      const angleRad = isHoriz ? Math.PI / 2 : state.diopterAngle === 'diagL' ? 0.36 : state.diopterAngle === 'diagR' ? -0.36 : 0;
-      const big = Math.max(fw, fh) * 2.2;
-      const isRight = state.diopterSide === 'right';
-
-      ctx.save();
-      ctx.beginPath(); ctx.rect(fx, fy, fw, fh); ctx.clip();
-      ctx.save();
-      ctx.translate(pivotX, isHoriz ? pivotY : fy + fh / 2);
-      ctx.rotate(angleRad);
-      ctx.beginPath();
-      if (isRight) ctx.rect(0, -big, big, big * 2);
-      else ctx.rect(-big, -big, big, big * 2);
-      ctx.clip();
-      // Undo transform to paint offscreen pass in exact pixel alignment
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(diopPassCanvas, 0, 0);
-      ctx.restore();
-
-      // Authentic soft frosted glass seam line (shows where half-diopter edge cuts across frame)
-      ctx.save();
-      ctx.translate(pivotX, isHoriz ? pivotY : fy + fh / 2);
-      ctx.rotate(angleRad);
-      const seamW = Math.max(10, Math.min(20, fw * 0.018));
-      const sg = ctx.createLinearGradient(-seamW, 0, seamW, 0);
-      sg.addColorStop(0, 'rgba(255,255,255,0)');
-      sg.addColorStop(0.42, 'rgba(255,255,255,0.22)');
-      sg.addColorStop(0.50, 'rgba(255,255,255,0.48)');
-      sg.addColorStop(0.58, 'rgba(255,255,255,0.22)');
-      sg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = sg;
-      ctx.fillRect(-seamW, -big, seamW * 2, big * 2);
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-      ctx.setLineDash([5, 5]); ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(0, -big); ctx.lineTo(0, big); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-
-      // Dual-plane labels inside each half
-      ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
-      const dLbl = `DIOPTER +${diop.diopterD.toFixed(2)}D · ${fmtDist(diop.nearFocusM, true)}`;
-      const mLbl = `MAIN · ${fmtDist(state.focusM, true)}`;
-      const dw = ctx.measureText(dLbl).width + 12, mw = ctx.measureText(mLbl).width + 12;
-      const dLeftSide = !isRight;
-      const dx = dLeftSide ? fx + 10 : fx + fw - dw - 10;
-      const mx = dLeftSide ? fx + fw - mw - 10 : fx + 10;
-      const by = fy + (state.peaking ? 38 : 10);
-      ctx.fillStyle = 'rgba(0,0,0,0.74)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.roundRect(dx, by, dw, 21, 4); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#7dd3fc'; ctx.fillText(dLbl, dx + 6, by + 14.5);
-      ctx.fillStyle = 'rgba(0,0,0,0.74)'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.roundRect(mx, by, mw, 21, 4); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#f8fafc'; ctx.fillText(mLbl, mx + 6, by + 14.5);
-      ctx.restore();
-    }
-
     if (fy > 1) { ctx.fillStyle = 'rgba(0,0,0,0.74)'; ctx.fillRect(0, 0, w, fy); ctx.fillRect(0, fy + fh, w, h - (fy + fh)); }
     if (fx > 1) { ctx.fillStyle = 'rgba(0,0,0,0.74)'; ctx.fillRect(0, 0, fx, h); ctx.fillRect(fx + fw, 0, w - (fx + fw), h); }
     ctx.strokeStyle = pal.borderCol; ctx.lineWidth = 1; ctx.strokeRect(fx + 0.5, fy + 0.5, fw - 1, fh - 1);
@@ -2441,8 +2448,8 @@
     });
 
     const anaTag = state.anamorphic ? `  ${opt.squeeze.toFixed(1)}× ANA` : '';
-    const diopTag = state.splitDiopter ? `  SPLIT +${computeDiopterOptics().diopterD.toFixed(1)}D` : '';
-    const hud = `${opt.f}mm${anaTag}${diopTag}  ${fmtStop(opt.N)}  Focus ${fmtDist(state.focusM, true)}  DoF ${fmtDist(opt.dofM, true)}`;
+    const peekTag = Math.abs(state.camX) > 0.02 ? `  PEEK ${state.camX > 0 ? '+' : ''}${state.camX.toFixed(2)}m` : '';
+    const hud = `${opt.f}mm${anaTag}${peekTag}  ${fmtStop(opt.N)}  Focus ${fmtDist(state.focusM, true)}  DoF ${fmtDist(opt.dofM, true)}`;
     ctx.font = '600 12px ui-monospace, SFMono-Regular, monospace';
     const hw = ctx.measureText(hud).width + 14;
     ctx.fillStyle = pal.hudBg; ctx.beginPath(); ctx.roundRect(fx + 10, fy + fh - 30, hw, 22, 4); ctx.fill();
@@ -3301,7 +3308,7 @@
     document.getElementById('peakingOptions').classList.toggle('hidden', !state.peaking);
 
     // Subtle indicator in Base mode if any advanced optical tools are active behind the scenes
-    const advCount = (state.anamorphic ? 1 : 0) + (state.splitDiopter ? 1 : 0) + (state.peaking ? 1 : 0) + (state.lockFraming ? 1 : 0);
+    const advCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.lockFraming ? 1 : 0) + (Math.abs(state.camXTarget) > 0.01 ? 1 : 0);
     const badgeEl = document.getElementById('advActiveBadge');
     if (state.uiMode === 'base' && advCount > 0) {
       badgeEl.textContent = `${advCount} on`;
@@ -3310,52 +3317,10 @@
       badgeEl.classList.add('hidden');
     }
 
-    // Split-Field Diopter UI updates
-    document.getElementById('diopterOptions').classList.toggle('hidden', !state.splitDiopter);
-    if (state.splitDiopter) {
-      const d = computeDiopterOptics();
-      paintRangeFill(document.getElementById('diopterPosSlider'));
-      document.getElementById('diopterReadout').textContent = d.mainAlreadyCloser
-        ? `Main ≤ FG`
-        : `+${d.diopterD.toFixed(2)}D → ${fmtDist(d.nearFocusM, true)}`;
-    }
-
-    // Exposure / Light-Requirement Meter ("Depth = Budget") — shown only when toggled on inside Advanced
-    document.getElementById('exposureMeterStrip').classList.toggle('hidden', !state.showExpMeter);
-    if (state.showExpMeter) {
-      const exp = computeExposureDiff();
-      const stopSign = exp.stops > 0.05 ? '+' : exp.stops < -0.05 ? '−' : '';
-      document.getElementById('expStopsVal').textContent = `${stopSign}${Math.abs(exp.stops).toFixed(1)} stops`;
-      document.getElementById('expStopsVal').style.color = exp.stops >= 4 ? 'var(--t-bad)' : exp.stops >= 2 ? 'var(--t-warn)' : 'var(--t-good)';
-      document.getElementById('expMultVal').textContent = exp.mult >= 1.05
-        ? `${exp.mult >= 10 ? Math.round(exp.mult) : exp.mult.toFixed(1)}× more light`
-        : exp.mult <= 0.95
-          ? `${(1 / exp.mult) >= 10 ? Math.round(1 / exp.mult) : (1 / exp.mult).toFixed(1)}× less (ND)`
-          : '1.0× (base)';
-      document.getElementById('expIsoVal').textContent = `ISO ${exp.isoEq.toLocaleString()} eq.`;
-      document.getElementById('expWattsVal').textContent = exp.wattsEq >= 1000 ? `${(exp.wattsEq / 1000).toFixed(1)} kW eq.` : `${exp.wattsEq} W eq.`;
-      const clampedStops = Math.max(-3, Math.min(8, exp.stops));
-      const zeroPct = (3 / 11) * 100;
-      const fillEl = document.getElementById('expMeterFill');
-      const ariaEl = document.getElementById('expMeterAria');
-      ariaEl.setAttribute('aria-valuenow', exp.stops.toFixed(1));
-      if (clampedStops >= 0) {
-        fillEl.style.left = `${zeroPct}%`;
-        fillEl.style.width = `${(clampedStops / 11) * 100}%`;
-        fillEl.style.background = clampedStops >= 4 ? 'var(--t-bad)' : clampedStops >= 2 ? 'var(--t-warn)' : 'var(--t-good)';
-      } else {
-        const wPct = (Math.abs(clampedStops) / 11) * 100;
-        fillEl.style.left = `${zeroPct - wPct}%`;
-        fillEl.style.width = `${wPct}%`;
-        fillEl.style.background = 'var(--t-bar-front)';
-      }
-      const baseStr = fmtStop(exp.refN), curStr = fmtStop(exp.curN);
-      document.getElementById('expSummaryLine').textContent = exp.stops > 0.1
-        ? `Stopping down from ${baseStr} to ${curStr} costs ${exp.stops.toFixed(1)} stops — needing ~${exp.mult >= 10 ? Math.round(exp.mult) : exp.mult.toFixed(1)}× more lighting power (or raising ISO 800 → ${exp.isoEq.toLocaleString()}).`
-        : exp.stops < -0.1
-          ? `Opening up from ${baseStr} to ${curStr} gathers ${Math.abs(exp.stops).toFixed(1)} stops more light (~${(1 / exp.mult).toFixed(1)}× brighter — add ND filtration or lower ISO).`
-          : `Matches your ${baseStr} reference stop — baseline ISO 800 & 100 W relative lamp level.`;
-    }
+    // Parallax Peek button highlight sync
+    document.getElementById('peekLeftBtn').className = `px-2 py-0.5 rounded border text-xs ${state.camXTarget < -0.05 ? 'btn-active' : 'btn-idle'}`;
+    document.getElementById('peekCenterBtn').className = `px-2 py-0.5 rounded border text-xs ${Math.abs(state.camXTarget) <= 0.05 ? 'btn-active' : 'btn-idle'}`;
+    document.getElementById('peekRightBtn').className = `px-2 py-0.5 rounded border text-xs ${state.camXTarget > 0.05 ? 'btn-active' : 'btn-idle'}`;
 
     const isFocus = state.fdMode === 'focus';
     document.getElementById('fdModeFocus').className = `flex-1 py-1 transition-colors ${isFocus ? 'btn-active' : 'btn-idle'}`;
@@ -3450,13 +3415,7 @@
     document.getElementById('peakingStyleSelect').value = state.peakingStyle;
     document.getElementById('anaChk').checked = state.anamorphic;
     document.getElementById('anaSqueezeSelect').value = String(state.squeeze.toFixed(1));
-    document.getElementById('diopterChk').checked = state.splitDiopter;
-    document.getElementById('diopterPowerSelect').value = state.diopterPower;
-    document.getElementById('diopterSideSelect').value = state.diopterSide;
-    document.getElementById('diopterAngleSelect').value = state.diopterAngle;
-    document.getElementById('diopterPosSlider').value = state.diopterPos;
-    document.getElementById('expMeterChk').checked = state.showExpMeter;
-    document.getElementById('expRefSelect').value = state.expRefStop.toFixed(1);
+    document.getElementById('depthTargetSelect').value = state.depthTarget;
     document.getElementById('bladeSelect').value = String(state.blades);
     document.getElementById('aspectSelect').value = state.aspect;
     document.getElementById('cocModeSelect').value = state.cocMode;
@@ -3503,6 +3462,7 @@
     state.fgY = 0; state.heroY = 0; state.bgY = 0;
     state.lighting = p.lighting; state.fgType = p.fgType; state.subjectType = p.subjectType; state.bgType = p.bgType; state.infBg = p.infBg || 'sky'; state.hfPattern = p.hfPattern || 'all'; state.extras = p.extras;
     state.anamorphic = !!p.ana; state.squeeze = p.squeeze || 2.0;
+    state.camX = 0; state.camXTarget = 0;
     state.lockFraming = false; state.fdMode = 'focus'; state.selectedElement = 'hero'; state.activePreset = p.id;
     state.focusM = p.focus === 'hyperfocal' ? computeOptics().H_m : p.focus;
     deOverlapItems(true); syncControlsFromState(); renderAll();
@@ -3570,8 +3530,6 @@
     };
     document.getElementById('faqOpenBtn').addEventListener('click', () => toggleFaq(true));
     document.getElementById('anaLearnBtn').addEventListener('click', () => toggleFaq(true, 'cml-anamorphic'));
-    document.getElementById('diopterLearnBtn').addEventListener('click', () => toggleFaq(true, 'cml-split-diopter'));
-    document.getElementById('expLearnBtn').addEventListener('click', () => toggleFaq(true, 'cml-depth-budget'));
     document.getElementById('faqCloseBtn').addEventListener('click', () => toggleFaq(false));
     faqModal.addEventListener('click', (e) => { if (e.target === faqModal) toggleFaq(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !faqModal.classList.contains('hidden')) toggleFaq(false); });
@@ -3690,13 +3648,24 @@
     document.getElementById('extrasSelect').addEventListener('change', (e) => { state.extras = e.target.value; renderAll(); });
     document.getElementById('anaChk').addEventListener('change', (e) => { state.anamorphic = e.target.checked; state.activePreset = null; renderAll(); });
     document.getElementById('anaSqueezeSelect').addEventListener('change', (e) => { state.squeeze = parseFloat(e.target.value); state.activePreset = null; renderAll(); });
-    document.getElementById('diopterChk').addEventListener('change', (e) => { state.splitDiopter = e.target.checked; renderAll(); });
-    document.getElementById('diopterPowerSelect').addEventListener('change', (e) => { state.diopterPower = e.target.value; renderAll(); });
-    document.getElementById('diopterSideSelect').addEventListener('change', (e) => { state.diopterSide = e.target.value; renderAll(); });
-    document.getElementById('diopterAngleSelect').addEventListener('change', (e) => { state.diopterAngle = e.target.value; renderAll(); });
-    document.getElementById('diopterPosSlider').addEventListener('input', (e) => { state.diopterPos = parseInt(e.target.value, 10); renderAll(); });
-    document.getElementById('expMeterChk').addEventListener('change', (e) => { state.showExpMeter = e.target.checked; renderAll(); });
-    document.getElementById('expRefSelect').addEventListener('change', (e) => { state.expRefStop = parseFloat(e.target.value); renderAll(); });
+    document.getElementById('depthTargetSelect').addEventListener('change', (e) => { state.depthTarget = e.target.value; renderAll(); });
+    const peekCameraTo = (targetX, durationMs = 320) => {
+      if (state.camAnimId) cancelAnimationFrame(state.camAnimId);
+      state.camXTarget = targetX;
+      const startX = state.camX, t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / durationMs);
+        const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        state.camX = startX + (targetX - startX) * ease;
+        renderAll();
+        if (p < 1) state.camAnimId = requestAnimationFrame(step);
+        else { state.camX = targetX; state.camAnimId = null; }
+      };
+      state.camAnimId = requestAnimationFrame(step);
+    };
+    document.getElementById('peekLeftBtn').addEventListener('click', () => peekCameraTo(-0.42));
+    document.getElementById('peekCenterBtn').addEventListener('click', () => peekCameraTo(0));
+    document.getElementById('peekRightBtn').addEventListener('click', () => peekCameraTo(0.42));
     document.getElementById('peakingChk').addEventListener('change', (e) => { state.peaking = e.target.checked; renderAll(); });
     document.getElementById('peakingStyleSelect').addEventListener('change', (e) => { state.peakingStyle = e.target.value; renderAll(); });
     document.getElementById('bladeSelect').addEventListener('change', (e) => { state.blades = parseInt(e.target.value, 10); renderAll(); });
@@ -3793,7 +3762,7 @@
   // To add a new question, append an object to STUDY_QUESTIONS below:
   // {
   //   id: 'unique-slug',
-  //   topic: 'core' | 'sensors' | 'budget' | 'diffraction' | 'diopter' | 'anamorphic' | 'rack',
+  //   topic: 'core' | 'sensors' | 'diffraction' | 'anamorphic' | 'rack',
   //   difficulty: 'foundation' | 'intermediate' | 'advanced',
   //   type: 'mcq' | 'numeric' | 'live' | 'reflection',
   //   title: 'Short Heading',
@@ -3811,9 +3780,7 @@
     all: 'All Topics',
     core: 'Core DoF & Hyperfocal',
     sensors: 'Sensors & Crop',
-    budget: 'Aperture & Budget (CML)',
     diffraction: 'Diffraction & Charts',
-    diopter: 'Split Diopter (CML)',
     anamorphic: 'Anamorphic (CML)',
     rack: 'Rack Focus'
   };
@@ -3834,7 +3801,7 @@
       type: 'mcq',
       title: 'Front vs. Rear DoF Up Close',
       prompt: 'Load the close-up setup (FF, 50 mm, f/2.8, focus 1.2 m). Look at the Front / Rear DoF split readout. Roughly how is the sharp zone divided at close range?',
-      preset: { sensorId: 'ff', focalMm: 50, ap: 2.8, focusM: 1.2, heroM: 1.2, fgM: 0.85, bgM: 14, anamorphic: false, splitDiopter: false },
+      preset: { sensorId: 'ff', focalMm: 50, ap: 2.8, focusM: 1.2, heroM: 1.2, fgM: 0.85, bgM: 14, anamorphic: false },
       hint: 'Check the “Front / Rear” percentage readout directly below the 4 parameter sliders — the ⅓-in-front / ⅔-behind rule only holds at medium distances.',
       options: [
         'Nearly 50% in front / 50% behind',
@@ -3853,7 +3820,7 @@
       type: 'live',
       title: 'Dial In Shallow Portrait DoF',
       prompt: 'Starting from FF 50 mm focused at 2.0 m, adjust ONLY the aperture (f-stop) until the Total Depth of Field becomes 0.25 m or less, then click Check Live Setup.',
-      preset: { sensorId: 'ff', focalMm: 50, ap: 5.6, focusM: 2.0, heroM: 2.0, fgM: 1.2, bgM: 16, anamorphic: false, splitDiopter: false },
+      preset: { sensorId: 'ff', focalMm: 50, ap: 5.6, focusM: 2.0, heroM: 2.0, fgM: 1.2, bgM: 16, anamorphic: false },
       hint: 'Lower f-numbers (f/2.0, f/1.4) mean a wider physical entrance pupil, which shrinks Total DoF dramatically.',
       checkLiveFn: (opt) => {
         const ok = opt.dofM <= 0.25 && opt.sensor.id === 'ff' && Math.abs(opt.f - 50) < 1;
@@ -3871,7 +3838,7 @@
       type: 'numeric',
       title: 'The Hyperfocal Half-Distance Rule',
       prompt: 'Load FF 24 mm at f/8. Click the “H” focus button (Hyperfocal) so the horizon stays sharp. What is the resulting Near Limit in metres?',
-      preset: { sensorId: 'ff', focalMm: 24, ap: 8.0, focusM: 10.0, heroM: 3.0, fgM: 1.2, bgM: 22, anamorphic: false, splitDiopter: false },
+      preset: { sensorId: 'ff', focalMm: 24, ap: 8.0, focusM: 10.0, heroM: 3.0, fgM: 1.2, bgM: 22, anamorphic: false },
       hint: 'Once focused at H, everything from roughly H ÷ 2 to infinity (∞) looks acceptably sharp. Check the “Near Limit” readout below the sliders.',
       unit: 'm',
       tolerance: 0.15,
@@ -3887,7 +3854,7 @@
       type: 'reflection',
       title: 'Rack Focus vs. Cutting',
       prompt: 'Load the Rack Focus setup, then open Scene Distances & Rack Focus and press the ⇄ Pull button to shift focus smoothly between FG (1.2 m) and Subject (3.6 m). Describe one dramatic moment where pulling focus works better than cutting to a new shot.',
-      preset: { sensorId: 's35', focalMm: 75, ap: 2.0, focusM: 1.2, heroM: 3.6, fgM: 1.2, bgM: 18, subjectType: 'female', fgType: 'lantern', anamorphic: false, splitDiopter: false },
+      preset: { sensorId: 's35', focalMm: 75, ap: 2.0, focusM: 1.2, heroM: 3.6, fgM: 1.2, bgM: 18, subjectType: 'female', fgType: 'lantern', anamorphic: false },
       hint: 'Think about keeping both characters/objects connected in the same continuous space and timing a reveal.',
       modelAnswer: 'A rack focus preserves continuous time and spatial tension in a single shot — e.g., holding focus on a prop in the foreground while a character enters blurred behind it, then revealing the character’s reaction without breaking rhythm via a cut.',
       faqSection: 'faq-purpose'
@@ -3901,7 +3868,7 @@
       type: 'live',
       title: 'Matching Horizontal Framing Across Sensors',
       prompt: 'With Full Frame 50 mm f/2.8 pinned as Reference A, switch the Sensor Size to Super 35 (4-Perf). Adjust Focal Length until the horizontal Field of View (hFOV) matches Reference A within ±2.5°.',
-      preset: { sensorId: 's35', focalMm: 50, ap: 2.8, focusM: 2.5, heroM: 2.5, fgM: 1.2, bgM: 16, pinA: { sensorId: 'ff', focalMm: 50, apIdx: APERTURES.indexOf(2.8), focusM: 2.5 }, anamorphic: false, splitDiopter: false },
+      preset: { sensorId: 's35', focalMm: 50, ap: 2.8, focusM: 2.5, heroM: 2.5, fgM: 1.2, bgM: 16, pinA: { sensorId: 'ff', focalMm: 50, apIdx: APERTURES.indexOf(2.8), focusM: 2.5 }, anamorphic: false },
       hint: 'Super 35 is narrower than Full Frame (crop ≈ 1.44×). You need a wider (shorter) focal length — roughly 50 ÷ 1.44 — to capture the same horizontal angle.',
       checkLiveFn: (opt) => {
         const refOpt = computeOptics({ ...state, sensorId: 'ff', focalMm: 50, apIdx: nearestApertureIdx(2.8) });
@@ -3915,29 +3882,13 @@
       faqSection: 'faq-fov'
     },
     {
-      id: 'budget-f8-multiplier',
-      topic: 'budget',
-      difficulty: 'intermediate',
-      type: 'numeric',
-      title: '“Depth = Budget”: Lighting at f/8',
-      prompt: 'Turn on the Light Meter (set base reference to f/2.8). Stop down from f/2.8 to f/8. How many TIMES more light (lamp power multiplier) do you need to maintain the same exposure?',
-      preset: { sensorId: 'ff', focalMm: 35, ap: 8.0, focusM: 2.0, heroM: 2.0, fgM: 1.2, bgM: 16, showExpMeter: true, expRefStop: 2.8, anamorphic: false, splitDiopter: false },
-      hint: 'Each full stop closed down doubles the required light: f/2.8 → f/4 (2×) → f/5.6 (4×) → f/8 (?). Formula: (N ÷ N_base)².',
-      unit: '×',
-      tolerance: 0.4,
-      expectedFn: () => Math.pow(8.0 / 2.8, 2),
-      liveValueFn: () => +computeExposureDiff().mult.toFixed(1),
-      modelAnswer: '(8 ÷ 2.8)² ≈ 8.16× (~8× more light, or +3 stops). Equivalently, you would have to raise ISO 800 → ~ISO 6,400, demonstrating the CML rule that “Depth = Budget.”',
-      faqSection: 'cml-depth-budget'
-    },
-    {
       id: 'diffraction-trigger',
       topic: 'diffraction',
       difficulty: 'intermediate',
       type: 'live',
       title: 'Spot the Diffraction Limit',
       prompt: 'On Micro Four Thirds (25 mm) with the Siemens Star & Line-Pair targets visible, stop down until the yellow/red Diffraction limit banner activates (Airy disc diameter exceeds CoC).',
-      preset: { sensorId: 'mft', focalMm: 25, ap: 4.0, focusM: 2.8, heroM: 2.8, fgM: 1.2, bgM: 14, subjectType: 'chart', bgType: 'linepair', hfPattern: 'lines', anamorphic: false, splitDiopter: false },
+      preset: { sensorId: 'mft', focalMm: 25, ap: 4.0, focusM: 2.8, heroM: 2.8, fgM: 1.2, bgM: 14, subjectType: 'chart', bgType: 'linepair', hfPattern: 'lines', anamorphic: false },
       hint: 'Smaller sensors have smaller CoC limits (~14.4 µm on MFT). Stop down toward f/11–f/22 and watch the Airy disc (µm) readout inside the Aperture card.',
       checkLiveFn: (opt) => {
         if (opt.diffractionLimited) return { ok: true, msg: `Triggered at f/${opt.N}! Airy disc (${(opt.airyMm * 1000).toFixed(1)} µm) exceeds CoC (${(opt.c * 1000).toFixed(1)} µm). Watch fine line pairs soften.` };
@@ -3953,7 +3904,7 @@
       type: 'mcq',
       title: 'Anamorphic Equivalent Framing',
       prompt: 'You switch from a spherical lens to a 50 mm 2.0× Anamorphic lens on the same sensor. Which statement accurately describes its horizontal Field of View and vertical Depth of Field?',
-      preset: { sensorId: 's35', focalMm: 50, ap: 2.0, focusM: 3.0, heroM: 3.0, fgM: 1.3, bgM: 18, anamorphic: true, squeeze: 2.0, splitDiopter: false },
+      preset: { sensorId: 's35', focalMm: 50, ap: 2.0, focusM: 3.0, heroM: 3.0, fgM: 1.3, bgM: 18, anamorphic: true, squeeze: 2.0 },
       hint: 'Toggle Anamorphic on/off and check the Focal Length readout: “H equiv. = f ÷ S” while vertical DoF stays at f.',
       options: [
         'Horizontal width ≈ 25 mm spherical; vertical DoF matches 50 mm spherical',
@@ -3966,47 +3917,7 @@
       faqSection: 'cml-anamorphic'
     },
 
-    // ---- ADVANCED (4) ----
-    {
-      id: 'budget-deep-focus-cml',
-      topic: 'budget',
-      difficulty: 'advanced',
-      type: 'reflection',
-      title: 'CML Debate: Why Deep Focus Disappeared',
-      prompt: 'Set the Light Meter base to f/2.8 and stop down to f/16 (+5 stops, ~32× more light). Based on the CML “Dearth of Deep Focus” thread (Math & FAQ §10), explain two real-world production reasons why modern narrative cinematography rarely shoots deep focus at f/16.',
-      preset: { sensorId: 'ff', focalMm: 35, ap: 16.0, focusM: 2.5, heroM: 2.5, fgM: 1.2, bgM: 18, showExpMeter: true, expRefStop: 2.8, anamorphic: false, splitDiopter: false },
-      hint: 'Consider lamp power/generators on real locations, early slow colour stocks, and how colour backgrounds compete with actors’ faces compared to black-and-white.',
-      modelAnswer: 'CML contributors noted: (1) “Depth = Budget” — hitting f/16 demands ~32× more light than f/2.8, impractical on real locations without massive generators; (2) colour images separate poorly when bright sharp backgrounds distract from faces, unlike high-contrast B&W; and (3) many classic “deep-focus” films actually shot near f/2.8 using wider framing rather than tight close-ups.',
-      faqSection: 'cml-depth-budget'
-    },
-    {
-      id: 'diopter-auto-power',
-      topic: 'diopter',
-      difficulty: 'advanced',
-      type: 'numeric',
-      title: 'Calculating Split-Diopter Power (+D)',
-      prompt: 'Load the dual-plane setup (main focus on Subject at 3.5 m, FG clapper at 1.2 m). Enable Split Diopter with Power set to “Auto (FG)”. What diopter strength (in +D) keeps both the 1.2 m FG prop and the 3.5 m subject sharp?',
-      preset: { sensorId: 'ff', focalMm: 50, ap: 2.8, focusM: 3.5, heroM: 3.5, fgM: 1.2, bgM: 16, splitDiopter: true, diopterPower: 'auto', anamorphic: false },
-      hint: 'Use the thin-lens diopter rule: D = (1 ÷ s_FG) − (1 ÷ s_main), or read the live +D value beside the Split Diopter controls.',
-      unit: 'D',
-      tolerance: 0.08,
-      expectedFn: () => (1 / 1.2) - (1 / 3.5),
-      liveValueFn: () => +computeDiopterOptics().diopterD.toFixed(2),
-      modelAnswer: 'D = (1 ÷ 1.2) − (1 ÷ 3.5) = 0.833 − 0.286 ≈ +0.55 D. In practice, a camera assistant would reach for a +0.5 D split diopter and fine-tune the FG distance or stop down slightly to absorb the difference.',
-      faqSection: 'cml-split-diopter'
-    },
-    {
-      id: 'diopter-seam-craft',
-      topic: 'diopter',
-      difficulty: 'advanced',
-      type: 'reflection',
-      title: 'CML Debate: Hiding the Split-Diopter Seam',
-      prompt: 'Enable Split Diopter, drag the Seam slider, and test Vertical vs. Diagonal angles. Why would a cinematographer choose a split diopter over stopping down to f/16 — and how do you hide the soft transition line on set?',
-      preset: { sensorId: 's35', focalMm: 50, ap: 2.8, focusM: 4.0, heroM: 4.0, fgM: 1.2, bgM: 18, splitDiopter: true, diopterPower: 'auto', anamorphic: false },
-      hint: 'Think about the lighting budget saved and the architectural trick Gordon Willis famously used in All the President’s Men.',
-      modelAnswer: 'A split diopter delivers simultaneous near and far focus at wide stops (e.g. f/2.8), saving huge lighting power and avoiding diffraction. Cinematographers hide the blurred glass seam along natural vertical/diagonal edges (doorframes, pillars, dark gaps) — or, like Gordon Willis on All the President’s Men, mount geared split diopters and rack them out of frame during a dolly move.',
-      faqSection: 'cml-split-diopter'
-    },
+    // ---- ADVANCED (1 — ready to expand!) ----
     {
       id: 'anamorphic-mumps-vfx',
       topic: 'anamorphic',
@@ -4014,7 +3925,7 @@
       type: 'reflection',
       title: 'CML Debate: Why Anamorphic “Feels” Shallower & VFX Blur',
       prompt: 'Switch Anamorphic 2.0× on with the Night Sky & Stars backdrop (∞) and inspect out-of-focus star shapes. Explain (a) why cinematographers experience shallower DoF with anamorphic lenses even though vertical DoF equals spherical f, and (b) what “ellipses of confusion” require during VFX compositing.',
-      preset: { sensorId: 's35', focalMm: 50, ap: 2.0, focusM: 2.8, heroM: 2.8, fgM: 1.2, bgM: 18, lighting: 'twilight', infBg: 'stars', anamorphic: true, squeeze: 2.0, splitDiopter: false },
+      preset: { sensorId: 's35', focalMm: 50, ap: 2.0, focusM: 2.8, heroM: 2.8, fgM: 1.2, bgM: 18, lighting: 'twilight', infBg: 'stars', anamorphic: true, squeeze: 2.0 },
       hint: 'Compare what focal length gives the horizontal width of a 25 mm spherical lens, and notice the 2:1 vertical stretch on out-of-focus pinpoint lights.',
       modelAnswer: '(a) Because 2× anamorphic captures double the horizontal width, DPs step up to longer focal lengths (e.g., 50 mm instead of 25 mm, or 180 mm instead of 100 mm for close-ups) to fill the frame — that longer focal length is what narrows DoF. (b) Out-of-focus highlights stretch vertically into 2:1 “ellipses of confusion” on screen (4× on the squeezed negative). CG/VFX elements look noticeably fake if composited with ordinary circular defocus.',
       faqSection: 'cml-anamorphic'
@@ -4115,10 +4026,6 @@
       if (p.hfPattern) state.hfPattern = p.hfPattern;
       if (typeof p.anamorphic === 'boolean') state.anamorphic = p.anamorphic;
       if (typeof p.squeeze === 'number') state.squeeze = p.squeeze;
-      if (typeof p.splitDiopter === 'boolean') state.splitDiopter = p.splitDiopter;
-      if (p.diopterPower) state.diopterPower = p.diopterPower;
-      if (typeof p.showExpMeter === 'boolean') state.showExpMeter = p.showExpMeter;
-      if (typeof p.expRefStop === 'number') state.expRefStop = p.expRefStop;
       if (p.pinA) state.snapshotA = { ...state, ...p.pinA };
       state.fgY = 0; state.heroY = 0; state.bgY = 0;
       state.fdMode = 'focus';
