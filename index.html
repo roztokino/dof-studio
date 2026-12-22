@@ -31,48 +31,8 @@
 
     /* =====================================================
        SELF-CONTAINED ACCESSIBLE THEMES (works 100% standalone!)
-       VGA (Default · WCAG 2.2 AAA), Dyslexia (BDA cream), Light
+       Dyslexia-Friendly (Default · BDA cream), VGA (WCAG 2.2 AAA)
        ===================================================== */
-    body[data-ui-theme="light"] {
-      --t-bg: #f1f5f9;
-      --t-card: #ffffff;
-      --t-sub: #f8fafc;
-      --t-fg: #0f172a;
-      --t-muted: #475569;
-      --t-border: #cbd5e1;
-      --t-border-strong: #64748b;
-      --t-accent: #2563eb;
-      --t-accent-hover: #1d4ed8;
-      --t-accent-fg: #ffffff;
-      --t-target: #0284c7;
-      --t-target-border: #0369a1;
-      --t-target-fg: #ffffff;
-      --t-btn-bg: #ffffff;
-      --t-btn-fg: #0f172a;
-      --t-btn-border: #94a3b8;
-      --t-btn-hover: #e2e8f0;
-      --t-track: #cbd5e1;
-      --t-track-fill: #2563eb;
-      --t-thumb-bg: #2563eb;
-      --t-thumb-ring: #ffffff;
-      --t-select-bg: #ffffff;
-      --t-select-fg: #0f172a;
-      --t-pop-bg: #ffffff;
-      --t-pop-fg: #0f172a;
-      --t-pop-plain: #334155;
-      --t-pop-border: #475569;
-      --t-pop-formula-bg: #f1f5f9;
-      --t-pop-formula-fg: #0f172a;
-      --t-pop-live: #1d4ed8;
-      --t-good: #047857;
-      --t-warn: #b45309;
-      --t-bad: #b91c1c;
-      --t-bar-front: #2563eb;
-      --t-bar-rear: #059669;
-      --t-focus-ring: #1d4ed8;
-      background-color: var(--t-bg);
-      color: var(--t-fg);
-    }
 
     body[data-ui-theme="vga"] {
       /* Near-black surfaces prevent pure-black halation while keeping >15:1 AAA contrast */
@@ -195,7 +155,6 @@
     body[data-ui-theme] .divide-\[var\(--card-border\)\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--t-border) !important; }
 
     /* Highlight values / accent icons */
-    body[data-ui-theme="light"] .text-\[\#2563eb\] { color: #2563eb !important; }
     body[data-ui-theme="dyslexia"] .text-\[\#2563eb\] { color: #1e40af !important; }
     body[data-ui-theme="vga"] .text-\[\#2563eb\] { color: #ffff66 !important; }
     body[data-ui-theme="vga"] h1,
@@ -293,7 +252,6 @@
       border-bottom: 2.5px solid var(--t-accent) !important;
       font-weight: 700;
     }
-    body[data-ui-theme="light"] .tab-active { color: #0f172a !important; }
     .tab-idle { color: var(--t-muted); border-bottom: 2.5px solid transparent; }
     .tab-idle:hover { color: var(--t-fg); }
 
@@ -392,8 +350,6 @@
     body[data-ui-theme="vga"] #splitRearBar { background: #ffff66 !important; }
     body[data-ui-theme="dyslexia"] #splitFrontBar { background: #1e40af !important; }
     body[data-ui-theme="dyslexia"] #splitRearBar { background: #b45309 !important; }
-    body[data-ui-theme="light"] #splitFrontBar { background: #2563eb !important; }
-    body[data-ui-theme="light"] #splitRearBar { background: #059669 !important; }
     body[data-ui-theme="vga"] #statusBanner { border-color: #ffff66 !important; color: #ffff66 !important; background: #0a140a !important; }
     body[data-ui-theme="dyslexia"] #statusBanner { border-color: #8f4800 !important; color: #8f4800 !important; background: #f3e8cf !important; }
 
@@ -597,10 +553,9 @@
           </div>
           <span id="advActiveBadge" class="hidden px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
         </div>
-        <!-- Theme Switcher: Dyslexia (Default · BDA) | Light | VGA (WCAG AAA) -->
+        <!-- Theme Switcher: Dyslexia-Friendly (Default · BDA) | VGA (WCAG AAA) -->
         <div class="btn-seg-wrap text-xs" role="group" aria-label="Colour theme">
-          <button id="themeDyslexiaBtn" class="px-2.5 py-1 transition-colors btn-active" data-term="themeToggle" tabindex="0">Dyslexia</button>
-          <button id="themeLightBtn" class="px-2.5 py-1 transition-colors btn-idle" data-term="themeToggle" tabindex="0">Light</button>
+          <button id="themeDyslexiaBtn" class="px-2.5 py-1 transition-colors btn-active" data-term="themeToggle" tabindex="0">Dyslexia-Friendly</button>
           <button id="themeVgaBtn" class="px-2.5 py-1 transition-colors btn-idle" data-term="themeToggle" tabindex="0">VGA</button>
         </div>
         <button id="faqOpenBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle flex items-center gap-1.5 transition-colors font-semibold" aria-haspopup="dialog" aria-controls="faqModal" tabindex="0">
@@ -869,13 +824,19 @@
 
       <!-- Scene Elements & Actions Bar (Advanced Mode Only) -->
       <div class="px-3.5 py-2.5 border-b border-[var(--card-border)] space-y-2 adv-only">
-        <!-- Clearly Labelled Example Presets Row -->
-        <div class="space-y-1 pb-2 border-b border-[var(--card-border)]">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-semibold text-[var(--muted-foreground)] whitespace-nowrap mr-1" data-term="presets" tabindex="0">Example Presets:</span>
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-[200px]" id="presetStrip"></div>
+        <!-- Collapsible Example Presets (collapsed by default to declutter Advanced view) -->
+        <div class="pb-1.5 border-b border-[var(--card-border)]">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="presetToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="presetBody" data-term="presets" tabindex="0">
+              <span id="presetCaret" aria-hidden="true">▸</span>
+              <span>Example Presets</span>
+            </button>
+            <span id="presetActiveLabel" class="hidden px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
           </div>
-          <p id="presetLessonNote" class="hidden text-xs text-[var(--muted-foreground)] leading-snug"></p>
+          <div id="presetBody" class="hidden space-y-1.5 pt-2">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-[200px]" id="presetStrip"></div>
+            <p id="presetLessonNote" class="hidden text-xs text-[var(--muted-foreground)] leading-snug"></p>
+          </div>
         </div>
         <div class="flex flex-wrap items-end justify-between gap-2.5">
           <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 flex-1 min-w-[260px]">
@@ -1661,7 +1622,7 @@
     compareA: { title: 'Compare (Set A)', plain: 'Saves current setup as Reference A so you can tweak one variable and inspect side-by-side metrics + amber ghost overlays on Stage & Sensor Sizes.', formula: 'Isolates cause & effect across formats/lenses.', live: () => state.snapshotA ? `A: ${getSensor(state.snapshotA.sensorId).short} ${state.snapshotA.focalMm}mm f/${APERTURES[state.snapshotA.apIdx]}` : 'Click to pin current setup' },
     presets: { title: 'Example Presets (Teaching Scenarios)', plain: 'One-click starting-point setups — not browser history or saved tabs. Picking one loads a matched sensor, lens, lighting mood, and test targets to illustrate a specific concept right away. Tweak any slider and the preset clears automatically.', formula: '8 curated setups for classroom exploration.', live: () => { const p = PRESETS.find(x => x.id === state.activePreset); return p ? `Active: ${p.label}` : 'Custom setup (no preset active)'; } },
     hintsHelp: { title: 'Glossary Hints Toggle', plain: 'Hide popovers during classroom quizzes, or keep them On while learning.', formula: 'Hover (desktop) · Tap (mobile) · Esc (close)', live: () => state.hintsOn ? 'ON' : 'OFF' },
-    themeToggle: { title: 'Colour Scheme (Dyslexia / Light / VGA)', plain: 'Dyslexia (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. Light keeps the classic bright studio look. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'dyslexia' ? 'Active: Dyslexia-Friendly (BDA)' : state.uiTheme === 'light' ? 'Active: Light Studio' : 'Active: VGA High-Contrast (AAA)' },
+    themeToggle: { title: 'Colour Scheme (Dyslexia-Friendly / VGA)', plain: 'Dyslexia-Friendly (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'vga' ? 'Active: VGA High-Contrast (AAA)' : 'Active: Dyslexia-Friendly (BDA)' },
     depthTarget: { title: 'Symmetrical Depth Target', plain: 'Adds matched receding cues on BOTH sides of the asphalt — a picket fence, low checkered wall, or equally spaced row of trees — stretching through the focus plane so depth-of-field falloff and perspective compression are unmistakable.', formula: 'Placed symmetrically along x = ±1.98 m (trees ±2.55 m).', live: () => state.depthTarget === 'off' ? 'Off' : `Active: ${state.depthTarget}` },
     parallaxPeek: { title: 'Camera Dolly (4-Way Movement)', plain: 'Moves the virtual camera left/right (±0.42 m) or up/down (±0.38 m pedestal height) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving a true 3D depth cue. Click an active arrow again or ● to re-center.', formula: 'Shift ∝ (x − camX) ÷ z and (y − eyeHeight) ÷ z', live: () => (Math.abs(state.camX) < 0.02 && Math.abs(state.camY) < 0.02) ? 'Centered (0.00 m, 0.00 m)' : `X ${state.camX >= 0 ? '+' : ''}${state.camX.toFixed(2)} m · Y ${state.camY >= 0 ? '+' : ''}${state.camY.toFixed(2)} m` },
     uiMode: { title: 'Base / Advanced / Study Mode', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks presets, receding depth targets, Camera Dolly, test charts, Anamorphic, Peaking, and Hero Height. Study opens the Study Guide and Practice questions alongside all controls so you can read, test live setups, and save a printable PDF.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study (Guide & Practice)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
@@ -4465,11 +4426,20 @@
     else banner.className = 'hidden';
 
     const pNote = document.getElementById('presetLessonNote');
+    const pBadge = document.getElementById('presetActiveLabel');
     if (state.activePreset) {
       const p = PRESETS.find(x => x.id === state.activePreset);
-      if (p) { pNote.textContent = p.lesson; pNote.classList.remove('hidden'); }
-      else pNote.classList.add('hidden');
-    } else pNote.classList.add('hidden');
+      if (p) {
+        pNote.textContent = p.lesson; pNote.classList.remove('hidden');
+        if (pBadge) { pBadge.textContent = p.label; pBadge.classList.remove('hidden'); }
+      } else {
+        pNote.classList.add('hidden');
+        if (pBadge) pBadge.classList.add('hidden');
+      }
+    } else {
+      pNote.classList.add('hidden');
+      if (pBadge) pBadge.classList.add('hidden');
+    }
 
     const rackPairMap = {
       'fg-hero': [['FG', state.fgM], ['Subj', state.heroM]],
@@ -4600,19 +4570,29 @@
     document.getElementById('modeStudyBtn').addEventListener('click', () => applyUiMode('study'));
 
     const applyUiTheme = (theme, save = true) => {
-      state.uiTheme = (theme === 'light' || theme === 'vga') ? theme : 'dyslexia';
+      state.uiTheme = theme === 'vga' ? 'vga' : 'dyslexia';
       document.body.setAttribute('data-ui-theme', state.uiTheme);
       const tc = document.getElementById('metaThemeColor');
-      if (tc) tc.setAttribute('content', state.uiTheme === 'vga' ? '#030603' : state.uiTheme === 'light' ? '#f1f5f9' : '#faf2de');
+      if (tc) tc.setAttribute('content', state.uiTheme === 'vga' ? '#030603' : '#faf2de');
       document.getElementById('themeDyslexiaBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'dyslexia' ? 'btn-active' : 'btn-idle'}`;
-      document.getElementById('themeLightBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'light' ? 'btn-active' : 'btn-idle'}`;
       document.getElementById('themeVgaBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'vga' ? 'btn-active' : 'btn-idle'}`;
       if (save) { try { localStorage.setItem('dof_ui_theme', state.uiTheme); } catch {} }
       renderAll();
     };
     document.getElementById('themeDyslexiaBtn').addEventListener('click', () => applyUiTheme('dyslexia'));
-    document.getElementById('themeLightBtn').addEventListener('click', () => applyUiTheme('light'));
     document.getElementById('themeVgaBtn').addEventListener('click', () => applyUiTheme('vga'));
+
+    // Collapsible Example Presets (starts collapsed by default)
+    const presetToggleBtn = document.getElementById('presetToggleBtn');
+    const presetBody = document.getElementById('presetBody');
+    const presetCaret = document.getElementById('presetCaret');
+    if (presetToggleBtn && presetBody) {
+      presetToggleBtn.addEventListener('click', () => {
+        const isOpen = presetBody.classList.toggle('hidden') === false;
+        presetToggleBtn.setAttribute('aria-expanded', String(isOpen));
+        if (presetCaret) presetCaret.textContent = isOpen ? '▾' : '▸';
+      });
+    }
 
     // Math & FAQ modal open/close handlers
     const faqModal = document.getElementById('faqModal');
