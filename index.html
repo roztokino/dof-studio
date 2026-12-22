@@ -779,14 +779,20 @@
             </div>
 
 
-            <!-- 4-Way Parallax Peek (left / up / down / right camera shift) -->
-            <div class="inline-flex items-center gap-1 px-2 py-1 rounded-md surface-sub" role="group" aria-label="4-way parallax peek camera shift">
-              <span class="font-medium whitespace-nowrap mr-0.5" data-term="parallaxPeek" tabindex="0">Peek</span>
-              <button id="peekLeftBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Shift camera left">←</button>
-              <button id="peekUpBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Shift camera up (raise pedestal)">↑</button>
-              <button id="peekCenterBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-active" title="Center camera">●</button>
-              <button id="peekDownBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Shift camera down (lower pedestal)">↓</button>
-              <button id="peekRightBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Shift camera right">→</button>
+            <!-- 4-Way Camera Dolly (left / right / up / down cross pad) -->
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md surface-sub" role="group" aria-label="Camera Dolly 4-way movement">
+              <span class="font-medium whitespace-nowrap" data-term="parallaxPeek" tabindex="0">Camera Dolly</span>
+              <div class="grid grid-cols-3 gap-0.5 items-center justify-items-center">
+                <span></span>
+                <button id="peekUpBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera up (raise pedestal)" aria-label="Move camera up">↑</button>
+                <span></span>
+                <button id="peekLeftBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera left" aria-label="Move camera left">←</button>
+                <button id="peekCenterBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-active" title="Center camera" aria-label="Center camera">●</button>
+                <button id="peekRightBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera right" aria-label="Move camera right">→</button>
+                <span></span>
+                <button id="peekDownBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera down (lower pedestal)" aria-label="Move camera down">↓</button>
+                <span></span>
+              </div>
             </div>
 
             <select id="aspectSelect" class="rounded-md px-2 py-1 text-xs" title="Frame Guides">
@@ -1445,8 +1451,8 @@
     hintsHelp: { title: 'Glossary Hints Toggle', plain: 'Hide popovers during classroom quizzes, or keep them On while learning.', formula: 'Hover (desktop) · Tap (mobile) · Esc (close)', live: () => state.hintsOn ? 'ON' : 'OFF' },
     themeToggle: { title: 'Colour Scheme (Dyslexia / Light / VGA)', plain: 'Dyslexia (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. Light keeps the classic bright studio look. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'dyslexia' ? 'Active: Dyslexia-Friendly (BDA)' : state.uiTheme === 'light' ? 'Active: Light Studio' : 'Active: VGA High-Contrast (AAA)' },
     depthTarget: { title: 'Symmetrical Depth Target', plain: 'Adds matched receding cues on BOTH sides of the asphalt — a picket fence, low checkered wall, or equally spaced row of trees — stretching through the focus plane so depth-of-field falloff and perspective compression are unmistakable.', formula: 'Placed symmetrically along x = ±1.98 m (trees ±2.55 m).', live: () => state.depthTarget === 'off' ? 'Off' : `Active: ${state.depthTarget}` },
-    parallaxPeek: { title: '4-Way Motion Parallax Peek (← ↑ ● ↓ →)', plain: 'Shifts the virtual camera left/right (±0.42 m) or up/down (±0.38 m pedestal height) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving a true 3D depth cue. Click an active arrow again or ● to re-center.', formula: 'Shift ∝ (x − camX) ÷ z and (y − eyeHeight) ÷ z', live: () => (Math.abs(state.camX) < 0.02 && Math.abs(state.camY) < 0.02) ? 'Centered (0.00 m, 0.00 m)' : `X ${state.camX >= 0 ? '+' : ''}${state.camX.toFixed(2)} m · Y ${state.camY >= 0 ? '+' : ''}${state.camY.toFixed(2)} m` },
-    uiMode: { title: 'Base / Advanced / Study Mode', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks presets, receding depth targets, parallax peek, test charts, Anamorphic, Peaking, and Hero Height. Study opens the self-guided worksheet & challenge generator alongside all controls so you can learn by doing and export a printable PDF.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Worksheet (self-guided)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
+    parallaxPeek: { title: 'Camera Dolly (4-Way Movement)', plain: 'Moves the virtual camera left/right (±0.42 m) or up/down (±0.38 m pedestal height) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving a true 3D depth cue. Click an active arrow again or ● to re-center.', formula: 'Shift ∝ (x − camX) ÷ z and (y − eyeHeight) ÷ z', live: () => (Math.abs(state.camX) < 0.02 && Math.abs(state.camY) < 0.02) ? 'Centered (0.00 m, 0.00 m)' : `X ${state.camX >= 0 ? '+' : ''}${state.camX.toFixed(2)} m · Y ${state.camY >= 0 ? '+' : ''}${state.camY.toFixed(2)} m` },
+    uiMode: { title: 'Base / Advanced / Study Mode', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks presets, receding depth targets, Camera Dolly, test charts, Anamorphic, Peaking, and Hero Height. Study opens the self-guided worksheet & challenge generator alongside all controls so you can learn by doing and export a printable PDF.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Worksheet (self-guided)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
   };
 
   // =========================================================
@@ -4202,13 +4208,14 @@
       badgeEl.classList.add('hidden');
     }
 
-    // 4-Way Parallax Peek button highlight sync
+    // 4-Way Camera Dolly button highlight sync
     const isCentered = Math.abs(state.camXTarget) <= 0.05 && Math.abs(state.camYTarget) <= 0.05;
-    document.getElementById('peekLeftBtn').className = `px-2 py-0.5 rounded border text-xs ${state.camXTarget < -0.05 ? 'btn-active' : 'btn-idle'}`;
-    document.getElementById('peekUpBtn').className = `px-2 py-0.5 rounded border text-xs ${state.camYTarget > 0.05 ? 'btn-active' : 'btn-idle'}`;
-    document.getElementById('peekCenterBtn').className = `px-2 py-0.5 rounded border text-xs ${isCentered ? 'btn-active' : 'btn-idle'}`;
-    document.getElementById('peekDownBtn').className = `px-2 py-0.5 rounded border text-xs ${state.camYTarget < -0.05 ? 'btn-active' : 'btn-idle'}`;
-    document.getElementById('peekRightBtn').className = `px-2 py-0.5 rounded border text-xs ${state.camXTarget > 0.05 ? 'btn-active' : 'btn-idle'}`;
+    const dollyBtnBase = 'w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none';
+    document.getElementById('peekLeftBtn').className = `${dollyBtnBase} ${state.camXTarget < -0.05 ? 'btn-active' : 'btn-idle'}`;
+    document.getElementById('peekUpBtn').className = `${dollyBtnBase} ${state.camYTarget > 0.05 ? 'btn-active' : 'btn-idle'}`;
+    document.getElementById('peekCenterBtn').className = `${dollyBtnBase} ${isCentered ? 'btn-active' : 'btn-idle'}`;
+    document.getElementById('peekDownBtn').className = `${dollyBtnBase} ${state.camYTarget < -0.05 ? 'btn-active' : 'btn-idle'}`;
+    document.getElementById('peekRightBtn').className = `${dollyBtnBase} ${state.camXTarget > 0.05 ? 'btn-active' : 'btn-idle'}`;
 
     const isFocus = state.fdMode === 'focus';
     document.getElementById('fdModeFocus').className = `flex-1 py-1 transition-colors ${isFocus ? 'btn-active' : 'btn-idle'}`;
