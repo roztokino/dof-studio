@@ -2369,7 +2369,7 @@
 
     // 4a. City Avenue Environment (driven solely by infBg === 'avenue')
     if (isPhotoAvenue) {
-      drawList.push({ z: 95, draw: (c) => {
+      drawList.push({ z: 95, directBokeh: true, draw: (c) => {
         const refTan = Math.tan((54.4 * Math.PI) / 360);
         const curTan = Math.max(0.08, Math.tan((opt.hFOV * Math.PI) / 360));
         const fovZoom = Math.max(0.85, Math.min(4.2, refTan / curTan));
@@ -2380,14 +2380,87 @@
         else { drawW = fw * fovZoom; drawH = drawW / imgAsp; }
         if (drawW < fw) { const k = fw / drawW; drawW *= k; drawH *= k; }
         if (drawH < fh) { const k = fh / drawH; drawW *= k; drawH *= k; }
-        const shiftX = -state.camX * Math.min(42, fw * 0.045);
-        const shiftY = state.camY * Math.min(28, fh * 0.045);
-        const dx = fx + (fw - drawW) / 2 + shiftX;
-        const dy = horizonY - drawH * 0.54 + shiftY;
-        const clampedDy = Math.min(fy, Math.max(fy + fh - drawH, dy));
-        const lf = PHOTO_ASSETS.lightingFilter();
-        if (lf !== 'none') { c.save(); c.filter = lf; c.drawImage(PHOTO_ASSETS.bg, dx, clampedDy, drawW, drawH); c.restore(); }
-        else c.drawImage(PHOTO_ASSETS.bg, dx, clampedDy, drawW, drawH);
+
+        const maxShiftX = Math.min(42, fw * 0.045);
+        const maxShiftY = Math.min(28, fh * 0.045);
+        const baseDx = fx + (fw - drawW) / 2;
+        const baseDy = Math.min(fy, Math.max(fy + fh - drawH, horizonY - drawH * 0.54));
+        const vpX = fx + fw / 2 - state.camX * maxShiftX * 0.25;
+        const vpY = baseDy + drawH * 0.54 + state.camY * maxShiftY * 0.25;
+
+        // Reusable offscreen buffer for feathered depth-blur band compositing
+        if (!window._dofDepthBandCanvas) window._dofDepthBandCanvas = document.createElement('canvas');
+        const off = window._dofDepthBandCanvas;
+        const pw = Math.max(1, Math.round(w * dpr)), ph = Math.max(1, Math.round(h * dpr));
+        if (off.width !== pw || off.height !== ph) { off.width = pw; off.height = ph; }
+        const oc = off.getContext('2d');
+
+        const drawTier = (z, parallaxMult, maskFn) => {
+          const sx = -state.camX * maxShiftX * parallaxMult;
+          const sy = state.camY * maxShiftY * parallaxMult;
+          const dx = baseDx + sx;
+          const dy = Math.min(fy, Math.max(fy + fh - drawH, baseDy + sy));
+          const bPx = blurPxFor(z);
+          if (!maskFn) {
+            c.save();
+            c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
+            if (bPx >= 0.35) c.filter = `blur(${bPx.toFixed(2)}px)`;
+            c.drawImage(PHOTO_ASSETS.bg, dx, dy, drawW, drawH);
+            c.filter = 'none';
+            c.restore();
+            return;
+          }
+          oc.setTransform(dpr, 0, 0, dpr, 0, 0);
+          oc.clearRect(0, 0, w, h);
+          oc.globalCompositeOperation = 'source-over';
+          oc.filter = bPx >= 0.35 ? `blur(${bPx.toFixed(2)}px)` : 'none';
+          oc.drawImage(PHOTO_ASSETS.bg, dx, dy, drawW, drawH);
+          oc.filter = 'none';
+          oc.globalCompositeOperation = 'destination-in';
+          maskFn(oc);
+          oc.globalCompositeOperation = 'source-over';
+          c.save();
+          c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
+          c.drawImage(off, 0, 0, w, h);
+          c.restore();
+        };
+
+        // Tier 1 (Base): Infinity sky, clouds, far towers (z = 95 m)
+        drawTier(95, 0.22, null);
+
+        // Tier 2: Mid-distance buildings, sidewalks & trees (z = 22 m) — soft radial mask around vanishing point
+        drawTier(22, 0.50, (mc) => {
+          const rInner = Math.min(fw, fh) * 0.16;
+          const rOuter = Math.max(fw, fh) * 0.58;
+          const rg = mc.createRadialGradient(vpX, vpY, rInner, vpX, vpY, rOuter);
+          rg.addColorStop(0, 'rgba(0,0,0,0)');
+          rg.addColorStop(0.45, 'rgba(0,0,0,0.45)');
+          rg.addColorStop(1, 'rgba(0,0,0,1)');
+          mc.fillStyle = rg;
+          mc.fillRect(fx, fy, fw, fh);
+        });
+
+        // Tier 3: Near-mid road & lower sidewalk (z = 6.5 m) — soft vertical falloff from horizon down
+        drawTier(6.5, 0.78, (mc) => {
+          const y0 = Math.max(fy, horizonY + fh * 0.02);
+          const y1 = Math.min(fy + fh, horizonY + fh * 0.32);
+          const vg = mc.createLinearGradient(0, y0, 0, y1);
+          vg.addColorStop(0, 'rgba(0,0,0,0)');
+          vg.addColorStop(1, 'rgba(0,0,0,1)');
+          mc.fillStyle = vg;
+          mc.fillRect(fx, y0, fw, fy + fh - y0);
+        });
+
+        // Tier 4: Foreground asphalt around hero boots & FG prop (z = 2.0 m) — smooth bottom blend
+        drawTier(2.0, 1.0, (mc) => {
+          const y0 = fy + fh * 0.68;
+          const y1 = fy + fh * 0.96;
+          const vg = mc.createLinearGradient(0, y0, 0, y1);
+          vg.addColorStop(0, 'rgba(0,0,0,0)');
+          vg.addColorStop(1, 'rgba(0,0,0,1)');
+          mc.fillStyle = vg;
+          mc.fillRect(fx, y0, fw, fy + fh - y0);
+        });
       }});
     } else if (isVectorAvenue) {
       // Stepped vector city buildings: lowest in front (4.6–5.6 m) rising taller behind
