@@ -2402,9 +2402,9 @@
         const maxShiftX = Math.min(42, fw * 0.045);
         const maxShiftY = Math.min(28, fh * 0.045);
         const baseDx = fx + (fw - drawW) / 2;
-        const baseDy = Math.min(fy, Math.max(fy + fh - drawH, horizonY - drawH * 0.54));
+        const baseDy = Math.min(fy, Math.max(fy + fh - drawH, horizonY - drawH * PHOTO_AV_VP_Y));
         const vpX = fx + fw / 2 - state.camX * maxShiftX * 0.25;
-        const vpY = baseDy + drawH * 0.54 + state.camY * maxShiftY * 0.25;
+        const vpY = baseDy + drawH * PHOTO_AV_VP_Y + state.camY * maxShiftY * 0.25;
 
         // Reusable offscreen buffer for feathered depth-blur band compositing
         if (!window._dofDepthBandCanvas) window._dofDepthBandCanvas = document.createElement('canvas');
@@ -2460,8 +2460,8 @@
 
         // Tier 3: Near-mid road & lower sidewalk (z = 6.5 m) — soft vertical falloff from horizon down
         drawTier(6.5, 0.78, (mc) => {
-          const y0 = Math.max(fy, horizonY + fh * 0.02);
-          const y1 = Math.min(fy + fh, horizonY + fh * 0.32);
+          const y0 = Math.max(fy, horizonY + fh * 0.01);
+          const y1 = Math.min(fy + fh, horizonY + fh * 0.22);
           const vg = mc.createLinearGradient(0, y0, 0, y1);
           vg.addColorStop(0, 'rgba(0,0,0,0)');
           vg.addColorStop(1, 'rgba(0,0,0,1)');
@@ -2471,8 +2471,8 @@
 
         // Tier 4: Foreground asphalt around hero boots & FG prop (z = 2.0 m) — smooth bottom blend
         drawTier(2.0, 1.0, (mc) => {
-          const y0 = fy + fh * 0.68;
-          const y1 = fy + fh * 0.96;
+          const y0 = fy + fh * 0.76;
+          const y1 = fy + fh * 0.98;
           const vg = mc.createLinearGradient(0, y0, 0, y1);
           vg.addColorStop(0, 'rgba(0,0,0,0)');
           vg.addColorStop(1, 'rgba(0,0,0,1)');
