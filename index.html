@@ -1182,6 +1182,10 @@
           <span id="vfMetaHint">Double-click anywhere on the image to pull focus</span>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap font-mono tabular-nums">
+          <div class="btn-seg-wrap text-xs font-sans" role="group" aria-label="Scene rendering style" title="Pilot photorealistic layer cutouts (Hero Female & City Avenue)">
+            <button id="styleVectorBtn" type="button" class="px-2 py-0.5 transition-colors btn-active" data-term="sceneStyle" tabindex="0">Vector</button>
+            <button id="stylePhotoBtn" type="button" class="px-2 py-0.5 transition-colors btn-idle" data-term="sceneStyle" tabindex="0">Photo</button>
+          </div>
           <label class="inline-flex items-center gap-1.5 font-sans">
             <span class="text-[var(--muted-foreground)] font-medium">Aspect Ratio</span>
             <select id="aspectSelect" class="rounded-md px-1.5 py-0.5 text-xs" title="Aspect Ratio">
@@ -1209,25 +1213,34 @@
       </div>
 
       <!-- A-Cam / B-Cam Control & Delta Strip (visible in Compare Mode & Split View across Base, Advanced & Fullscreen) -->
-      <div id="abCompareBar" class="hidden flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-[var(--card-border)] text-xs surface-card" style="border-left:0;border-right:0;border-radius:0;">
-        <div class="flex flex-wrap items-center gap-2 min-w-0">
-          <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Editing:</span>
-          <div class="btn-seg-wrap text-xs" role="group" aria-label="Select camera to edit">
-            <button id="editCamABtn" type="button" class="px-2.5 py-1 transition-colors btn-active inline-flex items-center gap-1.5 font-semibold" title="Edit A-Cam's 4 DoF parameters (Shortcut: A)">
-              <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-              <span>A-Cam</span>
-            </button>
-            <button id="editCamBBtn" type="button" class="px-2.5 py-1 transition-colors btn-idle inline-flex items-center gap-1.5 font-semibold" title="Edit B-Cam's 4 DoF parameters (Shortcut: A)">
-              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              <span>B-Cam</span>
-            </button>
+      <div id="abCompareBar" class="hidden flex flex-col gap-1.5 px-3.5 py-2 border-b border-[var(--card-border)] text-xs surface-card" style="border-left:0;border-right:0;border-radius:0;">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Editing:</span>
+            <div class="btn-seg-wrap text-xs" role="group" aria-label="Select camera to edit">
+              <button id="editCamABtn" type="button" class="px-2.5 py-1 transition-colors btn-active inline-flex items-center gap-1.5 font-semibold" title="Edit A-Cam's 4 DoF parameters (Shortcut: A)">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                <span>A-Cam</span>
+              </button>
+              <button id="editCamBBtn" type="button" class="px-2.5 py-1 transition-colors btn-idle inline-flex items-center gap-1.5 font-semibold" title="Edit B-Cam's 4 DoF parameters (Shortcut: A)">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span>B-Cam</span>
+              </button>
+            </div>
+            <span id="abBarSummary" class="font-mono tabular-nums text-[var(--foreground)]"></span>
+            <span id="abBarDelta" class="text-[var(--muted-foreground)] font-medium"></span>
           </div>
-          <span id="abBarSummary" class="font-mono tabular-nums text-[var(--foreground)]"></span>
-          <span id="abBarDelta" class="text-[var(--muted-foreground)] font-medium"></span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="abBarSwapBtn" type="button" class="px-2.5 py-0.5 rounded border text-xs btn-idle font-semibold" title="Swap A-Cam and B-Cam settings">⇄ Swap A/B</button>
+            <button id="abBarMatchBtn" type="button" class="px-2.5 py-0.5 rounded border text-xs btn-idle" title="Reset all 4 B-Cam parameters to match A-Cam">Reset B to A</button>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="abBarSwapBtn" type="button" class="px-2.5 py-0.5 rounded border text-xs btn-idle font-semibold" title="Swap A-Cam and B-Cam settings">⇄ Swap A/B</button>
-          <button id="abBarMatchBtn" type="button" class="px-2.5 py-0.5 rounded border text-xs btn-idle" title="Reset B-Cam to match A-Cam">Match B = A</button>
+        <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[var(--card-border)]">
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] mr-0.5" data-term="matchB" tabindex="0">Match B to A:</span>
+          <button id="matchBFramingBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle font-medium" title="Keep B-Cam's sensor & aperture; solve Focal Length to match A-Cam's horizontal FOV">Framing</button>
+          <button id="matchBDofApBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle font-medium" title="Keep B-Cam's sensor & Focal Length; solve f-stop to match A-Cam's total DoF">DoF (f/)</button>
+          <button id="matchBDofFLBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle font-medium" title="Keep B-Cam's sensor & aperture; solve Focal Length to match A-Cam's total DoF">DoF (FL)</button>
+          <button id="matchBEquivBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle font-medium" title="Keep B-Cam's sensor; solve both Focal Length & f-stop to match A-Cam's framing and DoF">Full Equiv.</button>
         </div>
       </div>
 
@@ -1498,7 +1511,7 @@
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button id="compareSwapBtn" type="button" class="text-xs px-2 py-0.5 rounded border btn-idle font-semibold" title="Swap A-Cam and B-Cam settings">⇄ Swap</button>
-              <button id="compareMatchBtn" type="button" class="text-xs px-2 py-0.5 rounded border btn-idle" title="Reset B-Cam to match A-Cam">B = A</button>
+              <button id="compareMatchBtn" type="button" class="text-xs px-2 py-0.5 rounded border btn-idle" title="Reset B-Cam to match A-Cam">Reset B</button>
             </div>
           </div>
           <div id="compareBody" class="text-xs space-y-1 font-mono tabular-nums"></div>
@@ -1676,6 +1689,8 @@
     peaking: { title: 'Focus Peaking', plain: 'Bright neon outline or zebra stripes highlighting sharp high-contrast edges inside DoF.', formula: 'Luminance/contour edge detector', live: () => state.peaking ? `${state.peakingStyle} · ${getPeakCol().name}` : 'Off' },
     rackFocus: { title: 'Rack Focus (Pull Between Two Planes)', plain: 'Smoothly shifts the lens focus ring from one scene distance to another without cutting, guiding the viewer’s eye (e.g., from a foreground prop to the subject). Pick your pair in Scene Distances & Rack Focus, then click the Pull button — it always shows the exact destination name and distance.', formula: 'Animates focus plane s over 1.2 seconds.', live: () => { const labels = { 'fg-hero': `FG (${fmtDist(state.fgM, true)}) ↔ Subj (${fmtDist(state.heroM, true)})`, 'hero-bg': `Subj (${fmtDist(state.heroM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'fg-bg': `FG (${fmtDist(state.fgM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'hero-inf': `Subj (${fmtDist(state.heroM, true)}) ↔ ∞` }; return labels[state.rackPair] || ''; } },
     compareAB: { title: 'A-Cam vs. B-Cam Comparison', plain: 'Switch between Single Cam, Compare Mode (side-by-side; stacks vertically on narrow screens), and Split View (draggable A/B wipe divider). Both cameras share the exact same scene elements (FG, Subject, BG, distances, lighting), while you adjust the 4 DoF parameters independently for A-Cam or B-Cam to explore sensor crop, framing, and DoF equivalence.', formula: 'Shortcut: A switches A-Cam ↔ B-Cam.', live: () => state.viewMode === 'single' ? 'Single Cam (A-Cam only)' : `${state.viewMode === 'split' ? 'Split View' : 'Compare Mode'} · Editing ${state.activeCam}-Cam` },
+    matchB: { title: 'Match B to A (Equivalence Solvers)', plain: 'Automatically solves B-Cam’s lens settings to match A-Cam after you change B-Cam’s sensor size, focal length, or f-stop. Framing adjusts FL for identical hFOV; DoF (f/) solves aperture for matching sharp zone; DoF (FL) solves focal length for matching sharp zone; Full Equiv. adjusts both FL and f-stop to match framing AND DoF (keeping entrance pupil constant).', formula: 'fB = fA × (wB ÷ wA)  |  NB = NA × (wB ÷ wA)', live: () => state.viewMode === 'single' ? 'Enter Compare Mode or Split View to use' : 'Click any Match B button to solve B-Cam' },
+    sceneStyle: { title: 'Scene Style: Vector | Photo (Pilot)', plain: 'Toggle between the crisp procedural Vector scene and the photorealistic pilot layer cutouts (Portrait — Female & City Avenue backdrop). Real hair, fabric, and architectural detail make subtle DoF blur easier to judge. Test charts (Siemens Star & Line-Pair) stay razor-sharp vector.', formula: 'Same optical math, distance, parallax & blur radius.', live: () => state.sceneStyle === 'photo' ? 'Active: Photo (pilot cutouts)' : 'Active: Vector' },
     presets: { title: 'Scene Presets (Teaching Scenarios)', plain: 'One-click starting-point setups — not browser history or saved tabs. Picking one loads a matched sensor, lens, lighting mood, and test targets to illustrate a specific concept right away. Tweak any slider and the preset clears automatically.', formula: '8 curated setups for classroom exploration.', live: () => { const p = PRESETS.find(x => x.id === state.activePreset); return p ? `Active: ${p.label}` : 'Custom setup (no preset active)'; } },
     hintsHelp: { title: 'Glossary Hints Toggle', plain: 'Hide popovers during classroom quizzes, or keep them On while learning.', formula: 'Hover (desktop) · Tap (mobile) · Esc (close)', live: () => state.hintsOn ? 'ON' : 'OFF' },
     themeToggle: { title: 'Colour Scheme (Dyslexia-Friendly / VGA)', plain: 'Dyslexia-Friendly (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'vga' ? 'Active: VGA High-Contrast (AAA)' : 'Active: Dyslexia-Friendly (BDA)' },
@@ -1709,6 +1724,7 @@
     viewMode: 'single', // 'single' | 'compare' | 'split'
     activeCam: 'A',     // 'A' | 'B'
     camA: null, camB: null, splitPos: 0.5, splitDragging: false,
+    sceneStyle: 'vector', // 'vector' | 'photo' (pilot)
     rackPair: 'fg-hero', rackAnimId: null, hoverCurveDist: null,
     vfGeom: null, vfGeomB: null, focusPulse: null,
     hitRegions: [], hitRegionsB: [], sensorHitBoxes: [],
@@ -1996,6 +2012,23 @@
   // =========================================================
   // 6. VIEWFINDER SCENE (1 m → 100 m + ∞ HIGH-FREQ PATTERNS!)
   // =========================================================
+  const PHOTO_ASSETS = {
+    hero: new Image(), heroReady: false, heroLoading: false,
+    bg: new Image(), bgReady: false, bgLoading: false,
+    ensureLoaded() {
+      if (!this.heroLoading && !this.heroReady) {
+        this.heroLoading = true;
+        this.hero.onload = () => { this.heroReady = true; if (typeof renderAll === 'function' && state.sceneStyle === 'photo') renderAll(); };
+        this.hero.src = 'assets/hero_female_pilot.webp';
+      }
+      if (!this.bgLoading && !this.bgReady) {
+        this.bgLoading = true;
+        this.bg.onload = () => { this.bgReady = true; if (typeof renderAll === 'function' && state.sceneStyle === 'photo') renderAll(); };
+        this.bg.src = 'assets/bg_avenue_pilot.jpg';
+      }
+    }
+  };
+
   function drawScenePass(ctx, w, h, dpr, opt, captureHits = false) {
     const pal = PALETTES[state.lighting] || PALETTES.daylight, sq = opt.squeeze;
     const nativeAsp = (opt.sensor.w * sq) / opt.sensor.h;
@@ -2235,7 +2268,7 @@
           ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.lineTo(pr.x, pr.y); ctx.stroke();
         }
       }
-    } else {
+    } else if (!(state.bgType === 'avenue' && state.sceneStyle === 'photo' && PHOTO_ASSETS.bgReady)) {
       const rg = ctx.createLinearGradient(0, horizonY, 0, fy + fh);
       rg.addColorStop(0, pal.roadTop); rg.addColorStop(1, pal.roadBot);
       ctx.fillStyle = rg; ctx.fillRect(fx, horizonY, fw, fy + fh - horizonY);
@@ -2291,7 +2324,8 @@
 
     // 3. Distant Horizon Mountains & Skyline (90 m) — shown for City Avenue & Human Figure
     const isInfTarget = state.infBg === 'linepairs' || state.infBg === 'siemens';
-    if (!isInfTarget && (state.bgType === 'avenue' || state.bgType === 'figure')) {
+    const isPhotoAvenue = state.bgType === 'avenue' && state.sceneStyle === 'photo' && PHOTO_ASSETS.bgReady;
+    if (!isInfTarget && !isPhotoAvenue && (state.bgType === 'avenue' || state.bgType === 'figure')) {
       drawPlaneWithBlur(ctx, w, h, dpr, blurPxFor(90), state.peaking, inFocus(90), sq, (c) => {
         c.fillStyle = pal.mountain; c.beginPath(); c.moveTo(fx, horizonY + 2);
         [[-55, 7], [-38, 13], [-24, 8], [-11, 17], [3, 9], [16, 15], [32, 8], [48, 14], [65, 6]].forEach(([mx, my]) => { const p = proj(mx, my, 95); c.lineTo(p.x, p.y); });
@@ -2324,6 +2358,27 @@
     } else if (state.bgType === 'linepair') {
       // Giant Wide Line-Pair Chart Wall filling a large portion of the deep background
       drawList.push({ z: state.bgM, draw: (c) => drawLinePairWallAt(c, state.bgX, state.bgM, 8.8, 5.2, proj, pal, 0) });
+    } else if (state.bgType === 'avenue' && state.sceneStyle === 'photo' && PHOTO_ASSETS.bgReady) {
+      drawList.push({ z: Math.max(20, state.bgM), draw: (c) => {
+        const refTan = Math.tan((54.4 * Math.PI) / 360);
+        const curTan = Math.max(0.08, Math.tan((opt.hFOV * Math.PI) / 360));
+        const fovZoom = Math.max(0.85, Math.min(4.2, refTan / curTan));
+        const imgAsp = PHOTO_ASSETS.bg.naturalWidth / Math.max(1, PHOTO_ASSETS.bg.naturalHeight);
+        const frameAsp = fw / Math.max(1, fh);
+        let drawW, drawH;
+        if (imgAsp > frameAsp) { drawH = fh * fovZoom; drawW = drawH * imgAsp; }
+        else { drawW = fw * fovZoom; drawH = drawW / imgAsp; }
+        // Keep image covering frame even on ultra-wide lenses
+        if (drawW < fw) { const k = fw / drawW; drawW *= k; drawH *= k; }
+        if (drawH < fh) { const k = fh / drawH; drawW *= k; drawH *= k; }
+        const shiftX = -state.camX * Math.min(42, fw * 0.045);
+        const shiftY = state.camY * Math.min(28, fh * 0.045);
+        // Align photo vanishing point (~52% height) with optical horizonY
+        const dx = fx + (fw - drawW) / 2 + shiftX;
+        const dy = horizonY - drawH * 0.54 + shiftY;
+        const clampedDy = Math.min(fy, Math.max(fy + fh - drawH, dy));
+        c.drawImage(PHOTO_ASSETS.bg, dx, clampedDy, drawW, drawH);
+      }});
     } else if (state.bgType === 'avenue' || state.bgType === 'figure') {
       // Stepped city buildings: lowest in front (4.6–5.6 m) rising taller behind even after perspective foreshortening (h/z: 0.27 → 0.65)
       [
@@ -2767,7 +2822,14 @@
     if (1.70 * s < 10) return;
 
     // Ground cast shadow
-    ctx.fillStyle = pal.shadow; ctx.beginPath(); ctx.ellipse(cx + 0.16 * s, footY + 0.01 * s, 0.40 * s, 0.06 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pal.shadow; ctx.beginPath(); ctx.ellipse(cx + 0.14 * s, footY + 0.01 * s, 0.36 * s, 0.055 * s, 0, 0, Math.PI * 2); ctx.fill();
+
+    if (state.sceneStyle === 'photo' && PHOTO_ASSETS.heroReady) {
+      const figH = 1.74 * s;
+      const figW = figH * (PHOTO_ASSETS.hero.naturalWidth / Math.max(1, PHOTO_ASSETS.hero.naturalHeight));
+      ctx.drawImage(PHOTO_ASSETS.hero, cx - figW / 2, footY - figH + 0.03 * s, figW, figH);
+      return;
+    }
 
     // Boots / shoes
     ctx.fillStyle = '#1f1b1d';
@@ -4882,8 +4944,75 @@
     state.camB = { ...state.camA };
     if (state.activeCam === 'B') applyCamOptics(state.camB);
     syncControlsFromState();
-    showToast('Matched B-Cam to A-Cam');
+    showToast('Reset B-Cam to match A-Cam');
     renderAll();
+  }
+  function _applySolvedB(nextB, msg) {
+    state.camB = nextB;
+    if (state.activeCam === 'B') applyCamOptics(state.camB);
+    syncControlsFromState();
+    showToast(msg);
+    renderAll();
+  }
+  function matchBToAFraming() {
+    ensureABCams(); syncActiveCam();
+    const oA = computeOptics({ ...state, ...state.camA });
+    const oB = computeOptics({ ...state, ...state.camB });
+    const ratio = oB.sensor.w / oA.sensor.w;
+    const rawF = oA.f * ratio;
+    const fClamped = Math.max(10, Math.min(200, Math.round(rawF)));
+    const nextB = { ...state.camB, focalMm: fClamped, focusM: state.camA.focusM };
+    const clampNote = Math.abs(fClamped - rawF) >= 1.5 ? ` (clamped from ${rawF.toFixed(0)} mm)` : '';
+    _applySolvedB(nextB, `Matched framing: B-Cam → ${fClamped} mm${clampNote} · same hFOV`);
+  }
+  function matchBToADofByAperture() {
+    ensureABCams(); syncActiveCam();
+    const oA = computeOptics({ ...state, ...state.camA });
+    const targetDoF = oA.dofM;
+    const targetH = oA.H_m;
+    let bestIdx = state.camB.apIdx, bestErr = Infinity;
+    for (let i = 0; i < APERTURES.length; i++) {
+      const cand = computeOptics({ ...state, ...state.camB, apIdx: i, focusM: state.camA.focusM });
+      const err = Number.isFinite(targetDoF)
+        ? (Number.isFinite(cand.dofM) ? Math.abs(cand.dofM - targetDoF) : 1e9)
+        : Math.abs(cand.H_m - targetH);
+      if (err < bestErr) { bestErr = err; bestIdx = i; }
+    }
+    const idealN = oA.N * ((computeOptics({ ...state, ...state.camB }).f ** 2 / computeOptics({ ...state, ...state.camB }).c) / ((oA.f ** 2) / oA.c));
+    const chosenN = APERTURES[bestIdx];
+    const clampNote = (idealN < APERTURES[0] - 0.05 || idealN > APERTURES[APERTURES.length - 1] + 0.05)
+      ? ` (clamped; exact ≈ ${fmtStop(idealN)})` : '';
+    _applySolvedB({ ...state.camB, apIdx: bestIdx, focusM: state.camA.focusM }, `Matched DoF via iris: B-Cam → ${fmtStop(chosenN)}${clampNote}`);
+  }
+  function matchBToADofByFL() {
+    ensureABCams(); syncActiveCam();
+    const oA = computeOptics({ ...state, ...state.camA });
+    const targetDoF = oA.dofM, targetH = oA.H_m;
+    let bestF = state.camB.focalMm, bestErr = Infinity;
+    for (let f = 10; f <= 200; f += 1) {
+      const cand = computeOptics({ ...state, ...state.camB, focalMm: f, focusM: state.camA.focusM });
+      const err = Number.isFinite(targetDoF)
+        ? (Number.isFinite(cand.dofM) ? Math.abs(cand.dofM - targetDoF) : 1e9)
+        : Math.abs(cand.H_m - targetH);
+      if (err < bestErr) { bestErr = err; bestF = f; }
+    }
+    const clampNote = (bestF === 10 || bestF === 200) ? ' (at FL limit)' : '';
+    _applySolvedB({ ...state.camB, focalMm: bestF, focusM: state.camA.focusM }, `Matched DoF via FL: B-Cam → ${bestF} mm${clampNote}`);
+  }
+  function matchBToAEquivalence() {
+    ensureABCams(); syncActiveCam();
+    const oA = computeOptics({ ...state, ...state.camA });
+    const oB = computeOptics({ ...state, ...state.camB });
+    const ratio = oB.sensor.w / oA.sensor.w;
+    const rawF = oA.f * ratio;
+    const fClamped = Math.max(10, Math.min(200, Math.round(rawF)));
+    const rawN = oA.N * ratio;
+    const apIdx = nearestApertureIdx(Math.max(APERTURES[0], Math.min(APERTURES[APERTURES.length - 1], rawN)));
+    const chosenN = APERTURES[apIdx];
+    const stopDiff = 2 * Math.log2(oA.N / chosenN); // positive = B-Cam receives more light
+    const lightNote = Math.abs(stopDiff) < 0.15 ? 'same exposure' : (stopDiff > 0 ? `+${stopDiff.toFixed(1)} stops brighter` : `${stopDiff.toFixed(1)} stops darker`);
+    const clampNote = (rawN < APERTURES[0] - 0.05 || rawN > APERTURES[APERTURES.length - 1] + 0.05 || rawF < 10 || rawF > 200) ? ' · clamped' : '';
+    _applySolvedB({ ...state.camB, focalMm: fClamped, apIdx, focusM: state.camA.focusM }, `Full Equiv.: B-Cam → ${fClamped} mm ${fmtStop(chosenN)} (${lightNote}${clampNote})`);
   }
   function formatShotSummary(opt) {
     const ana = opt.anamorphic ? ` ${opt.squeeze.toFixed(1)}×` : '';
@@ -5110,6 +5239,11 @@
     // Drawer active badge (keep non-default state obvious while Camera & Lens is collapsed)
     const dollyActive = Math.abs(state.camXTarget) > 0.01 || Math.abs(state.camYTarget) > 0.01;
     const lensMonCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (dollyActive ? 1 : 0);
+    const svBtn = document.getElementById('styleVectorBtn'), spBtn = document.getElementById('stylePhotoBtn');
+    if (svBtn && spBtn) {
+      svBtn.className = `px-2 py-0.5 transition-colors ${state.sceneStyle === 'vector' ? 'btn-active font-semibold' : 'btn-idle'}`;
+      spBtn.className = `px-2 py-0.5 transition-colors ${state.sceneStyle === 'photo' ? 'btn-active font-semibold' : 'btn-idle'}`;
+    }
     const lensBadge = document.getElementById('lensMonBadge');
     if (lensBadge) {
       lensBadge.textContent = `${lensMonCount} on`;
@@ -5515,6 +5649,17 @@
     document.getElementById('editCamBBtn').addEventListener('click', () => setActiveCam('B'));
     document.getElementById('abBarSwapBtn').addEventListener('click', swapABCams);
     document.getElementById('abBarMatchBtn').addEventListener('click', matchBToA);
+    document.getElementById('matchBFramingBtn').addEventListener('click', matchBToAFraming);
+    document.getElementById('matchBDofApBtn').addEventListener('click', matchBToADofByAperture);
+    document.getElementById('matchBDofFLBtn').addEventListener('click', matchBToADofByFL);
+    document.getElementById('matchBEquivBtn').addEventListener('click', matchBToAEquivalence);
+    document.getElementById('styleVectorBtn').addEventListener('click', () => { state.sceneStyle = 'vector'; renderAll(); });
+    document.getElementById('stylePhotoBtn').addEventListener('click', () => {
+      state.sceneStyle = 'photo';
+      PHOTO_ASSETS.ensureLoaded();
+      showToast('Photo Pilot: Female Portrait & City Avenue (charts stay vector)');
+      renderAll();
+    });
     document.getElementById('compareSwapBtn').addEventListener('click', swapABCams);
     document.getElementById('compareMatchBtn').addEventListener('click', matchBToA);
     document.getElementById('vfBadgeA').addEventListener('click', (e) => { e.stopPropagation(); setActiveCam('A'); });
