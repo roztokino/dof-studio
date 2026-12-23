@@ -1263,14 +1263,27 @@
             <button id="fdModeDist" class="flex-1 py-1 transition-colors btn-idle" data-term="elementDistMode" tabindex="0">Distance (Move Item)</button>
           </div>
           <input id="focusSlider" type="range" min="0" max="1000" step="1" class="w-full" />
-          <!-- Manual Left/Right position slider (shown when moving an item!) -->
-          <div id="xPosRow" class="hidden adv-only rounded-md border border-[var(--border)] px-2 py-1.5 space-y-1">
-            <div class="flex justify-between items-center text-xs text-[var(--muted-foreground)] font-medium">
-              <span>← Left</span>
-              <span class="font-semibold text-[var(--foreground)]">Horizontal</span>
-              <span>Right →</span>
+          <!-- Manual Horizontal & Vertical position sliders (shown when moving an item!) -->
+          <div id="xPosRow" class="hidden adv-only rounded-md border border-[var(--border)] px-2 py-1.5 space-y-2">
+            <div class="space-y-1">
+              <div class="flex justify-between items-center text-xs text-[var(--muted-foreground)] font-medium">
+                <span>← Left</span>
+                <span class="font-semibold text-[var(--foreground)]">Horizontal</span>
+                <span>Right →</span>
+              </div>
+              <input id="xPosSlider" type="range" min="-100" max="100" step="1" value="0" class="w-full" aria-label="Horizontal position left to right" />
             </div>
-            <input id="xPosSlider" type="range" min="-100" max="100" step="1" value="0" class="w-full" aria-label="Horizontal position left to right" />
+            <div class="space-y-1 pt-1 border-t border-[var(--border)]">
+              <div class="flex justify-between items-center text-xs text-[var(--muted-foreground)] font-medium">
+                <span>↓ Down</span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="font-semibold text-[var(--foreground)]">Vertical</span>
+                  <button id="yPosResetBtn" type="button" class="px-1.5 py-0.5 rounded border border-[var(--border)] text-[10px] btn-idle transition-colors" title="Snap selected item back to ground level">Reset</button>
+                </span>
+                <span>Up ↑</span>
+              </div>
+              <input id="yPosSlider" type="range" min="-100" max="100" step="1" value="0" class="w-full" aria-label="Vertical position down to up" />
+            </div>
           </div>
           <!-- Hero Subject Height slider (shown in Distance mode when Subj is selected) -->
           <div id="heroHeightRow" class="hidden adv-only rounded-md border border-[var(--border)] px-2 py-1.5 space-y-1">
@@ -1695,6 +1708,7 @@
     focusM: 2.0, fgM: 1.2, heroM: 2.0, bgM: 16.0,
     heroHeightM: 1.72,
     fgX: 0.48, heroX: -0.18, bgX: -1.65,
+    fgY: 0, heroY: 0, bgY: 0,
     fdMode: 'focus', selectedElement: 'hero',
     units: 'ft', stopMode: 'f', cocMode: '1500', customCocUm: 29,
     blades: 0, aspect: '1.7778', lockFraming: false, lockedHeroHeightFraction: 0.56,
@@ -1725,6 +1739,8 @@
   const getElementDist = (el) => el === 'fg' ? state.fgM : el === 'bg' ? state.bgM : state.heroM;
   const getElementX = (el) => el === 'fg' ? state.fgX : el === 'bg' ? state.bgX : state.heroX;
   const setElementX = (el, val) => { if (el === 'fg') state.fgX = val; else if (el === 'bg') state.bgX = val; else state.heroX = val; };
+  const getElementY = (el) => el === 'fg' ? state.fgY : el === 'bg' ? state.bgY : state.heroY;
+  const setElementY = (el, val) => { if (el === 'fg') state.fgY = val; else if (el === 'bg') state.bgY = val; else state.heroY = val; };
 
   function computeOptics(cfg = state) {
     const sensor = getSensor(cfg.sensorId), diag = Math.hypot(sensor.w, sensor.h), cropFactor = FF_DIAG / diag;
@@ -1784,6 +1800,7 @@
     state.fgM = +Math.max(0.55, Math.min(10, state.heroM * 0.44)).toFixed(2);
     state.bgM = +Math.max(state.heroM * 2.8, Math.min(85, Math.max(12, state.heroM * 4.2))).toFixed(1);
     state.focusM = state.heroM;
+    state.fgY = 0; state.heroY = 0; state.bgY = 0;
     state.camX = 0; state.camXTarget = 0;
     state.camY = 0; state.camYTarget = 0;
     state.lockFraming = false;
@@ -2517,11 +2534,11 @@
         }
       }});
     } else if (state.bgType === 'siemens') {
-      drawList.push({ z: state.bgM, draw: (c) => drawSiemensWallAt(c, state.bgX, state.bgM, 7.6, 5.2, proj, pal, 0) });
+      drawList.push({ z: state.bgM, draw: (c) => drawSiemensWallAt(c, state.bgX, state.bgM, 7.6, 5.2, proj, pal, state.bgY) });
     } else if (state.bgType === 'linepair') {
-      drawList.push({ z: state.bgM, draw: (c) => drawLinePairWallAt(c, state.bgX, state.bgM, 8.8, 5.2, proj, pal, 0) });
+      drawList.push({ z: state.bgM, draw: (c) => drawLinePairWallAt(c, state.bgX, state.bgM, 8.8, 5.2, proj, pal, state.bgY) });
     } else if (state.bgType === 'figure') {
-      drawList.push({ z: state.bgM, draw: (c) => drawBgHumanFigure(c, proj(state.bgX, 0, state.bgM), pal, isPhotoAvenue ? 0 : hazeAlpha(state.bgM)) });
+      drawList.push({ z: state.bgM, draw: (c) => drawBgHumanFigure(c, proj(state.bgX, state.bgY, state.bgM), pal, isPhotoAvenue ? 0 : hazeAlpha(state.bgM)) });
     }
 
     // Symmetrical Equally Spaced Trees Depth Target (Vector mode only)
@@ -2639,23 +2656,23 @@
       }
     }
 
-    // 5. Hero Subject at real world (state.heroX, 0, state.heroM), scaled around its base
+    // 5. Hero Subject at real world (state.heroX, state.heroY, state.heroM), scaled around its base
     const heroScale = state.heroHeightM / HERO_BASE_HEIGHT_M;
-    const heroAnchor = proj(state.heroX, 0, state.heroM);
+    const heroAnchor = proj(state.heroX, state.heroY, state.heroM);
     const scaledHeroAnchor = { ...heroAnchor, s: heroAnchor.s * heroScale };
     drawPlaneWithBlur(ctx, w, h, dpr, blurPxFor(state.heroM), state.peaking, inFocus(state.heroM), sq, (c) => {
       if (state.subjectType === 'female') drawFemaleFigure(c, scaledHeroAnchor, pal);
       else if (state.subjectType === 'male') drawMaleFigure(c, scaledHeroAnchor, pal, 0, false);
-      else if (state.subjectType === 'chart') drawSiemensChartAt(c, proj(state.heroX, 1.38 * heroScale, state.heroM), heroAnchor, 1.42 * heroScale, 1.04 * heroScale);
-      else if (state.subjectType === 'linepair') drawLinePairChartAt(c, proj(state.heroX, 1.38 * heroScale, state.heroM), heroAnchor, 1.50 * heroScale, 1.04 * heroScale);
+      else if (state.subjectType === 'chart') drawSiemensChartAt(c, proj(state.heroX, 1.38 * heroScale + state.heroY, state.heroM), heroAnchor, 1.42 * heroScale, 1.04 * heroScale);
+      else if (state.subjectType === 'linepair') drawLinePairChartAt(c, proj(state.heroX, 1.38 * heroScale + state.heroY, state.heroM), heroAnchor, 1.50 * heroScale, 1.04 * heroScale);
       else if (state.subjectType === 'camera') drawCinemaRig(c, scaledHeroAnchor, pal);
       else drawStudioBust(c, scaledHeroAnchor, pal);
     });
 
-    // 6. Foreground Prop at real world (state.fgX, 0, state.fgM)
-    const fgAnchor = proj(state.fgX, 0, state.fgM);
+    // 6. Foreground Prop at real world (state.fgX, state.fgY, state.fgM)
+    const fgAnchor = proj(state.fgX, state.fgY, state.fgM);
     if (state.fgType !== 'none') {
-      const fgMid = proj(state.fgX, 1.24, state.fgM);
+      const fgMid = proj(state.fgX, 1.24 + state.fgY, state.fgM);
       drawPlaneWithBlur(ctx, w, h, dpr, blurPxFor(state.fgM), state.peaking, inFocus(state.fgM), sq, (c) => {
         if (state.fgType === 'clapper') drawClapperSlate(c, fgMid, fgAnchor);
         else if (state.fgType === 'siemens') drawSiemensChartAt(c, fgMid, fgAnchor, 0.58, 0.44);
@@ -2665,9 +2682,9 @@
       });
     }
 
-    const heroMid = proj(state.heroX, 1.44 * heroScale, state.heroM);
-    const bgMid = proj(state.bgX, 1.48, state.bgM);
-    const fgMidHit = proj(state.fgX, 1.24, state.fgM);
+    const heroMid = proj(state.heroX, 1.44 * heroScale + state.heroY, state.heroM);
+    const bgMid = proj(state.bgX, 1.48 + state.bgY, state.bgM);
+    const fgMidHit = proj(state.fgX, 1.24 + state.fgY, state.fgM);
     if (captureHits) {
       const baseScale = Math.max(fw / (2 * tanH), fh / (2 * tanV));
       state.vfGeom = { fx, fy, fw, fh, horizonY, eyeHeight, baseScale };
@@ -2687,8 +2704,8 @@
       const hTopY = Math.min(heroMid.y - 0.32 * hs, heroAnchor.y - 1.76 * hs);
       state.hitRegions.push({ id: 'hero', label: 'Subj', dist: state.heroM, x: heroMid.x, y: heroMid.y, r: Math.max(30, 0.34 * hs), bx0: heroAnchor.x - hwHalf, by0: hTopY, bx1: heroAnchor.x + hwRight, by1: heroAnchor.y + 8 });
       if (state.bgType !== 'sweep' && state.bgType !== 'bokehwall') {
-        const bgTopY = proj(state.bgX, 1.8, state.bgM).y;
-        const bgBotY = proj(state.bgX, 0, state.bgM).y;
+        const bgTopY = proj(state.bgX, 1.8 + state.bgY, state.bgM).y;
+        const bgBotY = proj(state.bgX, state.bgY, state.bgM).y;
         const bwHalf = Math.max(26, (state.bgType === 'siemens' || state.bgType === 'linepair' ? 4.2 : 0.36) * bgMid.s);
         state.hitRegions.push({ id: 'bg', label: 'BG', dist: state.bgM, x: bgMid.x, y: bgMid.y, r: Math.max(26, 0.32 * bgMid.s), bx0: bgMid.x - bwHalf, by0: Math.min(bgTopY, bgMid.y - 26), bx1: bgMid.x + bwHalf, by1: Math.max(bgBotY + 6, bgMid.y + 26) });
       }
@@ -5408,7 +5425,7 @@
   // =========================================================
   function renderAll() {
     const opt = computeOptics();
-    ['focalSlider', 'focusSlider', 'xPosSlider', 'apertureSlider', 'sensorSlider', 'customCocSlider', 'heroHeightSlider'].forEach(id => { const el = document.getElementById(id); if (el) paintRangeFill(el); });
+    ['focalSlider', 'focusSlider', 'xPosSlider', 'yPosSlider', 'apertureSlider', 'sensorSlider', 'customCocSlider', 'heroHeightSlider'].forEach(id => { const el = document.getElementById(id); if (el) paintRangeFill(el); });
     document.getElementById('heroHeightVal').textContent = `${state.heroHeightM.toFixed(2)} m`;
     document.getElementById('sensorDimsLabel').textContent = `${opt.sensor.w.toFixed(1)}×${opt.sensor.h.toFixed(1)} mm`;
     document.getElementById('cropLabel').textContent = `Crop ${opt.cropFactor.toFixed(2)}×`;
@@ -5555,6 +5572,7 @@
     document.getElementById('focusSlider').value = distToSlider(state.fdMode === 'focus' ? state.focusM : getElementDist(state.selectedElement));
     const maxSpan = Math.max(1.2, getElementDist(state.selectedElement) * 0.65);
     document.getElementById('xPosSlider').value = Math.round(Math.max(-100, Math.min(100, (getElementX(state.selectedElement) / maxSpan) * 100)));
+    document.getElementById('yPosSlider').value = Math.round(Math.max(-100, Math.min(100, (getElementY(state.selectedElement) / 1.2) * 100)));
     document.getElementById('lockFramingChk').checked = state.lockFraming;
     document.getElementById('peakingChk').checked = state.peaking;
     document.getElementById('peakingStyleSelect').value = state.peakingStyle;
@@ -5602,6 +5620,7 @@
     state.heroM = p.hero; state.fgM = p.fg; state.bgM = p.bg;
     state.lighting = 'daylight'; state.fgType = p.fgType; state.subjectType = p.subjectType; state.bgType = p.bgType; state.infBg = p.infBg || 'avenue'; state.hfPattern = 'off';
     state.anamorphic = !!p.ana; state.squeeze = p.squeeze || 2.0;
+    state.fgY = 0; state.heroY = 0; state.bgY = 0;
     state.camX = 0; state.camXTarget = 0;
     state.camY = 0; state.camYTarget = 0;
     state.lockFraming = false; state.fdMode = 'focus'; state.selectedElement = 'hero'; state.activePreset = p.id;
@@ -5768,6 +5787,16 @@
       const pct = parseFloat(e.target.value) / 100;
       const maxSpan = Math.max(1.2, getElementDist(state.selectedElement) * 0.65);
       setElementX(state.selectedElement, +(pct * maxSpan).toFixed(2));
+      state.activePreset = null; renderAll();
+    });
+    document.getElementById('yPosSlider').addEventListener('input', (e) => {
+      const pct = parseFloat(e.target.value) / 100;
+      setElementY(state.selectedElement, +(pct * 1.2).toFixed(2));
+      state.activePreset = null; renderAll();
+    });
+    document.getElementById('yPosResetBtn').addEventListener('click', () => {
+      setElementY(state.selectedElement, 0);
+      document.getElementById('yPosSlider').value = 0;
       state.activePreset = null; renderAll();
     });
     document.querySelectorAll('#fdTargetChips button').forEach(btn => btn.addEventListener('click', () => {
