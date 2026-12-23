@@ -2212,7 +2212,7 @@
       ctx.fillStyle = skyGrad; ctx.fillRect(fx, fy, fw, horizonY - fy + 2);
 
       // Sun & Multi-Layer Photorealistic Cumulus + Cirrus Clouds at ∞
-      drawPlaneWithBlur(ctx, w, h, dpr, infBlur * 0.72, state.peaking, inFocus(Infinity), sq, (c) => {
+      drawPlaneWithBlur(ctx, w, h, dpr, infBlur, state.peaking, inFocus(Infinity), sq, (c) => {
         if (state.lighting === 'golden' || state.lighting === 'daylight') {
           const sx = state.lighting === 'golden' ? 2 : 16, sy = state.lighting === 'golden' ? 6.5 : 19;
           const sun = proj(sx, sy, 110), sr = Math.max(70, sun.s * (state.lighting === 'golden' ? 20 : 14));
@@ -2279,7 +2279,7 @@
     // Photorealistic Sky & Clouds backdrop (blurred at infinity)
     if (state.infBg === 'sky' && state.sceneStyle === 'photo' && PHOTO_ASSETS.has('inf_sky')) {
       const skyImg = PHOTO_ASSETS.get('inf_sky');
-      const bSky = blurPxFor(95);
+      const bSky = infBlur;
       ctx.save();
       ctx.beginPath(); ctx.rect(fx, fy, fw, Math.max(2, horizonY - fy + 2)); ctx.clip();
       if (bSky >= 0.35) ctx.filter = `blur(${bSky.toFixed(2)}px)`;
@@ -2445,10 +2445,10 @@
           c.restore();
         };
 
-        // Tier 1 (Base): Infinity sky, clouds, far towers (z = 95 m)
-        drawTier(95, 0.22, null);
+        // Tier 1 (Base): Infinity sky, clouds, stars & far towers (z = ∞)
+        drawTier(Infinity, 0.22, null);
 
-        // Tier 2: Mid-distance buildings, sidewalks & trees (z = 22 m) — soft radial mask around vanishing point
+        // Tier 2: Mid-distance buildings, sidewalks & trees (z = 22 m) — soft radial mask around vanishing point, fading off the open center sky
         drawTier(22, 0.50, (mc) => {
           const rInner = Math.min(fw, fh) * 0.16;
           const rOuter = Math.max(fw, fh) * 0.58;
@@ -2458,6 +2458,18 @@
           rg.addColorStop(1, 'rgba(0,0,0,1)');
           mc.fillStyle = rg;
           mc.fillRect(fx, fy, fw, fh);
+          // Protect the open sky/clouds/stars above the avenue so they remain at exact ∞ blur
+          mc.globalCompositeOperation = 'destination-out';
+          mc.beginPath();
+          mc.moveTo(vpX - fw * 0.04, vpY);
+          mc.lineTo(fx + fw * 0.16, fy);
+          mc.lineTo(fx + fw * 0.84, fy);
+          mc.lineTo(vpX + fw * 0.04, vpY);
+          mc.closePath();
+          mc.filter = `blur(${Math.max(12, Math.round(fw * 0.025))}px)`;
+          mc.fillStyle = 'rgba(0,0,0,1)';
+          mc.fill();
+          mc.filter = 'none';
         });
 
         // Tier 3: Near-mid road & lower sidewalk (z = 6.5 m) — soft vertical falloff from horizon down
