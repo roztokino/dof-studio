@@ -1081,17 +1081,6 @@
                   </select>
                   <button id="anaLearnBtn" class="px-1.5 py-0.5 rounded border text-xs btn-idle transition-colors" aria-label="Read CML anamorphic lens debate in Study Hub Reference">Learn more</button>
                 </div>
-
-                <label class="inline-flex items-center gap-1.5">
-                  <span class="text-[var(--muted-foreground)] font-medium">Aspect Ratio</span>
-                  <select id="aspectSelect" class="rounded-md px-2 py-1 text-xs" title="Aspect Ratio">
-                    <option value="native">Native Gate</option>
-                    <option value="1.7778" selected>16:9</option>
-                    <option value="1.85">1.85:1</option>
-                    <option value="2.39">2.39:1 Scope</option>
-                    <option value="1.3333">4:3 Classic</option>
-                  </select>
-                </label>
               </div>
 
               <!-- Sub-row 2: Assists & Compare -->
@@ -1187,6 +1176,16 @@
           <span>Double-click anywhere on the image to pull focus</span>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap font-mono tabular-nums">
+          <label class="inline-flex items-center gap-1.5 font-sans">
+            <span class="text-[var(--muted-foreground)] font-medium">Aspect Ratio</span>
+            <select id="aspectSelect" class="rounded-md px-1.5 py-0.5 text-xs" title="Aspect Ratio">
+              <option value="native">Native Gate</option>
+              <option value="1.7778" selected>16:9</option>
+              <option value="1.85">1.85:1</option>
+              <option value="2.39">2.39:1 Scope</option>
+              <option value="1.3333">4:3 Classic</option>
+            </select>
+          </label>
           <span id="vfBgBlur" data-term="cocInf" tabindex="0"></span>
           <span id="vfDiffNote" data-term="airy" tabindex="0"></span>
           <div class="flex items-center gap-1.5 font-sans">
@@ -4818,7 +4817,7 @@
 
     // Drawer active badge (keep non-default state obvious while Camera & Lens is collapsed)
     const dollyActive = Math.abs(state.camXTarget) > 0.01 || Math.abs(state.camYTarget) > 0.01;
-    const lensMonCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.snapshotA ? 1 : 0) + (state.aspect !== '1.7778' ? 1 : 0) + (dollyActive ? 1 : 0);
+    const lensMonCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.snapshotA ? 1 : 0) + (dollyActive ? 1 : 0);
     const lensBadge = document.getElementById('lensMonBadge');
     if (lensBadge) {
       lensBadge.textContent = `${lensMonCount} on`;
