@@ -2296,7 +2296,7 @@
     if (state.infBg === 'sky' && state.sceneStyle === 'photo' && PHOTO_ASSETS.has('inf_sky')) {
       const skyImg = PHOTO_ASSETS.get('inf_sky');
       const bSky = infBlur;
-      const refTanH = Math.tan((90.0 * Math.PI) / 360);
+      const refTanH = Math.tan((121.9 * Math.PI) / 360);
       const refScale = Math.max(fw / (2 * refTanH), fh / (2 * refTanH * (9 / 16)));
       const curScale = Math.max(fw / (2 * tanH), fh / (2 * tanV));
       const skyZoom = Math.max(0.25, Math.min(8.0, curScale / refScale));
@@ -2425,7 +2425,7 @@
     // 4a. City Avenue Environment (driven solely by infBg === 'avenue')
     if (isPhotoAvenue) {
       drawList.push({ z: 95, directBokeh: true, draw: (c) => {
-        const refTanH = Math.tan((90.0 * Math.PI) / 360);
+        const refTanH = Math.tan((121.9 * Math.PI) / 360);
         const refScale = Math.max(fw / (2 * refTanH), fh / (2 * refTanH * (9 / 16)));
         const curScale = Math.max(fw / (2 * tanH), fh / (2 * tanV));
         const fovZoom = Math.max(0.25, Math.min(8.0, curScale / refScale));
