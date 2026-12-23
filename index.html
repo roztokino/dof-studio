@@ -951,38 +951,28 @@
 
       <!-- Scene Elements & Actions Bar (Advanced / Study Hub Modes) -->
       <div class="px-3.5 py-2.5 border-b border-[var(--card-border)] space-y-2 adv-only">
-        <!-- Row 1: 4 Primary Scene Dropdowns -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
-          <label class="flex flex-col gap-1 text-xs min-w-0">
-            <span class="text-[var(--muted-foreground)] font-medium">Lighting</span>
-            <select id="lightingSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-              <option value="daylight" selected>Bright Daylight</option>
-              <option value="studio">Neutral Studio</option>
-              <option value="golden">Golden Hour</option>
-            </select>
-          </label>
-
+        <!-- Row 1: 3 Primary Scene Dropdowns -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <label class="flex flex-col gap-1 text-xs min-w-0">
             <span class="text-[var(--muted-foreground)] font-medium">Foreground Prop</span>
             <select id="fgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
               <option value="linepair" selected>Line-Pair Chart (Large)</option>
               <option value="siemens">Siemens Star (Large)</option>
               <option value="clapper">Clapper &amp; Slate</option>
-              <option value="lightbulb">Lightbulb (Floor Lamp)</option>
-              <option value="candle">Candle (Holder)</option>
+              <option value="lightbulb">Lightbulb</option>
+              <option value="candle">Candle</option>
               <option value="none">None</option>
             </select>
           </label>
 
           <label class="flex flex-col gap-1 text-xs min-w-0">
-            <span class="text-[var(--muted-foreground)] font-medium">Hero Subject</span>
+            <span class="text-[var(--muted-foreground)] font-medium">Subject</span>
             <select id="subjectSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-              <option value="female" selected>Portrait — Female</option>
-              <option value="male">Young Man w/ Skateboard</option>
+              <option value="female" selected>Female</option>
+              <option value="male">Male</option>
               <option value="chart">Siemens Star (Large)</option>
               <option value="linepair">Line-Pair Chart (Large)</option>
-              <option value="camera">Cinema Camera Rig</option>
-              <option value="bust">Classical Bust</option>
+              <option value="bust">Sculpture</option>
             </select>
           </label>
 
@@ -999,8 +989,8 @@
           </label>
         </div>
 
-        <!-- Row 2: Backdrop & Test Targets (always visible in Advanced) -->
-        <div id="advRow2Grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <!-- Row 2: Backdrop & Depth Target -->
+        <div id="advRow2Grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <label class="flex flex-col gap-1 text-xs min-w-0">
             <span class="text-[var(--muted-foreground)] font-medium" data-term="infBackground" tabindex="0">Infinity (∞) Backdrop</span>
             <select id="infBgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
@@ -1009,16 +999,6 @@
               <option value="linepairs">Line-Pair Target (∞)</option>
               <option value="siemens">Siemens Star (∞)</option>
               <option value="stars">Night Sky &amp; Stars (∞)</option>
-            </select>
-          </label>
-
-          <label class="flex flex-col gap-1 text-xs min-w-0">
-            <span class="text-[var(--muted-foreground)] font-medium" data-term="hfPatterns" tabindex="0">High-Freq Patterns</span>
-            <select id="hfPatternSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-              <option value="all">Lines + Stars (∞)</option>
-              <option value="lines">Wide Line-Pair Targets</option>
-              <option value="stars">Starfield / Pinpoints (∞)</option>
-              <option value="off" selected>Off</option>
             </select>
           </label>
 
@@ -1200,10 +1180,9 @@
           <span id="vfBgBlur" data-term="cocInf" tabindex="0"></span>
           <span id="vfDiffNote" data-term="airy" tabindex="0"></span>
           <div class="flex items-center gap-1.5 font-sans">
-            <select id="exportResSelect" class="rounded-md px-1.5 py-0.5 text-xs" title="PNG Export Width (HD / Full HD / 4K)">
-              <option value="1280">HD (1280px)</option>
-              <option value="1920" selected>FHD (1920px)</option>
-              <option value="3840">4K (3840px)</option>
+            <select id="exportResSelect" class="rounded-md px-1.5 py-0.5 text-xs" title="PNG Export Width (HD / UHD)">
+              <option value="1920" selected>HD (1920px)</option>
+              <option value="3840">UHD (3840px)</option>
             </select>
             <button id="exportPngBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1" title="Export annotated PNG">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1653,7 +1632,7 @@
     },
     {
       id: 'landscape', label: 'Hyperfocal', sensor: 'ff', focal: 24, ap: 11, focus: 'hyperfocal', hero: 4.0, fg: 1.35, bg: 28.0,
-      lighting: 'daylight', fgType: 'linepair', subjectType: 'camera', bgType: 'figure', hfPattern: 'off', ana: false, squeeze: 2.0,
+      lighting: 'daylight', fgType: 'linepair', subjectType: 'bust', bgType: 'figure', hfPattern: 'off', ana: false, squeeze: 2.0,
       lesson: 'Focusing at H keeps everything from H/2 straight through the distant city towers and horizon acceptably sharp.'
     },
     {
@@ -5370,7 +5349,7 @@
     }
     const dtWrap = document.getElementById('depthTargetWrap'), r2Grid = document.getElementById('advRow2Grid');
     if (dtWrap) dtWrap.classList.toggle('hidden', state.sceneStyle === 'photo');
-    if (r2Grid) r2Grid.className = `grid grid-cols-1 ${state.sceneStyle === 'photo' ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-2`;
+    if (r2Grid) r2Grid.className = `grid grid-cols-1 ${state.sceneStyle === 'photo' ? 'sm:grid-cols-1' : 'sm:grid-cols-2'} gap-2`;
     const lensBadge = document.getElementById('lensMonBadge');
     if (lensBadge) {
       lensBadge.textContent = `${lensMonCount} on`;
@@ -5498,13 +5477,11 @@
     document.getElementById('aspectSelect').value = state.aspect;
     document.getElementById('cocModeSelect').value = state.cocMode;
     document.getElementById('customCocSlider').value = state.customCocUm;
-    document.getElementById('lightingSelect').value = state.lighting;
     document.getElementById('fgSelect').value = state.fgType;
     document.getElementById('subjectSelect').value = state.subjectType;
     document.getElementById('heroHeightSlider').value = state.heroHeightM;
     document.getElementById('bgSelect').value = state.bgType;
     document.getElementById('infBgSelect').value = state.infBg;
-    document.getElementById('hfPatternSelect').value = state.hfPattern;
   }
 
   function pullFocusTo(targetM, durationMs = 1050) {
@@ -5536,7 +5513,7 @@
     if (state.rackAnimId) { cancelAnimationFrame(state.rackAnimId); state.rackAnimId = null; }
     state.sensorId = p.sensor; state.focalMm = p.focal; state.apIdx = nearestApertureIdx(p.ap);
     state.heroM = p.hero; state.fgM = p.fg; state.bgM = p.bg;
-    state.lighting = p.lighting; state.fgType = p.fgType; state.subjectType = p.subjectType; state.bgType = p.bgType; state.infBg = p.infBg || 'avenue'; state.hfPattern = p.hfPattern || 'all';
+    state.lighting = 'daylight'; state.fgType = p.fgType; state.subjectType = p.subjectType; state.bgType = p.bgType; state.infBg = p.infBg || 'avenue'; state.hfPattern = 'off';
     state.anamorphic = !!p.ana; state.squeeze = p.squeeze || 2.0;
     state.camX = 0; state.camXTarget = 0;
     state.camY = 0; state.camYTarget = 0;
@@ -5717,7 +5694,6 @@
       }
     }));
 
-    document.getElementById('lightingSelect').addEventListener('change', (e) => { state.lighting = e.target.value; renderAll(); });
     document.getElementById('fgSelect').addEventListener('change', (e) => { state.fgType = e.target.value; renderAll(); });
     document.getElementById('subjectSelect').addEventListener('change', (e) => { state.subjectType = e.target.value; renderAll(); });
     document.getElementById('heroHeightSlider').addEventListener('input', (e) => {
@@ -5730,7 +5706,6 @@
     });
     document.getElementById('bgSelect').addEventListener('change', (e) => { state.bgType = e.target.value; renderAll(); });
     document.getElementById('infBgSelect').addEventListener('change', (e) => { state.infBg = e.target.value; renderAll(); });
-    document.getElementById('hfPatternSelect').addEventListener('change', (e) => { state.hfPattern = e.target.value; renderAll(); });
     document.getElementById('anaChk').addEventListener('change', (e) => { state.anamorphic = e.target.checked; state.activePreset = null; renderAll(); });
     document.getElementById('anaSqueezeSelect').addEventListener('change', (e) => { state.squeeze = parseFloat(e.target.value); state.activePreset = null; renderAll(); });
     document.getElementById('depthTargetSelect').addEventListener('change', (e) => { state.depthTarget = e.target.value; renderAll(); });
