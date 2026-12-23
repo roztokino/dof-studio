@@ -2738,22 +2738,32 @@
       if (state.fgType !== 'none') {
         const fs = fgAnchor.s;
         const isTallFg = state.fgType === 'lightbulb' || state.fgType === 'candle';
-        const fwHalf = Math.max(26, (state.fgType === 'linepair' || state.fgType === 'siemens' ? 0.34 : isTallFg ? 0.20 : 0.22) * fs);
-        const fhHalf = Math.max(26, (state.fgType === 'linepair' || state.fgType === 'siemens' ? 0.26 : 0.22) * fs);
-        const fgTopY = isTallFg ? Math.min(fgMidHit.y - fhHalf, fgAnchor.y - 1.72 * fs) : fgMidHit.y - fhHalf;
+        const fwHalf = Math.max(14, (state.fgType === 'linepair' || state.fgType === 'siemens' ? 0.34 : isTallFg ? 0.18 : 0.20) * fs);
+        const fhHalf = Math.max(14, (state.fgType === 'linepair' || state.fgType === 'siemens' ? 0.26 : 0.20) * fs);
+        const fgTopY = isTallFg ? Math.min(fgMidHit.y - fhHalf, fgAnchor.y - 1.70 * fs) : fgMidHit.y - fhHalf;
         const fgCenterY = isTallFg ? fgAnchor.y - 1.44 * fs : fgMidHit.y;
-        state.hitRegions.push({ id: 'fg', label: 'FG', dist: state.fgM, x: fgMidHit.x, y: fgCenterY, r: Math.max(fwHalf, fhHalf), bx0: fgMidHit.x - fwHalf, by0: fgTopY, bx1: fgMidHit.x + fwHalf, by1: Math.max(fgMidHit.y + fhHalf, fgAnchor.y + 4) });
+        state.hitRegions.push({ id: 'fg', label: 'FG', dist: state.fgM, x: fgMidHit.x, y: fgCenterY, r: Math.max(fwHalf, fhHalf), bx0: fgMidHit.x - fwHalf, by0: fgTopY, bx1: fgMidHit.x + fwHalf, by1: Math.max(fgMidHit.y + fhHalf, fgAnchor.y + 3) });
       }
       const hs = heroAnchor.s * heroScale;
-      const hwHalf = Math.max(30, (state.subjectType === 'chart' || state.subjectType === 'linepair' ? 0.78 : 0.34) * hs);
-      const hwRight = state.subjectType === 'male' ? Math.max(hwHalf, 0.50 * hs) : hwHalf;
-      const hTopY = Math.min(heroMid.y - 0.32 * hs, heroAnchor.y - 1.76 * hs);
-      state.hitRegions.push({ id: 'hero', label: 'Subj', dist: state.heroM, x: heroMid.x, y: heroMid.y, r: Math.max(30, 0.34 * hs), bx0: heroAnchor.x - hwHalf, by0: hTopY, bx1: heroAnchor.x + hwRight, by1: heroAnchor.y + 8 });
+      const isPhotoHero = state.sceneStyle === 'photo';
+      const heroHalfM = (state.subjectType === 'chart' || state.subjectType === 'linepair')
+        ? 0.78
+        : isPhotoHero
+          ? (state.subjectType === 'male' ? 0.34 : state.subjectType === 'female' ? 0.27 : 0.25)
+          : 0.34;
+      const hwHalf = Math.max(14, heroHalfM * hs);
+      const hwRight = (!isPhotoHero && state.subjectType === 'male') ? Math.max(hwHalf, 0.50 * hs) : hwHalf;
+      const hTopY = heroAnchor.y - (isPhotoHero ? 1.72 : 1.76) * hs;
+      state.hitRegions.push({ id: 'hero', label: 'Subj', dist: state.heroM, x: heroMid.x, y: heroMid.y, r: Math.max(18, 0.30 * hs), bx0: heroAnchor.x - hwHalf, by0: hTopY, bx1: heroAnchor.x + hwRight, by1: heroAnchor.y + Math.max(3, 0.03 * hs) });
       if (state.bgType !== 'sweep' && state.bgType !== 'bokehwall') {
-        const bgTopY = proj(state.bgX, 1.8 + state.bgY, state.bgM).y;
+        const bs = bgMid.s;
+        const isBgChart = state.bgType === 'siemens' || state.bgType === 'linepair';
         const bgBotY = proj(state.bgX, state.bgY, state.bgM).y;
-        const bwHalf = Math.max(26, (state.bgType === 'siemens' || state.bgType === 'linepair' ? 4.2 : 0.36) * bgMid.s);
-        state.hitRegions.push({ id: 'bg', label: 'BG', dist: state.bgM, x: bgMid.x, y: bgMid.y, r: Math.max(26, 0.32 * bgMid.s), bx0: bgMid.x - bwHalf, by0: Math.min(bgTopY, bgMid.y - 26), bx1: bgMid.x + bwHalf, by1: Math.max(bgBotY + 6, bgMid.y + 26) });
+        const bgTopY = isBgChart ? proj(state.bgX, 5.2 + state.bgY, state.bgM).y : (bgBotY - 1.73 * bs);
+        const bwHalf = isBgChart
+          ? Math.max(18, 4.2 * bs)
+          : Math.max(8, (state.sceneStyle === 'photo' ? 0.28 : 0.30) * bs);
+        state.hitRegions.push({ id: 'bg', label: 'BG', dist: state.bgM, x: bgMid.x, y: (bgTopY + bgBotY) * 0.5, r: Math.max(10, bwHalf), bx0: bgMid.x - bwHalf, by0: bgTopY - 2, bx1: bgMid.x + bwHalf, by1: bgBotY + Math.max(3, 0.03 * bs) });
       }
     }
 
