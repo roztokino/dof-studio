@@ -1199,6 +1199,11 @@
           <span id="vfBgBlur" data-term="cocInf" tabindex="0"></span>
           <span id="vfDiffNote" data-term="airy" tabindex="0"></span>
           <div class="flex items-center gap-1.5 font-sans">
+            <select id="exportResSelect" class="rounded-md px-1.5 py-0.5 text-xs" title="PNG Export Width (HD / Full HD / 4K)">
+              <option value="1280">HD (1280px)</option>
+              <option value="1920" selected>FHD (1920px)</option>
+              <option value="3840">4K (3840px)</option>
+            </select>
             <button id="exportPngBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1" title="Export annotated PNG">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Export</span>
@@ -1237,10 +1242,10 @@
         </div>
         <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[var(--card-border)]">
           <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] mr-0.5" data-term="matchB" tabindex="0">Match B to A:</span>
-          <button id="matchBFramingBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle font-medium" title="Keep B-Cam's sensor & aperture; solve Focal Length to match A-Cam's horizontal FOV">Framing</button>
-          <button id="matchBDofApBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle font-medium" title="Keep B-Cam's sensor & Focal Length; solve f-stop to match A-Cam's total DoF">DoF (f/)</button>
-          <button id="matchBDofFLBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle font-medium" title="Keep B-Cam's sensor & aperture; solve Focal Length to match A-Cam's total DoF">DoF (FL)</button>
-          <button id="matchBEquivBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle font-medium" title="Keep B-Cam's sensor; solve both Focal Length & f-stop to match A-Cam's framing and DoF">Full Equiv.</button>
+          <button id="matchBFramingBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle font-medium" title="LOCKED on B-Cam: Sensor & Aperture. CHANGES: Lens (Focal Length) so the image width matches A-Cam.">Same Framing · change lens</button>
+          <button id="matchBDofApBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle font-medium" title="LOCKED on B-Cam: Sensor & Lens. CHANGES: Aperture (f-stop) so background blur / sharp zone matches A-Cam.">Same Blur · change f-stop</button>
+          <button id="matchBDofFLBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle font-medium" title="LOCKED on B-Cam: Sensor & Aperture. CHANGES: Lens (Focal Length) so background blur / sharp zone matches A-Cam.">Same Blur · change lens</button>
+          <button id="matchBEquivBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle font-medium" title="LOCKED on B-Cam: Sensor only. CHANGES: both Lens & f-stop to match A-Cam's view width AND sharp zone.">Same Framing + Blur · change both</button>
         </div>
       </div>
 
@@ -1689,8 +1694,8 @@
     peaking: { title: 'Focus Peaking', plain: 'Bright neon outline or zebra stripes highlighting sharp high-contrast edges inside DoF.', formula: 'Luminance/contour edge detector', live: () => state.peaking ? `${state.peakingStyle} · ${getPeakCol().name}` : 'Off' },
     rackFocus: { title: 'Rack Focus (Pull Between Two Planes)', plain: 'Smoothly shifts the lens focus ring from one scene distance to another without cutting, guiding the viewer’s eye (e.g., from a foreground prop to the subject). Pick your pair in Scene Distances & Rack Focus, then click the Pull button — it always shows the exact destination name and distance.', formula: 'Animates focus plane s over 1.2 seconds.', live: () => { const labels = { 'fg-hero': `FG (${fmtDist(state.fgM, true)}) ↔ Subj (${fmtDist(state.heroM, true)})`, 'hero-bg': `Subj (${fmtDist(state.heroM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'fg-bg': `FG (${fmtDist(state.fgM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'hero-inf': `Subj (${fmtDist(state.heroM, true)}) ↔ ∞` }; return labels[state.rackPair] || ''; } },
     compareAB: { title: 'A-Cam vs. B-Cam Comparison', plain: 'Switch between Single Cam, Compare Mode (side-by-side; stacks vertically on narrow screens), and Split View (draggable A/B wipe divider). Both cameras share the exact same scene elements (FG, Subject, BG, distances, lighting), while you adjust the 4 DoF parameters independently for A-Cam or B-Cam to explore sensor crop, framing, and DoF equivalence.', formula: 'Shortcut: A switches A-Cam ↔ B-Cam.', live: () => state.viewMode === 'single' ? 'Single Cam (A-Cam only)' : `${state.viewMode === 'split' ? 'Split View' : 'Compare Mode'} · Editing ${state.activeCam}-Cam` },
-    matchB: { title: 'Match B to A (Equivalence Solvers)', plain: 'Automatically solves B-Cam’s lens settings to match A-Cam after you change B-Cam’s sensor size, focal length, or f-stop. Framing adjusts FL for identical hFOV; DoF (f/) solves aperture for matching sharp zone; DoF (FL) solves focal length for matching sharp zone; Full Equiv. adjusts both FL and f-stop to match framing AND DoF (keeping entrance pupil constant).', formula: 'fB = fA × (wB ÷ wA)  |  NB = NA × (wB ÷ wA)', live: () => state.viewMode === 'single' ? 'Enter Compare Mode or Split View to use' : 'Click any Match B button to solve B-Cam' },
-    sceneStyle: { title: 'Scene Style: Vector | Photo (Pilot)', plain: 'Toggle between the crisp procedural Vector scene and the photorealistic pilot layer cutouts (Portrait — Female & City Avenue backdrop). Real hair, fabric, and architectural detail make subtle DoF blur easier to judge. Test charts (Siemens Star & Line-Pair) stay razor-sharp vector.', formula: 'Same optical math, distance, parallax & blur radius.', live: () => state.sceneStyle === 'photo' ? 'Active: Photo (pilot cutouts)' : 'Active: Vector' },
+    matchB: { title: 'Match B to A (Make Two Cameras Look Alike)', plain: 'Pick what you want B-Cam to match — the button tells you which setting changes and keeps the others locked. • Same Framing · change lens: Locks B-Cam’s sensor & f-stop; changes Focal Length so both cameras see the same width. • Same Blur · change f-stop: Locks B-Cam’s sensor & lens; changes Aperture so background blur matches. • Same Blur · change lens: Locks B-Cam’s sensor & f-stop; changes Focal Length so background blur matches. • Same Framing + Blur · change both: Locks only B-Cam’s sensor; changes both Lens & f-stop to match view width AND blur.', formula: 'Shorter lens / wider stop on smaller sensors.', live: () => state.viewMode === 'single' ? 'Enter Compare Mode or Split View to use' : 'Click any button to solve B-Cam' },
+    sceneStyle: { title: 'Scene Style: Vector | Photo', plain: 'Toggle between the crisp procedural Vector diagram and photorealistic AI-generated studio cutouts (Black student w/ braids, Asian student w/ skateboard, older South American man, Cinema Rig, Classical Bust, Clapperboard, Tungsten Bulb, Candle, and City Avenue). Test charts (Siemens Star & Line-Pair) stay razor-sharp vector.', formula: 'Same optical math, distance, parallax & blur radius.', live: () => state.sceneStyle === 'photo' ? 'Active: Photo (9 studio assets)' : 'Active: Vector' },
     presets: { title: 'Scene Presets (Teaching Scenarios)', plain: 'One-click starting-point setups — not browser history or saved tabs. Picking one loads a matched sensor, lens, lighting mood, and test targets to illustrate a specific concept right away. Tweak any slider and the preset clears automatically.', formula: '8 curated setups for classroom exploration.', live: () => { const p = PRESETS.find(x => x.id === state.activePreset); return p ? `Active: ${p.label}` : 'Custom setup (no preset active)'; } },
     hintsHelp: { title: 'Glossary Hints Toggle', plain: 'Hide popovers during classroom quizzes, or keep them On while learning.', formula: 'Hover (desktop) · Tap (mobile) · Esc (close)', live: () => state.hintsOn ? 'ON' : 'OFF' },
     themeToggle: { title: 'Colour Scheme (Dyslexia-Friendly / VGA)', plain: 'Dyslexia-Friendly (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'vga' ? 'Active: VGA High-Contrast (AAA)' : 'Active: Dyslexia-Friendly (BDA)' },
@@ -2012,20 +2017,49 @@
   // =========================================================
   // 6. VIEWFINDER SCENE (1 m → 100 m + ∞ HIGH-FREQ PATTERNS!)
   // =========================================================
+  const PHOTO_MANIFEST = {
+    hero_female: 'assets/hero_female.webp',
+    hero_male: 'assets/hero_male.webp',
+    bg_figure: 'assets/bg_figure.webp',
+    hero_camera: 'assets/hero_camera.webp',
+    hero_bust: 'assets/hero_bust.webp',
+    fg_clapper: 'assets/fg_clapper.webp',
+    fg_lightbulb: 'assets/fg_lightbulb.webp',
+    fg_candle: 'assets/fg_candle.webp',
+    bg: 'assets/bg_avenue_pilot.jpg'
+  };
   const PHOTO_ASSETS = {
-    hero: new Image(), heroReady: false, heroLoading: false,
-    bg: new Image(), bgReady: false, bgLoading: false,
+    imgs: {}, ready: {}, loading: {},
+    has(k) { return !!this.ready[k] && !!this.imgs[k]; },
+    get(k) { return this.imgs[k]; },
+    get bgReady() { return this.has('bg'); },
+    get bg() { return this.imgs.bg; },
     ensureLoaded() {
-      if (!this.heroLoading && !this.heroReady) {
-        this.heroLoading = true;
-        this.hero.onload = () => { this.heroReady = true; if (typeof renderAll === 'function' && state.sceneStyle === 'photo') renderAll(); };
-        this.hero.src = 'assets/hero_female_pilot.webp';
-      }
-      if (!this.bgLoading && !this.bgReady) {
-        this.bgLoading = true;
-        this.bg.onload = () => { this.bgReady = true; if (typeof renderAll === 'function' && state.sceneStyle === 'photo') renderAll(); };
-        this.bg.src = 'assets/bg_avenue_pilot.jpg';
-      }
+      Object.entries(PHOTO_MANIFEST).forEach(([k, src]) => {
+        if (this.loading[k] || this.ready[k]) return;
+        this.loading[k] = true;
+        const im = new Image();
+        im.onload = () => {
+          this.ready[k] = true;
+          if (typeof renderAll === 'function' && state.sceneStyle === 'photo') renderAll();
+        };
+        im.src = src;
+        this.imgs[k] = im;
+      });
+    },
+    drawBottom(ctx, key, cx, footY, targetH, yOffset = 0) {
+      if (state.sceneStyle !== 'photo' || !this.has(key)) return false;
+      const im = this.imgs[key];
+      const w = targetH * (im.naturalWidth / Math.max(1, im.naturalHeight));
+      ctx.drawImage(im, cx - w / 2, footY - targetH + yOffset, w, targetH);
+      return true;
+    },
+    drawCentered(ctx, key, cx, cy, targetH) {
+      if (state.sceneStyle !== 'photo' || !this.has(key)) return false;
+      const im = this.imgs[key];
+      const w = targetH * (im.naturalWidth / Math.max(1, im.naturalHeight));
+      ctx.drawImage(im, cx - w / 2, cy - targetH / 2, w, targetH);
+      return true;
     }
   };
 
@@ -2824,12 +2858,7 @@
     // Ground cast shadow
     ctx.fillStyle = pal.shadow; ctx.beginPath(); ctx.ellipse(cx + 0.14 * s, footY + 0.01 * s, 0.36 * s, 0.055 * s, 0, 0, Math.PI * 2); ctx.fill();
 
-    if (state.sceneStyle === 'photo' && PHOTO_ASSETS.heroReady) {
-      const figH = 1.74 * s;
-      const figW = figH * (PHOTO_ASSETS.hero.naturalWidth / Math.max(1, PHOTO_ASSETS.hero.naturalHeight));
-      ctx.drawImage(PHOTO_ASSETS.hero, cx - figW / 2, footY - figH + 0.03 * s, figW, figH);
-      return;
-    }
+    if (PHOTO_ASSETS.drawBottom(ctx, 'hero_female', cx, footY, 1.74 * s, 0.03 * s)) return;
 
     // Boots / shoes
     ctx.fillStyle = '#1f1b1d';
@@ -2956,6 +2985,11 @@
     // Ground cast shadow (shifted slightly right when holding skateboard)
     ctx.fillStyle = pal.shadow;
     ctx.beginPath();
+    if (PHOTO_ASSETS.has('hero_male') && state.sceneStyle === 'photo') {
+      ctx.ellipse(cx + 0.08 * s, footY + 0.01 * s, 0.42 * s, 0.055 * s, 0, 0, Math.PI * 2); ctx.fill();
+      PHOTO_ASSETS.drawBottom(ctx, 'hero_male', cx, footY, 1.78 * s, 0.03 * s);
+      return;
+    }
     ctx.ellipse(cx + (isSecondary ? 0.12 : 0.18) * s, footY + 0.01 * s, (isSecondary ? 0.36 : 0.44) * s, 0.058 * s, 0, 0, Math.PI * 2);
     ctx.fill();
 
@@ -3558,6 +3592,11 @@
     // Ground cast shadow
     ctx.fillStyle = pal.shadow;
     ctx.beginPath();
+    if (PHOTO_ASSETS.has('bg_figure') && state.sceneStyle === 'photo') {
+      ctx.ellipse(cx + 0.12 * s, footY + 0.01 * s, 0.36 * s, 0.055 * s, 0, 0, Math.PI * 2); ctx.fill();
+      PHOTO_ASSETS.drawBottom(ctx, 'bg_figure', cx, footY, 1.76 * s, 0.03 * s);
+      return;
+    }
     ctx.ellipse(cx + 0.16 * s, footY + 0.01 * s, 0.44 * s, 0.058 * s, 0, 0, Math.PI * 2);
     ctx.fill();
 
@@ -3990,6 +4029,7 @@
   function drawCinemaRig(ctx, base, pal) {
     const s = base.s, cx = base.x, footY = base.y, headY = footY - 1.32 * s;
     ctx.fillStyle = pal.shadow; ctx.beginPath(); ctx.ellipse(cx, footY, 0.38 * s, 0.06 * s, 0, 0, Math.PI * 2); ctx.fill();
+    if (PHOTO_ASSETS.drawBottom(ctx, 'hero_camera', cx, footY, 1.72 * s, 0.03 * s)) return;
     ctx.strokeStyle = '#1e293b'; ctx.lineWidth = Math.max(2, 0.03 * s);
     ctx.beginPath(); ctx.moveTo(cx, headY); ctx.lineTo(cx - 0.34 * s, footY); ctx.moveTo(cx, headY); ctx.lineTo(cx + 0.34 * s, footY); ctx.moveTo(cx, headY); ctx.lineTo(cx, footY - 0.02 * s); ctx.stroke();
     const bg = ctx.createLinearGradient(cx - 0.16 * s, headY - 0.24 * s, cx + 0.18 * s, headY); bg.addColorStop(0, '#334155'); bg.addColorStop(1, '#0f172a');
@@ -4004,6 +4044,7 @@
   function drawStudioBust(ctx, base, pal) {
     const s = base.s, cx = base.x, footY = base.y;
     ctx.fillStyle = pal.shadow; ctx.beginPath(); ctx.ellipse(cx + 0.12 * s, footY, 0.34 * s, 0.055 * s, 0, 0, Math.PI * 2); ctx.fill();
+    if (PHOTO_ASSETS.drawBottom(ctx, 'hero_bust', cx, footY, 1.66 * s, 0.02 * s)) return;
     ctx.fillStyle = '#334155'; ctx.fillRect(cx - 0.18 * s, footY - 1.15 * s, 0.36 * s, 1.15 * s);
     ctx.fillStyle = '#64748b'; ctx.fillRect(cx - 0.18 * s, footY - 1.15 * s, 0.11 * s, 1.15 * s);
     const g = ctx.createLinearGradient(cx - 0.18 * s, 0, cx + 0.18 * s, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#d6dbe0'); g.addColorStop(1, '#64748b');
@@ -4016,6 +4057,17 @@
     const s = mid.s, cx = mid.x, cy = mid.y;
     const sw = 0.34 * s, sh = 0.25 * s, barH = sh * 0.18;
     const left = cx - sw / 2, top = cy - sh / 2;
+
+    if (state.sceneStyle === 'photo' && PHOTO_ASSETS.has('fg_clapper')) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.ellipse(cx, base.y, 0.14 * base.s, 0.025 * base.s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(cx - Math.max(2, 0.015 * s), cy + sh * 0.42, Math.max(4, 0.03 * s), Math.max(0, base.y - (cy + sh * 0.42)));
+      PHOTO_ASSETS.drawCentered(ctx, 'fg_clapper', cx, cy, 0.36 * s);
+      ctx.restore();
+      return;
+    }
 
     // Grounded contact shadow & matte-black C-stand riser post + clamp
     ctx.save();
@@ -4172,6 +4224,15 @@
     const s = mid.s, cx = mid.x, cy = mid.y;
     const standTop = cy + 0.145 * s;
     ctx.save();
+    if (state.sceneStyle === 'photo' && PHOTO_ASSETS.has('fg_lightbulb')) {
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.ellipse(cx, base.y, 0.11 * base.s, 0.022 * base.s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(cx - Math.max(2, 0.016 * s), standTop - 0.02 * s, Math.max(4, 0.032 * s), Math.max(0, base.y - (standTop - 0.02 * s)));
+      PHOTO_ASSETS.drawBottom(ctx, 'fg_lightbulb', cx, standTop, 0.28 * s, 0.01 * s);
+      ctx.restore();
+      return;
+    }
 
     // Matte dark stand column anchored solidly to the ground
     const colW = Math.max(4, 0.036 * s);
@@ -4328,6 +4389,15 @@
     const s = mid.s, cx = mid.x, cy = mid.y;
     const holderY = cy + 0.145 * s;
     ctx.save();
+    if (state.sceneStyle === 'photo' && PHOTO_ASSETS.has('fg_candle')) {
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.ellipse(cx, base.y, 0.11 * base.s, 0.022 * base.s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(cx - Math.max(2, 0.018 * s), holderY - 0.015 * s, Math.max(4, 0.036 * s), Math.max(0, base.y - (holderY - 0.015 * s)));
+      PHOTO_ASSETS.drawBottom(ctx, 'fg_candle', cx, holderY, 0.28 * s, 0.01 * s);
+      ctx.restore();
+      return;
+    }
 
     // Matte dark tabletop stand column anchored solidly to the ground
     const colW = Math.max(6, 0.056 * s);
@@ -4647,12 +4717,17 @@
     const lineCol = isVga ? '#66ff66' : isDys ? '#8c8267' : '#cbd5e1';
     const barFill = isVga ? '#66ff66' : isDys ? '#1e40af' : '#10b981';
     const barMark = isVga ? '#ffff66' : isDys ? '#b45309' : '#2563eb';
-    const outW = 1440, imgH = Math.round(outW * (state.anamorphic ? 0.42 : 0.48)), panelH = isAB ? 210 : 228, ex = document.createElement('canvas');
-    ex.width = outW; ex.height = imgH + panelH; const ctx = ex.getContext('2d');
+    const resSel = document.getElementById('exportResSelect');
+    const targetW = Math.max(1280, Math.min(3840, parseInt(resSel ? resSel.value : '1920', 10) || 1920));
+    const outW = 1440, exScale = targetW / outW;
+    const imgH = Math.round(outW * (state.anamorphic ? 0.42 : 0.48)), panelH = isAB ? 210 : 228, ex = document.createElement('canvas');
+    ex.width = Math.round(outW * exScale); ex.height = Math.round((imgH + panelH) * exScale);
+    const ctx = ex.getContext('2d');
+    ctx.setTransform(exScale, 0, 0, exScale, 0, 0);
 
     if (!isAB) {
       const opt = computeOptics();
-      drawViewfinderToContext(ctx, outW, imgH, 1, opt, false);
+      drawViewfinderToContext(ctx, outW, imgH, exScale, opt, false);
       ctx.fillStyle = bg; ctx.fillRect(0, imgH, outW, panelH); ctx.strokeStyle = lineCol; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, imgH + 1); ctx.lineTo(outW, imgH + 1); ctx.stroke();
       const pad = 34; ctx.fillStyle = fg; ctx.font = '700 22px system-ui, sans-serif'; ctx.fillText('Depth of Field Studio — Optical Snapshot', pad, imgH + 38);
       ctx.fillStyle = muted; ctx.font = '500 14px ui-monospace, monospace'; ctx.textAlign = 'right'; ctx.fillText(`${state.lighting} · ${state.subjectType} · ∞:${state.infBg} · HF:${state.hfPattern} · ${new Date().toISOString().slice(0, 10)}`, outW - pad, imgH + 38); ctx.textAlign = 'left';
@@ -5657,7 +5732,7 @@
     document.getElementById('stylePhotoBtn').addEventListener('click', () => {
       state.sceneStyle = 'photo';
       PHOTO_ASSETS.ensureLoaded();
-      showToast('Photo Pilot: Female Portrait & City Avenue (charts stay vector)');
+      showToast('Photo Mode: 9 AI studio assets active (test charts stay vector)');
       renderAll();
     });
     document.getElementById('compareSwapBtn').addEventListener('click', swapABCams);
