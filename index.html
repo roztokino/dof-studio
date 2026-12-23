@@ -524,9 +524,9 @@
         <!-- View Complexity Switch: Base (4 core variables) | Advanced (all tools) | Study Hub & Reference -->
         <div class="inline-flex items-center gap-1.5">
           <div class="btn-seg-wrap text-xs" role="group" aria-label="Interface mode">
-            <button id="modeBaseBtn" class="px-2.5 py-1 transition-colors btn-active" data-term="uiMode" tabindex="0">Base</button>
-            <button id="modeAdvBtn" class="px-2.5 py-1 transition-colors btn-idle" data-term="uiMode" tabindex="0">Advanced</button>
-            <button id="modeStudyBtn" class="px-2.5 py-1 transition-colors btn-idle font-semibold" data-term="uiMode" tabindex="0">Study Hub &amp; Reference</button>
+            <button id="modeBaseBtn" class="px-2.5 py-1 transition-colors btn-active" data-term="uiMode" title="Base mode (Shortcut: 1)" tabindex="0">Base</button>
+            <button id="modeAdvBtn" class="px-2.5 py-1 transition-colors btn-idle" data-term="uiMode" title="Advanced mode (Shortcut: 2)" tabindex="0">Advanced</button>
+            <button id="modeStudyBtn" class="px-2.5 py-1 transition-colors btn-idle font-semibold" data-term="uiMode" title="Study Hub &amp; Reference (Shortcut: 3)" tabindex="0">Study Hub &amp; Reference</button>
           </div>
           <span id="advActiveBadge" class="hidden px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
         </div>
@@ -899,6 +899,20 @@
                 It nudges FG, Subject, and BG sideways once in real metres so they don’t hide behind each other — then leaves them fixed so changing Focal Length stays optically accurate.</p>
                 <p><strong>Q: Why use Siemens stars and wide line-pair charts?</strong><br>
                 Human faces hide mild softness. Repeating black-and-white stripes and radial wedges reveal tiny focus errors and diffraction softening at <strong>f/16–f/22</strong> immediately.</p>
+                <div class="pt-2 space-y-1.5">
+                  <strong class="block">Keyboard Shortcuts (paused automatically while typing or adjusting a slider/menu):</strong>
+                  <table class="text-xs">
+                    <thead>
+                      <tr><th>Key</th><th>Action</th><th>Key</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td class="font-mono font-bold">← → ↑ ↓</td><td>Step Camera Dolly (L/R/U/D)</td><td class="font-mono font-bold">R</td><td>Pull Rack Focus (⇄)</td></tr>
+                      <tr><td class="font-mono font-bold">C / 0</td><td>Re-center Camera Dolly</td><td class="font-mono font-bold">F</td><td>Toggle Fullscreen</td></tr>
+                      <tr><td class="font-mono font-bold">A</td><td>Save Shot A / Swap A ↔ Live</td><td class="font-mono font-bold">1 / 2 / 3</td><td>Base / Advanced / Study Hub</td></tr>
+                      <tr><td class="font-mono font-bold">P</td><td>Toggle Focus Peaking</td><td class="font-mono font-bold">Esc</td><td>Close popover / exit Fullscreen</td></tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </article>
           </div>
@@ -979,25 +993,52 @@
           </label>
         </div>
 
-        <!-- Row 2: Compact Collapsible Drawer Toggles + Layout Actions -->
+        <!-- Row 2: Backdrop & Test Targets (always visible in Advanced) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <label class="flex flex-col gap-1 text-xs min-w-0">
+            <span class="text-[var(--muted-foreground)] font-medium" data-term="infBackground" tabindex="0">Infinity (∞) Backdrop</span>
+            <select id="infBgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
+              <option value="sky" selected>Photorealistic Sky &amp; Clouds</option>
+              <option value="linepairs">Line-Pair Target (∞)</option>
+              <option value="siemens">Siemens Star (∞)</option>
+              <option value="stars">Night Sky &amp; Stars (∞)</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs min-w-0">
+            <span class="text-[var(--muted-foreground)] font-medium" data-term="hfPatterns" tabindex="0">High-Freq Patterns</span>
+            <select id="hfPatternSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
+              <option value="all">Lines + Stars (∞)</option>
+              <option value="lines">Wide Line-Pair Targets</option>
+              <option value="stars">Starfield / Pinpoints (∞)</option>
+              <option value="off" selected>Off</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs min-w-0">
+            <span class="text-[var(--muted-foreground)] font-medium" data-term="depthTarget" tabindex="0">Depth Target</span>
+            <select id="depthTargetSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]" aria-label="Symmetrical receding depth target">
+              <option value="off" selected>Off</option>
+              <option value="fence">Picket Fence</option>
+              <option value="wall">Low Checkered Wall</option>
+              <option value="trees">Equally Spaced Trees</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Row 3: Drawer Toggles (Camera & Lens first, Scene Presets second) + Layout Actions -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--card-border)] text-xs">
           <div class="flex flex-wrap items-center gap-1.5">
-            <button id="presetToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="presetBody" data-term="presets" tabindex="0">
-              <span id="presetCaret" aria-hidden="true">▸</span>
-              <span>Example Presets</span>
-              <span id="presetActiveLabel" class="hidden px-1.5 py-0 rounded-full text-[10px] font-medium border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
-            </button>
-
-            <button id="moreSceneToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="moreSceneBody" tabindex="0">
-              <span id="moreSceneCaret" aria-hidden="true">▸</span>
-              <span>More Scene</span>
-              <span id="moreSceneBadge" class="hidden px-1.5 py-0 rounded-full text-[10px] font-mono border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
-            </button>
-
             <button id="lensMonToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="lensMonBody" tabindex="0">
               <span id="lensMonCaret" aria-hidden="true">▸</span>
-              <span>Lens &amp; Monitoring</span>
+              <span>Camera &amp; Lens</span>
               <span id="lensMonBadge" class="hidden px-1.5 py-0 rounded-full text-[10px] font-mono border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
+            </button>
+
+            <button id="presetToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs btn-idle font-semibold transition-colors" aria-expanded="false" aria-controls="presetBody" data-term="presets" tabindex="0">
+              <span id="presetCaret" aria-hidden="true">▸</span>
+              <span>Scene Presets</span>
+              <span id="presetActiveLabel" class="hidden px-1.5 py-0 rounded-full text-[10px] font-medium border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
             </button>
           </div>
 
@@ -1013,143 +1054,135 @@
           </div>
         </div>
 
-        <!-- Drawer 1: Example Presets (collapsed by default) -->
+        <!-- Drawer 1: Camera & Lens (Option A: two balanced left rows + 3×3 Camera Dolly pad on right) -->
+        <div id="lensMonBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-3 space-y-2.5 text-xs">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex-1 space-y-2 min-w-0">
+              <!-- Sub-row 1: Optics & Framing -->
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] min-w-[74px]">Optics</span>
+
+                <div class="btn-seg-wrap text-xs" role="group" aria-label="Stop Label">
+                  <button id="modeF" class="px-2.5 py-1 transition-colors btn-active" data-term="aperture">f/</button>
+                  <button id="modeT" class="px-2.5 py-1 transition-colors btn-idle" data-term="tStop">T</button>
+                </div>
+
+                <div class="inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input id="anaChk" type="checkbox" class="accent-[#2563eb]" />
+                    <span class="font-medium" data-term="anamorphic" tabindex="0">Anamorphic</span>
+                  </label>
+                  <select id="anaSqueezeSelect" class="rounded px-1.5 py-0.5 text-xs disabled:opacity-45" disabled>
+                    <option value="2.0" selected>2.0×</option>
+                    <option value="1.8">1.8×</option>
+                    <option value="1.6">1.6×</option>
+                    <option value="1.5">1.5×</option>
+                    <option value="1.3">1.3×</option>
+                  </select>
+                  <button id="anaLearnBtn" class="px-1.5 py-0.5 rounded border text-xs btn-idle transition-colors" aria-label="Read CML anamorphic lens debate in Study Hub Reference">Learn more</button>
+                </div>
+
+                <label class="inline-flex items-center gap-1.5">
+                  <span class="text-[var(--muted-foreground)] font-medium" data-term="blades" tabindex="0">Iris</span>
+                  <select id="bladeSelect" class="rounded-md px-2 py-1 text-xs">
+                    <option value="0" selected>Circular</option>
+                    <option value="3">3-blade</option>
+                    <option value="5">5-blade</option>
+                    <option value="7">7-blade</option>
+                    <option value="9">9-blade</option>
+                  </select>
+                </label>
+
+                <label class="inline-flex items-center gap-1.5">
+                  <span class="text-[var(--muted-foreground)] font-medium">Aspect Ratio</span>
+                  <select id="aspectSelect" class="rounded-md px-2 py-1 text-xs" title="Aspect Ratio">
+                    <option value="native">Native Gate</option>
+                    <option value="1.7778" selected>16:9</option>
+                    <option value="1.85">1.85:1</option>
+                    <option value="2.39">2.39:1 Scope</option>
+                    <option value="1.3333">4:3 Classic</option>
+                  </select>
+                </label>
+              </div>
+
+              <!-- Sub-row 2: Assists & Compare -->
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] min-w-[74px]">Assists</span>
+
+                <div class="inline-flex flex-wrap items-center gap-1.5">
+                  <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card cursor-pointer select-none" title="Toggle Focus Peaking (Shortcut: P)">
+                    <input id="peakingChk" type="checkbox" class="accent-[#2563eb]" />
+                    <span class="font-medium" data-term="peaking" tabindex="0">Peaking</span>
+                  </label>
+                  <div id="peakingOptions" class="hidden flex items-center gap-1.5">
+                    <select id="peakingStyleSelect" class="rounded-md px-2 py-1 text-xs">
+                      <option value="outline" selected>Neon Outline</option>
+                      <option value="zebra">Zebra Stripes</option>
+                      <option value="both">Outline + Zebra</option>
+                    </select>
+                    <div class="flex items-center gap-1" id="peakingSwatches" role="group" aria-label="Peaking colour"></div>
+                  </div>
+                </div>
+
+                <!-- Compare: Shot A vs. Live (LAST) -->
+                <button id="shotASaveBtn" type="button" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="compareA" title="Save Shot A (Shortcut: A)" tabindex="0">
+                  <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                  <span>Save Shot A</span>
+                </button>
+                <div id="shotAGroup" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-amber-500 surface-card" role="group" aria-label="Shot A comparison controls">
+                  <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                  <span class="font-semibold text-[var(--foreground)] mr-0.5" data-term="compareA" tabindex="0">Shot A</span>
+                  <button id="shotASwapBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-active font-semibold" title="Swap Shot A with live setup (Shortcut: A)">⇄ Swap</button>
+                  <button id="shotAUpdateBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Overwrite Shot A with current live setup">Update</button>
+                  <button id="shotAClearBtn" type="button" class="px-1.5 py-0.5 rounded border text-xs btn-idle" title="Clear Shot A" aria-label="Clear Shot A">×</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right column: Full-height 3×3 Camera Dolly cross pad with crisp SVG arrows -->
+            <div class="flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-md border border-[var(--border)] surface-card shrink-0 lg:self-stretch" role="group" aria-label="Camera Dolly 4-way movement">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] whitespace-nowrap" data-term="parallaxPeek" title="Shortcuts: Arrow keys, C or 0 to center" tabindex="0">Camera Dolly</span>
+              <div class="grid grid-cols-3 gap-1 items-center justify-items-center">
+                <span></span>
+                <button id="peekUpBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-idle" title="Move camera up (Shortcut: ↑)" aria-label="Move camera up">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg>
+                </button>
+                <span></span>
+                <button id="peekLeftBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-idle" title="Move camera left (Shortcut: ←)" aria-label="Move camera left">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>
+                </button>
+                <button id="peekCenterBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-active" title="Center camera (Shortcut: C or 0)" aria-label="Center camera">
+                  <svg class="w-2.5 h-2.5" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="4"/></svg>
+                </button>
+                <button id="peekRightBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-idle" title="Move camera right (Shortcut: →)" aria-label="Move camera right">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+                </button>
+                <span></span>
+                <button id="peekDownBtn" type="button" class="w-7 h-6 flex items-center justify-center rounded border btn-idle" title="Move camera down (Shortcut: ↓)" aria-label="Move camera down">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
+                </button>
+                <span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Keyboard Shortcuts Legend -->
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 border-t border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
+            <span class="font-semibold text-[var(--foreground)]">Shortcuts:</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">←↑↓→</kbd> Dolly</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">C</kbd>/<kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">0</kbd> Center</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">A</kbd> Shot A / Swap</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">P</kbd> Peaking</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">R</kbd> Rack Pull</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">F</kbd> Full</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">1</kbd>/<kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">2</kbd>/<kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">3</kbd> Modes</span>
+          </div>
+        </div>
+
+        <!-- Drawer 2: Scene Presets (collapsed by default) -->
         <div id="presetBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-[200px]" id="presetStrip"></div>
           <p id="presetLessonNote" class="hidden text-xs text-[var(--muted-foreground)] leading-snug"></p>
-        </div>
-
-        <!-- Drawer 2: More Scene (collapsed by default) -->
-        <div id="moreSceneBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-2.5">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <label class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium" data-term="infBackground" tabindex="0">Infinity (∞) Backdrop</span>
-              <select id="infBgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="sky" selected>Photorealistic Sky &amp; Clouds</option>
-                <option value="linepairs">Line-Pair Target (∞)</option>
-                <option value="siemens">Siemens Star (∞)</option>
-                <option value="stars">Night Sky &amp; Stars (∞)</option>
-              </select>
-            </label>
-
-            <label class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium" data-term="hfPatterns" tabindex="0">High-Freq Patterns</span>
-              <select id="hfPatternSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-                <option value="all">Lines + Stars (∞)</option>
-                <option value="lines">Wide Line-Pair Targets</option>
-                <option value="stars">Starfield / Pinpoints (∞)</option>
-                <option value="off" selected>Off</option>
-              </select>
-            </label>
-
-            <label class="flex flex-col gap-1 text-xs min-w-0">
-              <span class="text-[var(--muted-foreground)] font-medium" data-term="depthTarget" tabindex="0">Depth Target</span>
-              <select id="depthTargetSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]" aria-label="Symmetrical receding depth target">
-                <option value="off" selected>Off</option>
-                <option value="fence">Picket Fence</option>
-                <option value="wall">Low Checkered Wall</option>
-                <option value="trees">Equally Spaced Trees</option>
-              </select>
-            </label>
-          </div>
-        </div>
-
-        <!-- Drawer 3: Lens & Monitoring (collapsed by default) -->
-        <div id="lensMonBody" class="hidden rounded-lg surface-sub border border-[var(--border)] p-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-          <div class="flex flex-wrap items-center gap-2">
-            <!-- 1. Stop Label (f/ | T) FIRST -->
-            <div class="btn-seg-wrap text-xs" role="group" aria-label="Stop Label">
-              <button id="modeF" class="px-2.5 py-1 transition-colors btn-active" data-term="aperture">f/</button>
-              <button id="modeT" class="px-2.5 py-1 transition-colors btn-idle" data-term="tStop">T</button>
-            </div>
-
-            <!-- Anamorphic -->
-            <div class="inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                <input id="anaChk" type="checkbox" class="accent-[#2563eb]" />
-                <span class="font-medium" data-term="anamorphic" tabindex="0">Anamorphic</span>
-              </label>
-              <select id="anaSqueezeSelect" class="rounded px-1.5 py-0.5 text-xs disabled:opacity-45" disabled>
-                <option value="2.0" selected>2.0×</option>
-                <option value="1.8">1.8×</option>
-                <option value="1.6">1.6×</option>
-                <option value="1.5">1.5×</option>
-                <option value="1.3">1.3×</option>
-              </select>
-              <button id="anaLearnBtn" class="px-1.5 py-0.5 rounded border text-xs btn-idle transition-colors" aria-label="Read CML anamorphic lens debate in Study Hub Reference">Learn more</button>
-            </div>
-
-            <!-- Iris -->
-            <label class="inline-flex items-center gap-1">
-              <span class="text-[var(--muted-foreground)] font-medium" data-term="blades" tabindex="0">Iris</span>
-              <select id="bladeSelect" class="rounded-md px-2 py-1 text-xs">
-                <option value="0" selected>Circular</option>
-                <option value="3">3-blade</option>
-                <option value="5">5-blade</option>
-                <option value="7">7-blade</option>
-                <option value="9">9-blade</option>
-              </select>
-            </label>
-
-            <!-- Aspect Ratio -->
-            <label class="inline-flex items-center gap-1">
-              <span class="text-[var(--muted-foreground)] font-medium">Aspect Ratio</span>
-              <select id="aspectSelect" class="rounded-md px-2 py-1 text-xs" title="Aspect Ratio">
-                <option value="native">Native Gate</option>
-                <option value="1.7778" selected>16:9</option>
-                <option value="1.85">1.85:1</option>
-                <option value="2.39">2.39:1 Scope</option>
-                <option value="1.3333">4:3 Classic</option>
-              </select>
-            </label>
-
-            <!-- Focus Peaking -->
-            <div class="inline-flex flex-wrap items-center gap-1.5">
-              <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] surface-card cursor-pointer select-none">
-                <input id="peakingChk" type="checkbox" class="accent-[#2563eb]" />
-                <span class="font-medium" data-term="peaking" tabindex="0">Peaking</span>
-              </label>
-              <div id="peakingOptions" class="hidden flex items-center gap-1.5">
-                <select id="peakingStyleSelect" class="rounded-md px-2 py-1 text-xs">
-                  <option value="outline" selected>Neon Outline</option>
-                  <option value="zebra">Zebra Stripes</option>
-                  <option value="both">Outline + Zebra</option>
-                </select>
-                <div class="flex items-center gap-1" id="peakingSwatches" role="group" aria-label="Peaking colour"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2.5">
-            <!-- Camera Dolly (3×3 cross pad moved into Lens & Monitoring) -->
-            <div class="inline-flex items-center gap-2 px-2 py-1 rounded-md border border-[var(--border)] surface-card" role="group" aria-label="Camera Dolly 4-way movement">
-              <span class="font-medium whitespace-nowrap" data-term="parallaxPeek" tabindex="0">Camera Dolly</span>
-              <div class="grid grid-cols-3 gap-0.5 items-center justify-items-center shrink-0">
-                <span></span>
-                <button id="peekUpBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera up (raise pedestal)" aria-label="Move camera up">↑</button>
-                <span></span>
-                <button id="peekLeftBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera left" aria-label="Move camera left">←</button>
-                <button id="peekCenterBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-active" title="Center camera" aria-label="Center camera">●</button>
-                <button id="peekRightBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera right" aria-label="Move camera right">→</button>
-                <span></span>
-                <button id="peekDownBtn" type="button" class="w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none btn-idle" title="Move camera down (lower pedestal)" aria-label="Move camera down">↓</button>
-                <span></span>
-              </div>
-            </div>
-
-            <!-- Compare: Shot A vs. Live (LAST) -->
-            <button id="shotASaveBtn" type="button" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="compareA" tabindex="0">
-              <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-              <span>Save Shot A</span>
-            </button>
-            <div id="shotAGroup" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-amber-500 surface-card" role="group" aria-label="Shot A comparison controls">
-              <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-              <span class="font-semibold text-[var(--foreground)] mr-0.5" data-term="compareA" tabindex="0">Shot A</span>
-              <button id="shotASwapBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-active font-semibold" title="Swap Shot A with the live setup">⇄ Swap</button>
-              <button id="shotAUpdateBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Overwrite Shot A with current live setup">Update</button>
-              <button id="shotAClearBtn" type="button" class="px-1.5 py-0.5 rounded border text-xs btn-idle" title="Clear Shot A" aria-label="Clear Shot A">×</button>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -1172,7 +1205,7 @@
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Export</span>
             </button>
-            <button id="fullscreenBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1" title="Full Screen (Esc to exit)">
+            <button id="fullscreenBtn" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1" title="Full Screen (Shortcut: F · Esc to exit)">
               <svg id="fsEnterIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
               <svg id="fsExitIcon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
               <span id="fsLabel">Full</span>
@@ -1445,7 +1478,7 @@
                 <option value="hero-inf">Subj ↔ ∞</option>
               </select>
             </div>
-            <button id="rackPullBtn" class="w-full px-3 py-1.5 rounded-md text-xs btn-primary-action transition-colors flex items-center justify-center gap-1.5 font-semibold" data-term="rackFocus" tabindex="0">
+            <button id="rackPullBtn" class="w-full px-3 py-1.5 rounded-md text-xs btn-primary-action transition-colors flex items-center justify-center gap-1.5 font-semibold" data-term="rackFocus" title="Pull Rack Focus (Shortcut: R)" tabindex="0">
               <span>⇄</span><span id="rackPullLabel">Pull Subj → FG (1.20 m)</span>
             </button>
           </div>
@@ -1641,12 +1674,12 @@
     peaking: { title: 'Focus Peaking', plain: 'Bright neon outline or zebra stripes highlighting sharp high-contrast edges inside DoF.', formula: 'Luminance/contour edge detector', live: () => state.peaking ? `${state.peakingStyle} · ${getPeakCol().name}` : 'Off' },
     rackFocus: { title: 'Rack Focus (Pull Between Two Planes)', plain: 'Smoothly shifts the lens focus ring from one scene distance to another without cutting, guiding the viewer’s eye (e.g., from a foreground prop to the subject). Pick your pair in Scene Distances & Rack Focus, then click the Pull button — it always shows the exact destination name and distance.', formula: 'Animates focus plane s over 1.2 seconds.', live: () => { const labels = { 'fg-hero': `FG (${fmtDist(state.fgM, true)}) ↔ Subj (${fmtDist(state.heroM, true)})`, 'hero-bg': `Subj (${fmtDist(state.heroM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'fg-bg': `FG (${fmtDist(state.fgM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'hero-inf': `Subj (${fmtDist(state.heroM, true)}) ↔ ∞` }; return labels[state.rackPair] || ''; } },
     compareA: { title: 'Compare: Shot A vs. Live', plain: 'Saves your current camera setup as Shot A so you can tweak any variable and see exact Δ changes in the comparison strip, sidebar table, Stage bar, and Sensor Sizes overlay. Use ⇄ Swap anytime to flip Shot A and Live back and forth.', formula: 'Stores optics & scene only — no UI lock-in.', live: () => state.snapshotA ? `Shot A: ${getSensor(state.snapshotA.sensorId).short} ${state.snapshotA.focalMm} mm ${fmtStop(APERTURES[state.snapshotA.apIdx])} @ ${fmtDist(state.snapshotA.focusM, true)}` : 'Click “Save Shot A” to capture a baseline' },
-    presets: { title: 'Example Presets (Teaching Scenarios)', plain: 'One-click starting-point setups — not browser history or saved tabs. Picking one loads a matched sensor, lens, lighting mood, and test targets to illustrate a specific concept right away. Tweak any slider and the preset clears automatically.', formula: '8 curated setups for classroom exploration.', live: () => { const p = PRESETS.find(x => x.id === state.activePreset); return p ? `Active: ${p.label}` : 'Custom setup (no preset active)'; } },
+    presets: { title: 'Scene Presets (Teaching Scenarios)', plain: 'One-click starting-point setups — not browser history or saved tabs. Picking one loads a matched sensor, lens, lighting mood, and test targets to illustrate a specific concept right away. Tweak any slider and the preset clears automatically.', formula: '8 curated setups for classroom exploration.', live: () => { const p = PRESETS.find(x => x.id === state.activePreset); return p ? `Active: ${p.label}` : 'Custom setup (no preset active)'; } },
     hintsHelp: { title: 'Glossary Hints Toggle', plain: 'Hide popovers during classroom quizzes, or keep them On while learning.', formula: 'Hover (desktop) · Tap (mobile) · Esc (close)', live: () => state.hintsOn ? 'ON' : 'OFF' },
     themeToggle: { title: 'Colour Scheme (Dyslexia-Friendly / VGA)', plain: 'Dyslexia-Friendly (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'vga' ? 'Active: VGA High-Contrast (AAA)' : 'Active: Dyslexia-Friendly (BDA)' },
     depthTarget: { title: 'Symmetrical Depth Target', plain: 'Adds matched receding cues on BOTH sides of the asphalt — a picket fence, low checkered wall, or equally spaced row of trees — stretching through the focus plane so depth-of-field falloff and perspective compression are unmistakable.', formula: 'Placed symmetrically along x = ±1.98 m (trees ±2.55 m).', live: () => state.depthTarget === 'off' ? 'Off' : `Active: ${state.depthTarget}` },
-    parallaxPeek: { title: 'Camera Dolly (4-Way Movement)', plain: 'Moves the virtual camera left/right (±0.42 m) or up/down (±0.38 m pedestal height) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving a true 3D depth cue. Click an active arrow again or ● to re-center.', formula: 'Shift ∝ (x − camX) ÷ z and (y − eyeHeight) ÷ z', live: () => (Math.abs(state.camX) < 0.02 && Math.abs(state.camY) < 0.02) ? 'Centered (0.00 m, 0.00 m)' : `X ${state.camX >= 0 ? '+' : ''}${state.camX.toFixed(2)} m · Y ${state.camY >= 0 ? '+' : ''}${state.camY.toFixed(2)} m` },
-    uiMode: { title: 'Base / Advanced / Study Hub & Reference', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced unlocks scene menus, collapsible Example Presets, More Scene, Lens & Monitoring, Camera Dolly, and Hero Height. Study Hub & Reference opens the unified Guide, Formula Reference, and Practice questions alongside all controls.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Hub (Guide · Reference · Practice)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
+    parallaxPeek: { title: 'Camera Dolly (4-Way Movement)', plain: 'Moves the virtual camera left/right (±0.42 m) or up/down (±0.38 m pedestal height) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving a true 3D depth cue. Use arrow keys (or C / 0 to center) when not editing a slider/field.', formula: 'Shift ∝ (x − camX) ÷ z and (y − eyeHeight) ÷ z', live: () => (Math.abs(state.camX) < 0.02 && Math.abs(state.camY) < 0.02) ? 'Centered (0.00 m, 0.00 m)' : `X ${state.camX >= 0 ? '+' : ''}${state.camX.toFixed(2)} m · Y ${state.camY >= 0 ? '+' : ''}${state.camY.toFixed(2)} m` },
+    uiMode: { title: 'Base / Advanced / Study Hub & Reference', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced shows all 7 scene dropdowns plus collapsible Camera & Lens and Scene Presets drawers and Hero Height. Study Hub & Reference opens the unified Guide, Formula Reference, and Practice questions. Shortcuts: 1 / 2 / 3.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Hub (Guide · Reference · Practice)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
   };
 
   // =========================================================
@@ -4795,13 +4828,7 @@
     document.getElementById('anaSqueezeSelect').disabled = !state.anamorphic;
     document.getElementById('peakingOptions').classList.toggle('hidden', !state.peaking);
 
-    // Drawer active badges (keep non-default state obvious while collapsed)
-    const moreSceneCount = (state.infBg !== 'sky' ? 1 : 0) + (state.hfPattern !== 'off' ? 1 : 0) + (state.depthTarget !== 'off' ? 1 : 0);
-    const moreBadge = document.getElementById('moreSceneBadge');
-    if (moreBadge) {
-      moreBadge.textContent = `${moreSceneCount} on`;
-      moreBadge.classList.toggle('hidden', moreSceneCount === 0);
-    }
+    // Drawer active badge (keep non-default state obvious while Camera & Lens is collapsed)
     const dollyActive = Math.abs(state.camXTarget) > 0.01 || Math.abs(state.camYTarget) > 0.01;
     const lensMonCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.snapshotA ? 1 : 0) + (state.blades !== 0 ? 1 : 0) + (state.aspect !== '1.7778' ? 1 : 0) + (dollyActive ? 1 : 0);
     const lensBadge = document.getElementById('lensMonBadge');
@@ -4811,7 +4838,7 @@
     }
 
     // Subtle indicator in Base mode if any advanced optical tools are active behind the scenes
-    const advCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.lockFraming ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.blades !== 0 ? 1 : 0) + ((Math.abs(state.camXTarget) > 0.01 || Math.abs(state.camYTarget) > 0.01) ? 1 : 0);
+    const advCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.lockFraming ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.blades !== 0 ? 1 : 0) + (dollyActive ? 1 : 0);
     const badgeEl = document.getElementById('advActiveBadge');
     if (state.uiMode === 'base' && advCount > 0) {
       badgeEl.textContent = `${advCount} on`;
@@ -4822,7 +4849,7 @@
 
     // 4-Way Camera Dolly button highlight sync
     const isCentered = Math.abs(state.camXTarget) <= 0.05 && Math.abs(state.camYTarget) <= 0.05;
-    const dollyBtnBase = 'w-6 h-5 flex items-center justify-center rounded border text-[11px] leading-none';
+    const dollyBtnBase = 'w-7 h-6 flex items-center justify-center rounded border transition-colors';
     document.getElementById('peekLeftBtn').className = `${dollyBtnBase} ${state.camXTarget < -0.05 ? 'btn-active' : 'btn-idle'}`;
     document.getElementById('peekUpBtn').className = `${dollyBtnBase} ${state.camYTarget > 0.05 ? 'btn-active' : 'btn-idle'}`;
     document.getElementById('peekCenterBtn').className = `${dollyBtnBase} ${isCentered ? 'btn-active' : 'btn-idle'}`;
@@ -5036,9 +5063,8 @@
         if (caret) caret.textContent = isOpen ? '▾' : '▸';
       });
     };
-    wireAdvDrawer('presetToggleBtn', 'presetBody', 'presetCaret');
-    wireAdvDrawer('moreSceneToggleBtn', 'moreSceneBody', 'moreSceneCaret');
     wireAdvDrawer('lensMonToggleBtn', 'lensMonBody', 'lensMonCaret');
+    wireAdvDrawer('presetToggleBtn', 'presetBody', 'presetCaret');
 
     // Unified Study Hub router (replaces old #faqModal popup)
     const openStudyHub = (tab = 'guide', anchorId = null) => {
@@ -5327,6 +5353,39 @@
       savedTheme = localStorage.getItem('dof_ui_theme') || 'dyslexia';
       savedMode = localStorage.getItem('dof_ui_mode') || 'base';
     } catch {}
+    // Conflict-free keyboard shortcuts (automatically paused inside inputs, selects, sliders & textareas)
+    document.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return;
+
+      const stepAxis = (cur, dir, mag) => {
+        if (dir < 0) return cur > 0.05 ? 0 : -mag;
+        return cur < -0.05 ? 0 : mag;
+      };
+
+      const key = e.key;
+      if (key === 'ArrowLeft') { e.preventDefault(); peekCameraTo(stepAxis(state.camXTarget, -1, 0.42), state.camYTarget); return; }
+      if (key === 'ArrowRight') { e.preventDefault(); peekCameraTo(stepAxis(state.camXTarget, 1, 0.42), state.camYTarget); return; }
+      if (key === 'ArrowUp') { e.preventDefault(); peekCameraTo(state.camXTarget, stepAxis(state.camYTarget, 1, 0.38)); return; }
+      if (key === 'ArrowDown') { e.preventDefault(); peekCameraTo(state.camXTarget, stepAxis(state.camYTarget, -1, 0.38)); return; }
+
+      const low = key.toLowerCase();
+      if (low === 'c' || key === '0') { peekCameraTo(0, 0); showToast('Camera Dolly centered'); }
+      else if (low === 'a') { if (state.snapshotA) swapShotA(); else saveShotA(); }
+      else if (low === 'p') {
+        state.peaking = !state.peaking;
+        document.getElementById('peakingChk').checked = state.peaking;
+        showToast(state.peaking ? 'Focus Peaking ON' : 'Focus Peaking OFF');
+        renderAll();
+      }
+      else if (low === 'r') { document.getElementById('rackPullBtn').click(); }
+      else if (low === 'f') { toggleFullscreen(); }
+      else if (key === '1') { applyUiMode('base'); }
+      else if (key === '2') { applyUiMode('adv'); }
+      else if (key === '3') { applyUiMode('study'); }
+    });
+
     initGlossary();
     initStudyMode(openStudyHub);
     applyPreset('avenue');
