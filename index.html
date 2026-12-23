@@ -2097,7 +2097,7 @@
 
     const eyeHeight = 1.48 + state.camY;
     const tanH = Math.tan((opt.hFOV * Math.PI) / 360), tanV = Math.tan((opt.vFOV * Math.PI) / 360);
-    const PHOTO_AV_VP_Y = state.infBg === 'avenue' ? 0.535 : 0.635; // Expanded 4:3 day avenue VP=0.535; night 16:9 VP=0.635
+    const PHOTO_AV_VP_Y = 0.535; // Measured vanishing point in both 4000x3000 day & night avenue plates (X=50%, Y=53.5%)
     const isPhotoAvHorizon = (state.infBg === 'avenue' || state.infBg === 'avenue_night') && state.sceneStyle === 'photo' && PHOTO_ASSETS.bgReady;
     const horizonY = fy + fh * (isPhotoAvHorizon ? PHOTO_AV_VP_Y : 0.53);
     const proj = (xM, yM, zM) => {
@@ -2306,7 +2306,8 @@
       if (baseH < skyH) { baseH = skyH; baseW = baseH * sAsp; }
       const sw = baseW * skyZoom, sh = baseH * skyZoom;
       const sx = fx + (fw - sw) / 2 - state.camX * Math.min(24, fw * 0.02);
-      const sy = sh >= skyH ? Math.min(fy, horizonY - sh + 20) : (horizonY - sh + 20);
+      const SKY_HORIZON_Y = 0.62; // Measured sky-to-hills horizon in 4000x3000 inf_sky_clouds.jpg
+      const sy = horizonY - sh * SKY_HORIZON_Y + 8;
       ctx.save();
       ctx.beginPath(); ctx.rect(fx, fy, fw, Math.max(2, horizonY - fy + 2)); ctx.clip();
       if (skyZoom < 0.999) {
