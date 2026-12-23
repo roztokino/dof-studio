@@ -968,8 +968,8 @@
               <option value="linepair" selected>Line-Pair Chart (Large)</option>
               <option value="siemens">Siemens Star (Large)</option>
               <option value="clapper">Clapper &amp; Slate</option>
-              <option value="lightbulb">Lightbulb</option>
-              <option value="candle">Candle</option>
+              <option value="lightbulb">Lightbulb (Floor Lamp)</option>
+              <option value="candle">Candle (Holder)</option>
               <option value="none">None</option>
             </select>
           </label>
@@ -987,10 +987,10 @@
           </label>
 
           <label class="flex flex-col gap-1 text-xs min-w-0">
-            <span class="text-[var(--muted-foreground)] font-medium">Deep Background</span>
+            <span class="text-[var(--muted-foreground)] font-medium">Background (BG)</span>
             <select id="bgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-              <option value="avenue" selected>City Avenue &amp; Traffic</option>
-              <option value="figure">Human Figure</option>
+              <option value="figure" selected>Human Figure</option>
+              <option value="car">Car</option>
               <option value="siemens">Siemens Star Wall (Large)</option>
               <option value="linepair">Line-Pair Chart Wall (Large)</option>
               <option value="bokehwall">Bokeh Light Wall</option>
@@ -1004,7 +1004,8 @@
           <label class="flex flex-col gap-1 text-xs min-w-0">
             <span class="text-[var(--muted-foreground)] font-medium" data-term="infBackground" tabindex="0">Infinity (∞) Backdrop</span>
             <select id="infBgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-              <option value="sky" selected>Photorealistic Sky &amp; Clouds</option>
+              <option value="avenue" selected>City Avenue</option>
+              <option value="sky">Sky &amp; Clouds</option>
               <option value="linepairs">Line-Pair Target (∞)</option>
               <option value="siemens">Siemens Star (∞)</option>
               <option value="stars">Night Sky &amp; Stars (∞)</option>
@@ -1622,17 +1623,17 @@
   const PRESETS = [
     {
       id: 'avenue', label: 'City Avenue', sensor: 'ff', focal: 35, ap: 2.8, focus: 2.0, hero: 2.0, fg: 1.2, bg: 16.0,
-      lighting: 'daylight', fgType: 'linepair', subjectType: 'female', bgType: 'avenue', hfPattern: 'off', ana: false, squeeze: 2.0,
+      lighting: 'daylight', fgType: 'linepair', subjectType: 'female', bgType: 'figure', hfPattern: 'off', ana: false, squeeze: 2.0,
       lesson: 'Stepped buildings (low front to tall towers) and receding cars with small circular headlights make distance and DoF falloff easy to read without clutter.'
     },
     {
       id: 'anamorphic', label: 'Anamorphic 2×', sensor: 's35', focal: 50, ap: 2.0, focus: 3.2, hero: 3.2, fg: 1.35, bg: 18.0,
-      lighting: 'golden', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'stars', ana: true, squeeze: 2.0,
+      lighting: 'golden', fgType: 'clapper', subjectType: 'female', bgType: 'figure', hfPattern: 'stars', ana: true, squeeze: 2.0,
       lesson: 'Starfield pinpoints and car headlights stretch into tall 2:1 oval bokeh with subtle cyan streaks while the 50 mm vertical DoF stays intact.'
     },
     {
       id: 'stars', label: 'Night Sky & Cars (∞)', sensor: 'ff', focal: 35, ap: 1.4, focus: 10000, hero: 3.5, fg: 1.4, bg: 18.0,
-      lighting: 'golden', fgType: 'clapper', subjectType: 'male', bgType: 'avenue', infBg: 'stars', hfPattern: 'stars', ana: false, squeeze: 2.0,
+      lighting: 'golden', fgType: 'clapper', subjectType: 'male', bgType: 'figure', infBg: 'stars', hfPattern: 'stars', ana: false, squeeze: 2.0,
       lesson: 'Focused at ∞, the multi-ray coloured stars snap razor sharp while the foreground clapperboard and portrait soften. Try dragging focus back to H!'
     },
     {
@@ -1647,17 +1648,17 @@
     },
     {
       id: 'rack', label: 'Rack Focus', sensor: 's35', focal: 75, ap: 2.0, focus: 1.35, hero: 3.8, fg: 1.35, bg: 18.0,
-      lighting: 'golden', fgType: 'clapper', subjectType: 'female', bgType: 'avenue', hfPattern: 'off', ana: false, squeeze: 2.0, autoRack: true,
+      lighting: 'golden', fgType: 'clapper', subjectType: 'female', bgType: 'figure', hfPattern: 'off', ana: false, squeeze: 2.0, autoRack: true,
       lesson: 'Click “⇄ Pull” in Scene Distances & Rack Focus (or double-click anywhere on the image) to sweep sharpness smoothly between the foreground clapperboard and the hero portrait.'
     },
     {
       id: 'landscape', label: 'Hyperfocal', sensor: 'ff', focal: 24, ap: 11, focus: 'hyperfocal', hero: 4.0, fg: 1.35, bg: 28.0,
-      lighting: 'daylight', fgType: 'linepair', subjectType: 'camera', bgType: 'avenue', hfPattern: 'off', ana: false, squeeze: 2.0,
+      lighting: 'daylight', fgType: 'linepair', subjectType: 'camera', bgType: 'figure', hfPattern: 'off', ana: false, squeeze: 2.0,
       lesson: 'Focusing at H keeps everything from H/2 straight through the distant city towers and horizon acceptably sharp.'
     },
     {
       id: 'diffraction', label: 'Diffraction Limit', sensor: 'mft', focal: 25, ap: 22, focus: 3.5, hero: 3.5, fg: 1.4, bg: 16.0,
-      lighting: 'studio', fgType: 'clapper', subjectType: 'chart', bgType: 'avenue', hfPattern: 'lines', ana: false, squeeze: 2.0,
+      lighting: 'studio', fgType: 'clapper', subjectType: 'chart', bgType: 'figure', hfPattern: 'lines', ana: false, squeeze: 2.0,
       lesson: 'At f/22 on Micro Four Thirds, the Airy disc exceeds CoC — watch the finest stripes on the line-pair charts soften across the frame.'
     }
   ];
@@ -1721,7 +1722,7 @@
     anamorphic: false, squeeze: 2.0,
     depthTarget: 'off', camX: 0, camXTarget: 0, camY: 0, camYTarget: 0, camAnimId: null,
     peaking: false, peakingStyle: 'outline', peakingColor: 'magenta',
-    lighting: 'daylight', fgType: 'linepair', subjectType: 'female', bgType: 'avenue',
+    lighting: 'daylight', fgType: 'linepair', subjectType: 'female', bgType: 'figure',
     infBg: 'sky', // 'sky' | 'linepairs' | 'siemens' | 'stars'
     hfPattern: 'off', // 'all' | 'lines' | 'stars' | 'off'
     sensorAlign: 'center', hintsOn: true, fullscreen: false,
@@ -2021,6 +2022,7 @@
     hero_female: 'assets/hero_female.webp',
     hero_male: 'assets/hero_male.webp',
     bg_figure: 'assets/bg_figure.webp',
+    bg_car: 'assets/bg_car.webp',
     hero_camera: 'assets/hero_camera.webp',
     hero_bust: 'assets/hero_bust.webp',
     fg_clapper: 'assets/fg_clapper.webp',
@@ -2283,26 +2285,30 @@
       if (showStars) renderStarfield(pal.darkScene);
     }
 
+    const isPhotoAvenue = state.infBg === 'avenue' && state.sceneStyle === 'photo' && PHOTO_ASSETS.bgReady;
+    const isVectorAvenue = state.infBg === 'avenue' && !isPhotoAvenue;
     // 2. Receding Ground (enhanced texture gradient + atmospheric horizon haze + depth-blur tiers)
-    if (state.bgType === 'sweep') {
+    if (state.bgType === 'sweep' || (state.infBg === 'sky' && state.sceneStyle === 'photo')) {
       const gg = ctx.createLinearGradient(0, horizonY, 0, fy + fh);
       gg.addColorStop(0, pal.sidewalk); gg.addColorStop(1, pal.roadBot);
       ctx.fillStyle = gg; ctx.fillRect(fx, horizonY, fw, fy + fh - horizonY);
-      // Perspective floor grid (distance lines compress toward horizon + converging depth rays)
-      ctx.strokeStyle = pal.darkScene ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)';
-      ctx.lineWidth = 1;
-      for (const gx of [-6, -4, -2, -1, 0, 1, 2, 4, 6]) {
-        const p0 = proj(gx, 0, 0.7), p1 = proj(gx, 0, 80);
-        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-      }
-      for (const z of [0.8, 1.2, 1.6, 2, 2.5, 3, 4, 5, 6, 8, 10, 14, 20, 30, 50]) {
-        const pl = proj(-20, 0, z), pr = proj(20, 0, z);
-        if (pl.y > horizonY && pl.y < fy + fh) {
-          ctx.strokeStyle = (z === 1 || z === 2 || z === 3 || z === 5 || z === 10) ? pal.laneLine : (pal.darkScene ? 'rgba(255,255,255,0.13)' : 'rgba(15,23,42,0.11)');
-          ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.lineTo(pr.x, pr.y); ctx.stroke();
+      if (state.bgType === 'sweep') {
+        // Perspective floor grid (distance lines compress toward horizon + converging depth rays)
+        ctx.strokeStyle = pal.darkScene ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.14)';
+        ctx.lineWidth = 1;
+        for (const gx of [-6, -4, -2, -1, 0, 1, 2, 4, 6]) {
+          const p0 = proj(gx, 0, 0.7), p1 = proj(gx, 0, 80);
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+        }
+        for (const z of [0.8, 1.2, 1.6, 2, 2.5, 3, 4, 5, 6, 8, 10, 14, 20, 30, 50]) {
+          const pl = proj(-20, 0, z), pr = proj(20, 0, z);
+          if (pl.y > horizonY && pl.y < fy + fh) {
+            ctx.strokeStyle = (z === 1 || z === 2 || z === 3 || z === 5 || z === 10) ? pal.laneLine : (pal.darkScene ? 'rgba(255,255,255,0.13)' : 'rgba(15,23,42,0.11)');
+            ctx.beginPath(); ctx.moveTo(pl.x, pl.y); ctx.lineTo(pr.x, pr.y); ctx.stroke();
+          }
         }
       }
-    } else if (!(state.bgType === 'avenue' && state.sceneStyle === 'photo' && PHOTO_ASSETS.bgReady)) {
+    } else if (!isPhotoAvenue) {
       const rg = ctx.createLinearGradient(0, horizonY, 0, fy + fh);
       rg.addColorStop(0, pal.roadTop); rg.addColorStop(1, pal.roadBot);
       ctx.fillStyle = rg; ctx.fillRect(fx, horizonY, fw, fy + fh - horizonY);
@@ -2356,10 +2362,9 @@
       ctx.fillRect(fx, horizonY, fw, hh);
     }
 
-    // 3. Distant Horizon Mountains & Skyline (90 m) — shown for City Avenue & Human Figure
+    // 3. Distant Horizon Mountains & Skyline (90 m) — Vector City Avenue only
     const isInfTarget = state.infBg === 'linepairs' || state.infBg === 'siemens';
-    const isPhotoAvenue = state.bgType === 'avenue' && state.sceneStyle === 'photo' && PHOTO_ASSETS.bgReady;
-    if (!isInfTarget && !isPhotoAvenue && (state.bgType === 'avenue' || state.bgType === 'figure')) {
+    if (!isInfTarget && isVectorAvenue) {
       drawPlaneWithBlur(ctx, w, h, dpr, blurPxFor(90), state.peaking, inFocus(90), sq, (c) => {
         c.fillStyle = pal.mountain; c.beginPath(); c.moveTo(fx, horizonY + 2);
         [[-55, 7], [-38, 13], [-24, 8], [-11, 17], [3, 9], [16, 15], [32, 8], [48, 14], [65, 6]].forEach(([mx, my]) => { const p = proj(mx, my, 95); c.lineTo(p.x, p.y); });
@@ -2371,29 +2376,12 @@
       });
     }
 
-    // 4. Painter-Sorted Midground, Deep Background, Traffic & High-Frequency Targets (5 m → 85 m!)
+    // 4. Painter-Sorted City Avenue Backdrop + Discrete Background (BG) Object + High-Frequency Targets
     const drawList = [];
 
-    if (state.bgType === 'bokehwall') {
-      drawList.push({ z: state.bgM, directBokeh: true, draw: (c) => {
-        const tl = proj(-10, 4.6, state.bgM), br = proj(10, 0.2, state.bgM);
-        c.fillStyle = pal.darkScene ? '#0b0f19' : '#1e293b'; c.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
-        const palette = ['#ffcf56', '#ffffff', '#38bdf8', '#fb923c', '#f472b6', '#a7f3d0'];
-        // Dense grid of tiny point-sized LED dots (22 mm radius) for dramatic pinpoint→bokeh transitions
-        for (let row = 0; row < 7; row++) for (let col = 0; col < 17; col++) {
-          const lx = -7.2 + col * 0.9 + (row % 2 ? 0.22 : -0.22);
-          const ly = 0.55 + row * 0.60;
-          drawBokehBulb(c, proj(lx, ly, state.bgM), bokehRadiusPx(state.bgM, 22), palette[(row * 17 + col) % palette.length], true, w, h, sq, state.anamorphic && row === 3 && col % 4 === 1);
-        }
-      }});
-    } else if (state.bgType === 'siemens') {
-      // Giant Siemens Star Billboard Wall filling a large portion of the deep background
-      drawList.push({ z: state.bgM, draw: (c) => drawSiemensWallAt(c, state.bgX, state.bgM, 7.6, 5.2, proj, pal, 0) });
-    } else if (state.bgType === 'linepair') {
-      // Giant Wide Line-Pair Chart Wall filling a large portion of the deep background
-      drawList.push({ z: state.bgM, draw: (c) => drawLinePairWallAt(c, state.bgX, state.bgM, 8.8, 5.2, proj, pal, 0) });
-    } else if (state.bgType === 'avenue' && state.sceneStyle === 'photo' && PHOTO_ASSETS.bgReady) {
-      drawList.push({ z: Math.max(20, state.bgM), draw: (c) => {
+    // 4a. City Avenue Environment (driven solely by infBg === 'avenue')
+    if (isPhotoAvenue) {
+      drawList.push({ z: 95, draw: (c) => {
         const refTan = Math.tan((54.4 * Math.PI) / 360);
         const curTan = Math.max(0.08, Math.tan((opt.hFOV * Math.PI) / 360));
         const fovZoom = Math.max(0.85, Math.min(4.2, refTan / curTan));
@@ -2402,19 +2390,17 @@
         let drawW, drawH;
         if (imgAsp > frameAsp) { drawH = fh * fovZoom; drawW = drawH * imgAsp; }
         else { drawW = fw * fovZoom; drawH = drawW / imgAsp; }
-        // Keep image covering frame even on ultra-wide lenses
         if (drawW < fw) { const k = fw / drawW; drawW *= k; drawH *= k; }
         if (drawH < fh) { const k = fh / drawH; drawW *= k; drawH *= k; }
         const shiftX = -state.camX * Math.min(42, fw * 0.045);
         const shiftY = state.camY * Math.min(28, fh * 0.045);
-        // Align photo vanishing point (~52% height) with optical horizonY
         const dx = fx + (fw - drawW) / 2 + shiftX;
         const dy = horizonY - drawH * 0.54 + shiftY;
         const clampedDy = Math.min(fy, Math.max(fy + fh - drawH, dy));
         c.drawImage(PHOTO_ASSETS.bg, dx, clampedDy, drawW, drawH);
       }});
-    } else if (state.bgType === 'avenue' || state.bgType === 'figure') {
-      // Stepped city buildings: lowest in front (4.6–5.6 m) rising taller behind even after perspective foreshortening (h/z: 0.27 → 0.65)
+    } else if (isVectorAvenue) {
+      // Stepped vector city buildings: lowest in front (4.6–5.6 m) rising taller behind
       [
         { x: -6.8, z: 64, w: 6.2, h: 35, side: 'L', alt: true },
         { x:  6.8, z: 60, w: 6.0, h: 36, side: 'R', alt: false },
@@ -2423,18 +2409,42 @@
         { x: -6.4, z: 22, w: 5.8, h: 4.6, side: 'L', alt: true },
         { x:  6.4, z: 25, w: 5.8, h: 5.6, side: 'R', alt: false }
       ].forEach(b => drawList.push({ z: b.z, draw: (c) => draw25DBuilding(c, b, proj, pal, hazeAlpha(b.z)) }));
+    }
 
-      if (state.bgType === 'avenue') {
-        [{ x: -0.95, z: 68, toward: true, col: '#cbd5e1' }, { x: 1.05, z: 44, toward: false, col: '#b91c1c' }, { x: -0.92, z: Math.max(8, state.bgM + 6), toward: true, col: '#2563eb' }].forEach(car => {
-          drawList.push({ z: car.z, draw: (c) => draw25DCar(c, car, proj, pal, hazeAlpha(car.z)) });
-          drawList.push({ z: car.z - 0.1, directBokeh: true, draw: (c) => {
-            [-0.6, 0.6].forEach(ox => drawBokehBulb(c, proj(car.x + ox, 0.68, car.z), bokehRadiusPx(car.z, car.toward ? 52 : 42), car.toward ? '#fff5cc' : '#ff3b30', pal.darkScene || car.toward, w, h, sq, state.anamorphic));
-          }});
-        });
-      } else {
-        // Dedicated full-detail older gentleman Human Figure standing on the city avenue
-        drawList.push({ z: state.bgM, draw: (c) => drawBgHumanFigure(c, proj(state.bgX, 0, state.bgM), pal, hazeAlpha(state.bgM)) });
+    // 4b. Discrete Background (BG) Object placed at state.bgM
+    if (state.bgType === 'bokehwall') {
+      drawList.push({ z: state.bgM, directBokeh: true, draw: (c) => {
+        const tl = proj(-10, 4.6, state.bgM), br = proj(10, 0.2, state.bgM);
+        c.fillStyle = pal.darkScene ? '#0b0f19' : '#1e293b'; c.fillRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+        const palette = ['#ffcf56', '#ffffff', '#38bdf8', '#fb923c', '#f472b6', '#a7f3d0'];
+        for (let row = 0; row < 7; row++) for (let col = 0; col < 17; col++) {
+          const lx = -7.2 + col * 0.9 + (row % 2 ? 0.22 : -0.22);
+          const ly = 0.55 + row * 0.60;
+          drawBokehBulb(c, proj(lx, ly, state.bgM), bokehRadiusPx(state.bgM, 22), palette[(row * 17 + col) % palette.length], true, w, h, sq, state.anamorphic && row === 3 && col % 4 === 1);
+        }
+      }});
+    } else if (state.bgType === 'siemens') {
+      drawList.push({ z: state.bgM, draw: (c) => drawSiemensWallAt(c, state.bgX, state.bgM, 7.6, 5.2, proj, pal, 0) });
+    } else if (state.bgType === 'linepair') {
+      drawList.push({ z: state.bgM, draw: (c) => drawLinePairWallAt(c, state.bgX, state.bgM, 8.8, 5.2, proj, pal, 0) });
+    } else if (state.bgType === 'car') {
+      const carObj = { x: state.bgX, z: state.bgM, toward: true, col: '#2563eb' };
+      drawList.push({ z: state.bgM, draw: (c) => {
+        const anchor = proj(state.bgX, 0, state.bgM);
+        if (state.sceneStyle === 'photo' && PHOTO_ASSETS.has('bg_car')) {
+          c.fillStyle = pal.shadow; c.beginPath(); c.ellipse(anchor.x, anchor.y + 2, 1.05 * anchor.s, 0.14 * anchor.s, 0, 0, Math.PI * 2); c.fill();
+          PHOTO_ASSETS.drawBottom(c, 'bg_car', anchor.x, anchor.y, 1.52 * anchor.s, 0.04 * anchor.s);
+        } else {
+          draw25DCar(c, carObj, proj, pal, isPhotoAvenue ? 0 : hazeAlpha(state.bgM));
+        }
+      }});
+      if (!(state.sceneStyle === 'photo' && PHOTO_ASSETS.has('bg_car'))) {
+        drawList.push({ z: state.bgM - 0.1, directBokeh: true, draw: (c) => {
+          [-0.6, 0.6].forEach(ox => drawBokehBulb(c, proj(state.bgX + ox, 0.68, state.bgM), bokehRadiusPx(state.bgM, 52), '#fff5cc', true, w, h, sq, state.anamorphic));
+        }});
       }
+    } else if (state.bgType === 'figure') {
+      drawList.push({ z: state.bgM, draw: (c) => drawBgHumanFigure(c, proj(state.bgX, 0, state.bgM), pal, isPhotoAvenue ? 0 : hazeAlpha(state.bgM)) });
     }
 
     // Symmetrical Equally Spaced Trees Depth Target (works across avenue & studio sweep!)
@@ -2447,11 +2457,11 @@
       }
     }
 
-    // Optional wide high-frequency line-pair targets (never blocks avenue cars or stands beside the human figure)
+    // Optional wide high-frequency line-pair targets (always razor-sharp vector)
     if (showLines) {
       if (state.bgType === 'sweep') {
         drawList.push({ z: state.bgM + 0.5, draw: (c) => drawLinePairBoard(c, state.bgX + (state.bgX > 0 ? -1.45 : 1.45), state.bgM + 0.5, 2.3, 1.75, proj, pal) });
-      } else if (state.bgType === 'avenue') {
+      } else if (state.infBg === 'avenue') {
         drawList.push({ z: 36, draw: (c) => drawLinePairBoard(c, 3.9, 36, 4.9, 3.4, proj, pal) });
         drawList.push({ z: 75, draw: (c) => drawLinePairBoard(c, -4.4, 75, 9.6, 6.4, proj, pal) });
       }
@@ -2586,10 +2596,13 @@
       state.vfGeom = { fx, fy, fw, fh, horizonY, eyeHeight, baseScale };
       state.hitRegions = [];
       if (state.fgType !== 'none') {
-        const fs = fgMidHit.s;
-        const fwHalf = Math.max(26, (state.fgType === 'linepair' || state.fgType === 'siemens' ? 0.34 : 0.22) * fs);
+        const fs = fgAnchor.s;
+        const isTallFg = state.fgType === 'lightbulb' || state.fgType === 'candle';
+        const fwHalf = Math.max(26, (state.fgType === 'linepair' || state.fgType === 'siemens' ? 0.34 : isTallFg ? 0.20 : 0.22) * fs);
         const fhHalf = Math.max(26, (state.fgType === 'linepair' || state.fgType === 'siemens' ? 0.26 : 0.22) * fs);
-        state.hitRegions.push({ id: 'fg', label: 'FG', dist: state.fgM, x: fgMidHit.x, y: fgMidHit.y, r: Math.max(fwHalf, fhHalf), bx0: fgMidHit.x - fwHalf, by0: fgMidHit.y - fhHalf, bx1: fgMidHit.x + fwHalf, by1: Math.max(fgMidHit.y + fhHalf, fgAnchor.y) });
+        const fgTopY = isTallFg ? Math.min(fgMidHit.y - fhHalf, fgAnchor.y - 1.72 * fs) : fgMidHit.y - fhHalf;
+        const fgCenterY = isTallFg ? fgAnchor.y - 1.44 * fs : fgMidHit.y;
+        state.hitRegions.push({ id: 'fg', label: 'FG', dist: state.fgM, x: fgMidHit.x, y: fgCenterY, r: Math.max(fwHalf, fhHalf), bx0: fgMidHit.x - fwHalf, by0: fgTopY, bx1: fgMidHit.x + fwHalf, by1: Math.max(fgMidHit.y + fhHalf, fgAnchor.y + 4) });
       }
       const hs = heroAnchor.s * heroScale;
       const hwHalf = Math.max(30, (state.subjectType === 'chart' || state.subjectType === 'linepair' ? 0.78 : 0.34) * hs);
@@ -2599,7 +2612,7 @@
       if (state.bgType !== 'sweep' && state.bgType !== 'bokehwall') {
         const bgTopY = proj(state.bgX, 1.8, state.bgM).y;
         const bgBotY = proj(state.bgX, 0, state.bgM).y;
-        const bwHalf = Math.max(26, (state.bgType === 'siemens' || state.bgType === 'linepair' ? 4.2 : 0.36) * bgMid.s);
+        const bwHalf = Math.max(26, (state.bgType === 'siemens' || state.bgType === 'linepair' ? 4.2 : state.bgType === 'car' ? 1.05 : 0.36) * bgMid.s);
         state.hitRegions.push({ id: 'bg', label: 'BG', dist: state.bgM, x: bgMid.x, y: bgMid.y, r: Math.max(26, 0.32 * bgMid.s), bx0: bgMid.x - bwHalf, by0: Math.min(bgTopY, bgMid.y - 26), bx1: bgMid.x + bwHalf, by1: Math.max(bgBotY + 6, bgMid.y + 26) });
       }
     }
@@ -4221,27 +4234,34 @@
     ctx.restore();
   }
   function drawLightbulb(ctx, mid, base) {
-    const s = mid.s, cx = mid.x, cy = mid.y;
-    const standTop = cy + 0.145 * s;
+    const s = base.s, cx = base.x, footY = base.y;
+    const lampH = 1.66 * s;
+    const standTop = footY - lampH * 0.78;
+    const cy = footY - lampH * 0.89;
     ctx.save();
     if (state.sceneStyle === 'photo' && PHOTO_ASSETS.has('fg_lightbulb')) {
       ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.beginPath(); ctx.ellipse(cx, base.y, 0.11 * base.s, 0.022 * base.s, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#18181b';
-      ctx.fillRect(cx - Math.max(2, 0.016 * s), standTop - 0.02 * s, Math.max(4, 0.032 * s), Math.max(0, base.y - (standTop - 0.02 * s)));
-      PHOTO_ASSETS.drawBottom(ctx, 'fg_lightbulb', cx, standTop, 0.28 * s, 0.01 * s);
+      ctx.beginPath(); ctx.ellipse(cx, footY, 0.16 * s, 0.028 * s, 0, 0, Math.PI * 2); ctx.fill();
+      PHOTO_ASSETS.drawBottom(ctx, 'fg_lightbulb', cx, footY, lampH, 0.02 * s);
       ctx.restore();
       return;
     }
 
-    // Matte dark stand column anchored solidly to the ground
+    // Matte dark floor lamp column anchored solidly to the ground (matches photo floor lamp)
     const colW = Math.max(4, 0.036 * s);
     const colGrad = ctx.createLinearGradient(cx - colW / 2, 0, cx + colW / 2, 0);
     colGrad.addColorStop(0, '#0f172a');
     colGrad.addColorStop(0.42, '#334155');
     colGrad.addColorStop(1, '#090d16');
     ctx.fillStyle = colGrad;
-    ctx.fillRect(cx - colW / 2, standTop, colW, Math.max(0, base.y - standTop));
+    ctx.fillRect(cx - colW / 2, standTop, colW, Math.max(0, footY - standTop));
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath(); ctx.ellipse(cx, footY, 0.16 * s, 0.028 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#92702c';
+    ctx.beginPath(); ctx.ellipse(cx, footY - 0.012 * s, 0.145 * s, 0.025 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#b48a3e';
+    ctx.fillRect(cx - colW * 0.72, footY - lampH * 0.34, colW * 1.44, Math.max(3, 0.022 * s));
+    ctx.fillRect(cx - colW * 0.72, footY - lampH * 0.58, colW * 1.44, Math.max(3, 0.022 * s));
 
     // Small weighted base flange
     const baseW = 0.15 * s, baseH = Math.max(4, 0.028 * s);
@@ -4386,27 +4406,40 @@
   }
 
   function drawCandle(ctx, mid, base) {
-    const s = mid.s, cx = mid.x, cy = mid.y;
-    const holderY = cy + 0.145 * s;
+    const s = base.s, cx = base.x, footY = base.y;
+    const holderTop = footY - 1.26 * s;
+    const holderY = holderTop;
+    const cy = holderTop - 0.145 * s;
     ctx.save();
-    if (state.sceneStyle === 'photo' && PHOTO_ASSETS.has('fg_candle')) {
+    // Draw slender antique-brass floor candle holder (pedestal candlestick stand)
+    const drawBrassHolder = () => {
+      const colW = Math.max(4, 0.036 * s);
+      const colGrad = ctx.createLinearGradient(cx - colW / 2, 0, cx + colW / 2, 0);
+      colGrad.addColorStop(0, '#5c4319'); colGrad.addColorStop(0.38, '#d4af5f'); colGrad.addColorStop(0.68, '#a67c32'); colGrad.addColorStop(1, '#3d2c0e');
       ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.beginPath(); ctx.ellipse(cx, base.y, 0.11 * base.s, 0.022 * base.s, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#18181b';
-      ctx.fillRect(cx - Math.max(2, 0.018 * s), holderY - 0.015 * s, Math.max(4, 0.036 * s), Math.max(0, base.y - (holderY - 0.015 * s)));
-      PHOTO_ASSETS.drawBottom(ctx, 'fg_candle', cx, holderY, 0.28 * s, 0.01 * s);
+      ctx.beginPath(); ctx.ellipse(cx, footY, 0.16 * s, 0.028 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = colGrad;
+      ctx.fillRect(cx - colW / 2, holderTop, colW, Math.max(0, footY - holderTop));
+      // Decorative knops along candlestick stem
+      [0.24, 0.52, 0.80].forEach(f => {
+        ctx.fillStyle = '#c89e48';
+        ctx.beginPath(); ctx.ellipse(cx, footY - (footY - holderTop) * f, colW * 1.15, Math.max(3, 0.022 * s), 0, 0, Math.PI * 2); ctx.fill();
+      });
+      // Weighted brass floor base
+      ctx.fillStyle = '#8d6924';
+      ctx.beginPath(); ctx.ellipse(cx, footY - 0.012 * s, 0.145 * s, 0.026 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#cfa855';
+      ctx.beginPath(); ctx.ellipse(cx, footY - 0.022 * s, 0.105 * s, 0.018 * s, 0, 0, Math.PI * 2); ctx.fill();
+      // Top drip saucer lip
+      ctx.fillStyle = '#9c752b';
+      ctx.beginPath(); ctx.ellipse(cx, holderTop, 0.098 * s, Math.max(3, 0.018 * s), 0, 0, Math.PI * 2); ctx.fill();
+    };
+    drawBrassHolder();
+    if (state.sceneStyle === 'photo' && PHOTO_ASSETS.has('fg_candle')) {
+      PHOTO_ASSETS.drawBottom(ctx, 'fg_candle', cx, holderTop + 0.008 * s, 0.34 * s, 0.006 * s);
       ctx.restore();
       return;
     }
-
-    // Matte dark tabletop stand column anchored solidly to the ground
-    const colW = Math.max(6, 0.056 * s);
-    const colGrad = ctx.createLinearGradient(cx - colW / 2, 0, cx + colW / 2, 0);
-    colGrad.addColorStop(0, '#0f172a');
-    colGrad.addColorStop(0.4, '#334155');
-    colGrad.addColorStop(1, '#090d16');
-    ctx.fillStyle = colGrad;
-    ctx.fillRect(cx - colW / 2, holderY + 0.012 * s, colW, Math.max(0, base.y - (holderY + 0.012 * s)));
 
     // Aged brass saucer / candle dish
     const dishRx = 0.095 * s, dishRy = Math.max(3, 0.020 * s);
@@ -5484,7 +5517,7 @@
     if (state.rackAnimId) { cancelAnimationFrame(state.rackAnimId); state.rackAnimId = null; }
     state.sensorId = p.sensor; state.focalMm = p.focal; state.apIdx = nearestApertureIdx(p.ap);
     state.heroM = p.hero; state.fgM = p.fg; state.bgM = p.bg;
-    state.lighting = p.lighting; state.fgType = p.fgType; state.subjectType = p.subjectType; state.bgType = p.bgType; state.infBg = p.infBg || 'sky'; state.hfPattern = p.hfPattern || 'all';
+    state.lighting = p.lighting; state.fgType = p.fgType; state.subjectType = p.subjectType; state.bgType = p.bgType; state.infBg = p.infBg || 'avenue'; state.hfPattern = p.hfPattern || 'all';
     state.anamorphic = !!p.ana; state.squeeze = p.squeeze || 2.0;
     state.camX = 0; state.camXTarget = 0;
     state.camY = 0; state.camYTarget = 0;
@@ -6123,17 +6156,17 @@
   }
 
   const STUDY_GUIDE_DEMOS = {
-    shallow: { label: 'Shallow focus (f/1.4)', preset: { sensorId: 'ff', focalMm: 35, ap: 1.4, heroM: 2.0, fgM: 1.2, bgM: 16, focusM: 2.0, lighting: 'daylight', bgType: 'avenue', fgType: 'linepair', subjectType: 'female' } },
-    deep: { label: 'Deep focus (f/11)', preset: { sensorId: 'ff', focalMm: 24, ap: 11, heroM: 2.4, fgM: 1.2, bgM: 16, focusM: 2.4, lighting: 'daylight', bgType: 'avenue', fgType: 'linepair', subjectType: 'female' } },
+    shallow: { label: 'Shallow focus (f/1.4)', preset: { sensorId: 'ff', focalMm: 35, ap: 1.4, heroM: 2.0, fgM: 1.2, bgM: 16, focusM: 2.0, lighting: 'daylight', bgType: 'figure', fgType: 'linepair', subjectType: 'female' } },
+    deep: { label: 'Deep focus (f/11)', preset: { sensorId: 'ff', focalMm: 24, ap: 11, heroM: 2.4, fgM: 1.2, bgM: 16, focusM: 2.4, lighting: 'daylight', bgType: 'figure', fgType: 'linepair', subjectType: 'female' } },
     isolate: { label: 'Isolation (85 mm f/1.4)', preset: { sensorId: 'ff', focalMm: 85, ap: 1.4, heroM: 3.0, fgM: 1.3, bgM: 16, focusM: 3.0, lighting: 'golden', bgType: 'bokehwall', fgType: 'none', subjectType: 'female' } },
-    dist2m: { label: '50 mm f/2.8 @ 2 m', preset: { sensorId: 'ff', focalMm: 50, ap: 2.8, heroM: 2.0, fgM: 1.1, bgM: 16, focusM: 2.0, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } },
-    dist4m: { label: '50 mm f/2.8 @ 4 m (4× DoF)', preset: { sensorId: 'ff', focalMm: 50, ap: 2.8, heroM: 4.0, fgM: 1.4, bgM: 16, focusM: 4.0, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } },
-    fl100: { label: '100 mm f/2.8 @ 4 m (¼× DoF)', preset: { sensorId: 'ff', focalMm: 100, ap: 2.8, heroM: 4.0, fgM: 1.4, bgM: 16, focusM: 4.0, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } },
-    scenA: { label: 'Scenario A: f/4 @ 1.2 m', preset: { sensorId: 'ff', focalMm: 35, ap: 4.0, heroM: 1.2, fgM: 0.7, bgM: 12, focusM: 1.2, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } },
-    scenB: { label: 'Scenario B: f/2.8 @ 2.4 m', preset: { sensorId: 'ff', focalMm: 35, ap: 2.8, heroM: 2.4, fgM: 1.2, bgM: 16, focusM: 2.4, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } },
+    dist2m: { label: '50 mm f/2.8 @ 2 m', preset: { sensorId: 'ff', focalMm: 50, ap: 2.8, heroM: 2.0, fgM: 1.1, bgM: 16, focusM: 2.0, lighting: 'daylight', bgType: 'figure', fgType: 'none', subjectType: 'female' } },
+    dist4m: { label: '50 mm f/2.8 @ 4 m (4× DoF)', preset: { sensorId: 'ff', focalMm: 50, ap: 2.8, heroM: 4.0, fgM: 1.4, bgM: 16, focusM: 4.0, lighting: 'daylight', bgType: 'figure', fgType: 'none', subjectType: 'female' } },
+    fl100: { label: '100 mm f/2.8 @ 4 m (¼× DoF)', preset: { sensorId: 'ff', focalMm: 100, ap: 2.8, heroM: 4.0, fgM: 1.4, bgM: 16, focusM: 4.0, lighting: 'daylight', bgType: 'figure', fgType: 'none', subjectType: 'female' } },
+    scenA: { label: 'Scenario A: f/4 @ 1.2 m', preset: { sensorId: 'ff', focalMm: 35, ap: 4.0, heroM: 1.2, fgM: 0.7, bgM: 12, focusM: 1.2, lighting: 'daylight', bgType: 'figure', fgType: 'none', subjectType: 'female' } },
+    scenB: { label: 'Scenario B: f/2.8 @ 2.4 m', preset: { sensorId: 'ff', focalMm: 35, ap: 2.8, heroM: 2.4, fgM: 1.2, bgM: 16, focusM: 2.4, lighting: 'daylight', bgType: 'figure', fgType: 'none', subjectType: 'female' } },
     scenC: { label: 'Scenario C: close-up @ 0.65 m', preset: { sensorId: 'ff', focalMm: 50, ap: 8.0, heroM: 0.65, fgM: 0.5, bgM: 10, focusM: 0.65, lighting: 'studio', bgType: 'sweep', fgType: 'none', subjectType: 'chart' } },
-    myth24: { label: 'Matched 24 mm @ 1.5 m', preset: { sensorId: 'ff', focalMm: 24, ap: 2.8, heroM: 1.5, fgM: 0.9, bgM: 16, focusM: 1.5, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } },
-    myth100: { label: 'Matched 100 mm @ 6.2 m', preset: { sensorId: 'ff', focalMm: 100, ap: 2.8, heroM: 6.2, fgM: 2.2, bgM: 20, focusM: 6.2, lighting: 'daylight', bgType: 'avenue', fgType: 'none', subjectType: 'female' } }
+    myth24: { label: 'Matched 24 mm @ 1.5 m', preset: { sensorId: 'ff', focalMm: 24, ap: 2.8, heroM: 1.5, fgM: 0.9, bgM: 16, focusM: 1.5, lighting: 'daylight', bgType: 'figure', fgType: 'none', subjectType: 'female' } },
+    myth100: { label: 'Matched 100 mm @ 6.2 m', preset: { sensorId: 'ff', focalMm: 100, ap: 2.8, heroM: 6.2, fgM: 2.2, bgM: 20, focusM: 6.2, lighting: 'daylight', bgType: 'figure', fgType: 'none', subjectType: 'female' } }
   };
 
   let studyUiRef = null;
