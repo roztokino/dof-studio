@@ -2310,14 +2310,20 @@
       ctx.save();
       ctx.beginPath(); ctx.rect(fx, fy, fw, Math.max(2, horizonY - fy + 2)); ctx.clip();
       if (skyZoom < 0.999) {
-        const bgBlur = Math.max(14, fw * 0.025) + bSky * 0.5;
-        ctx.filter = `blur(${bgBlur.toFixed(1)}px)`;
-        ctx.drawImage(skyImg, fx + (fw - baseW) / 2, fy - 8, baseW, baseH);
-        ctx.filter = 'none';
+        const sg = ctx.createLinearGradient(0, fy, 0, horizonY);
+        sg.addColorStop(0, '#5f87b4');
+        sg.addColorStop(1, '#c8d8e8');
+        ctx.fillStyle = sg;
+        ctx.fillRect(fx, fy, fw, Math.max(2, horizonY - fy + 2));
       }
       if (bSky >= 0.35) ctx.filter = `blur(${bSky.toFixed(2)}px)`;
       ctx.drawImage(skyImg, sx, sy, sw, sh);
       ctx.filter = 'none';
+      if (skyZoom < 0.999) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(sx + 0.5, sy + 0.5, sw - 1, sh - 1);
+      }
       ctx.restore();
     }
 
@@ -2441,17 +2447,15 @@
         const vpX = fx + fw / 2 - state.camX * maxShiftX * 0.25;
         const vpY = baseDy + drawH * PHOTO_AV_VP_Y + state.camY * maxShiftY * 0.25;
 
-        // Seamless blurred atmospheric cover extension when zooming wider than 35mm FF (no black bars or static lock!)
+        // Clean neutral matte outside the finite photo plate when zooming wider than 35mm FF (no misleading blur halo!)
+        const plateX = isWideOut ? Math.max(fx, baseDx) : fx;
+        const plateY = isWideOut ? Math.max(fy, baseDy) : fy;
+        const plateW = isWideOut ? Math.min(fx + fw, baseDx + drawW) - plateX : fw;
+        const plateH = isWideOut ? Math.min(fy + fh, baseDy + drawH) - plateY : fh;
         if (isWideOut) {
-          const extBlur = Math.max(18, fw * 0.03) + blurPxFor(Infinity) * 0.5;
-          const extDx = fx + (fw - coverW) / 2 - state.camX * maxShiftX * 0.12;
-          const extDy = Math.min(fy, Math.max(fy + fh - coverH, horizonY - coverH * PHOTO_AV_VP_Y));
           c.save();
           c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
-          c.filter = `blur(${extBlur.toFixed(1)}px)`;
-          c.drawImage(PHOTO_ASSETS.bg, extDx, extDy, coverW, coverH);
-          c.filter = 'none';
-          c.fillStyle = state.infBg === 'avenue_night' ? 'rgba(6, 10, 20, 0.22)' : 'rgba(18, 28, 42, 0.12)';
+          c.fillStyle = state.infBg === 'avenue_night' ? '#070a12' : '#141923';
           c.fillRect(fx, fy, fw, fh);
           c.restore();
         }
@@ -2469,9 +2473,9 @@
           const dx = baseDx + sx;
           const dy = drawH >= fh ? Math.min(fy, Math.max(fy + fh - drawH, baseDy + sy)) : (baseDy + sy);
           const bPx = blurPxFor(z);
-          if (!maskFn && !isWideOut) {
+          if (!maskFn) {
             c.save();
-            c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
+            c.beginPath(); c.rect(plateX, plateY, plateW, plateH); c.clip();
             if (bPx >= 0.35) c.filter = `blur(${bPx.toFixed(2)}px)`;
             c.drawImage(PHOTO_ASSETS.bg, dx, dy, drawW, drawH);
             c.filter = 'none';
@@ -2484,38 +2488,11 @@
           oc.filter = bPx >= 0.35 ? `blur(${bPx.toFixed(2)}px)` : 'none';
           oc.drawImage(PHOTO_ASSETS.bg, dx, dy, drawW, drawH);
           oc.filter = 'none';
-          if (maskFn) {
-            oc.globalCompositeOperation = 'destination-in';
-            maskFn(oc, dx, dy, drawW, drawH);
-          }
-          // Soft edge feather into blurred cover extension when zoomed wider than 35mm FF
-          if (isWideOut) {
-            oc.globalCompositeOperation = 'destination-out';
-            const fX = Math.max(12, drawW * 0.12), fY = Math.max(10, drawH * 0.10);
-            if (dx > fx + 0.5) {
-              const gl = oc.createLinearGradient(dx, 0, dx + fX, 0);
-              gl.addColorStop(0, 'rgba(0,0,0,1)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
-              oc.fillStyle = gl; oc.fillRect(dx, dy, fX, drawH);
-            }
-            if (dx + drawW < fx + fw - 0.5) {
-              const gr = oc.createLinearGradient(dx + drawW - fX, 0, dx + drawW, 0);
-              gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
-              oc.fillStyle = gr; oc.fillRect(dx + drawW - fX, dy, fX, drawH);
-            }
-            if (dy > fy + 0.5) {
-              const gt = oc.createLinearGradient(0, dy, 0, dy + fY);
-              gt.addColorStop(0, 'rgba(0,0,0,1)'); gt.addColorStop(1, 'rgba(0,0,0,0)');
-              oc.fillStyle = gt; oc.fillRect(dx, dy, drawW, fY);
-            }
-            if (dy + drawH < fy + fh - 0.5) {
-              const gb = oc.createLinearGradient(0, dy + drawH - fY, 0, dy + drawH);
-              gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(1, 'rgba(0,0,0,1)');
-              oc.fillStyle = gb; oc.fillRect(dx, dy + drawH - fY, drawW, fY);
-            }
-          }
+          oc.globalCompositeOperation = 'destination-in';
+          maskFn(oc, dx, dy, drawW, drawH);
           oc.globalCompositeOperation = 'source-over';
           c.save();
-          c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
+          c.beginPath(); c.rect(plateX, plateY, plateW, plateH); c.clip();
           c.drawImage(off, 0, 0, w, h);
           c.restore();
         };
@@ -2568,6 +2545,14 @@
           mc.fillStyle = vg;
           mc.fillRect(dx, y0, dw, Math.max(1, dy + dh - y0));
         });
+
+        if (isWideOut) {
+          c.save();
+          c.strokeStyle = 'rgba(255,255,255,0.22)';
+          c.lineWidth = 1;
+          c.strokeRect(plateX + 0.5, plateY + 0.5, Math.max(0, plateW - 1), Math.max(0, plateH - 1));
+          c.restore();
+        }
       }});
     } else if (isVectorAvenue) {
       // Stepped vector city buildings: lowest in front (4.6–5.6 m) rising taller behind
