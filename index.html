@@ -6836,6 +6836,13 @@
   }
 
   initUI();
+
+  // Register offline Service Worker on http(s) origins (safe no-op on file://)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    });
+  }
 })();
 </script>
 </body>
