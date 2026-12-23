@@ -2292,18 +2292,31 @@
 
       if (showStars) renderStarfield(pal.darkScene);
     }
-    // Photorealistic Sky & Clouds backdrop (blurred at infinity)
+    // Photorealistic Sky & Clouds backdrop (blurred at infinity, locked to lens/sensor FOV)
     if (state.infBg === 'sky' && state.sceneStyle === 'photo' && PHOTO_ASSETS.has('inf_sky')) {
       const skyImg = PHOTO_ASSETS.get('inf_sky');
       const bSky = infBlur;
-      ctx.save();
-      ctx.beginPath(); ctx.rect(fx, fy, fw, Math.max(2, horizonY - fy + 2)); ctx.clip();
-      if (bSky >= 0.35) ctx.filter = `blur(${bSky.toFixed(2)}px)`;
+      const refTanH = Math.tan((54.4 * Math.PI) / 360);
+      const refScale = Math.max(fw / (2 * refTanH), fh / (2 * refTanH * (9 / 16)));
+      const curScale = Math.max(fw / (2 * tanH), fh / (2 * tanV));
+      const skyZoom = Math.max(0.25, Math.min(8.0, curScale / refScale));
       const skyH = Math.max(2, horizonY - fy + 24);
       const sAsp = skyImg.naturalWidth / Math.max(1, skyImg.naturalHeight);
-      let sw = fw, sh = fw / sAsp;
-      if (sh < skyH) { sh = skyH; sw = sh * sAsp; }
-      ctx.drawImage(skyImg, fx + (fw - sw) / 2, fy - 8, sw, sh);
+      let baseW = fw, baseH = fw / sAsp;
+      if (baseH < skyH) { baseH = skyH; baseW = baseH * sAsp; }
+      const sw = baseW * skyZoom, sh = baseH * skyZoom;
+      const sx = fx + (fw - sw) / 2 - state.camX * Math.min(24, fw * 0.02);
+      const sy = sh >= skyH ? Math.min(fy, horizonY - sh + 20) : (horizonY - sh + 20);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(fx, fy, fw, Math.max(2, horizonY - fy + 2)); ctx.clip();
+      if (skyZoom < 0.999) {
+        const bgBlur = Math.max(14, fw * 0.025) + bSky * 0.5;
+        ctx.filter = `blur(${bgBlur.toFixed(1)}px)`;
+        ctx.drawImage(skyImg, fx + (fw - baseW) / 2, fy - 8, baseW, baseH);
+        ctx.filter = 'none';
+      }
+      if (bSky >= 0.35) ctx.filter = `blur(${bSky.toFixed(2)}px)`;
+      ctx.drawImage(skyImg, sx, sy, sw, sh);
       ctx.filter = 'none';
       ctx.restore();
     }
@@ -2406,23 +2419,42 @@
     // 4a. City Avenue Environment (driven solely by infBg === 'avenue')
     if (isPhotoAvenue) {
       drawList.push({ z: 95, directBokeh: true, draw: (c) => {
-        const refTan = Math.tan((54.4 * Math.PI) / 360);
-        const curTan = Math.max(0.08, Math.tan((opt.hFOV * Math.PI) / 360));
-        const fovZoom = Math.max(0.85, Math.min(4.2, refTan / curTan));
+        const refTanH = Math.tan((54.4 * Math.PI) / 360);
+        const refScale = Math.max(fw / (2 * refTanH), fh / (2 * refTanH * (9 / 16)));
+        const curScale = Math.max(fw / (2 * tanH), fh / (2 * tanV));
+        const fovZoom = Math.max(0.25, Math.min(8.0, curScale / refScale));
         const imgAsp = PHOTO_ASSETS.bg.naturalWidth / Math.max(1, PHOTO_ASSETS.bg.naturalHeight);
         const frameAsp = fw / Math.max(1, fh);
-        let drawW, drawH;
-        if (imgAsp > frameAsp) { drawH = fh * fovZoom; drawW = drawH * imgAsp; }
-        else { drawW = fw * fovZoom; drawH = drawW / imgAsp; }
-        if (drawW < fw) { const k = fw / drawW; drawW *= k; drawH *= k; }
-        if (drawH < fh) { const k = fh / drawH; drawW *= k; drawH *= k; }
+        let coverW, coverH;
+        if (imgAsp > frameAsp) { coverH = fh; coverW = coverH * imgAsp; }
+        else { coverW = fw; coverH = coverW / imgAsp; }
+        const drawW = coverW * fovZoom;
+        const drawH = coverH * fovZoom;
+        const isWideOut = drawW < fw - 1 || drawH < fh - 1;
 
         const maxShiftX = Math.min(42, fw * 0.045);
         const maxShiftY = Math.min(28, fh * 0.045);
         const baseDx = fx + (fw - drawW) / 2;
-        const baseDy = Math.min(fy, Math.max(fy + fh - drawH, horizonY - drawH * PHOTO_AV_VP_Y));
+        const baseDy = drawH >= fh
+          ? Math.min(fy, Math.max(fy + fh - drawH, horizonY - drawH * PHOTO_AV_VP_Y))
+          : (horizonY - drawH * PHOTO_AV_VP_Y);
         const vpX = fx + fw / 2 - state.camX * maxShiftX * 0.25;
         const vpY = baseDy + drawH * PHOTO_AV_VP_Y + state.camY * maxShiftY * 0.25;
+
+        // Seamless blurred atmospheric cover extension when zooming wider than 35mm FF (no black bars or static lock!)
+        if (isWideOut) {
+          const extBlur = Math.max(18, fw * 0.03) + blurPxFor(Infinity) * 0.5;
+          const extDx = fx + (fw - coverW) / 2 - state.camX * maxShiftX * 0.12;
+          const extDy = Math.min(fy, Math.max(fy + fh - coverH, horizonY - coverH * PHOTO_AV_VP_Y));
+          c.save();
+          c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
+          c.filter = `blur(${extBlur.toFixed(1)}px)`;
+          c.drawImage(PHOTO_ASSETS.bg, extDx, extDy, coverW, coverH);
+          c.filter = 'none';
+          c.fillStyle = state.infBg === 'avenue_night' ? 'rgba(6, 10, 20, 0.22)' : 'rgba(18, 28, 42, 0.12)';
+          c.fillRect(fx, fy, fw, fh);
+          c.restore();
+        }
 
         // Reusable offscreen buffer for feathered depth-blur band compositing
         if (!window._dofDepthBandCanvas) window._dofDepthBandCanvas = document.createElement('canvas');
@@ -2435,9 +2467,9 @@
           const sx = -state.camX * maxShiftX * parallaxMult;
           const sy = state.camY * maxShiftY * parallaxMult;
           const dx = baseDx + sx;
-          const dy = Math.min(fy, Math.max(fy + fh - drawH, baseDy + sy));
+          const dy = drawH >= fh ? Math.min(fy, Math.max(fy + fh - drawH, baseDy + sy)) : (baseDy + sy);
           const bPx = blurPxFor(z);
-          if (!maskFn) {
+          if (!maskFn && !isWideOut) {
             c.save();
             c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
             if (bPx >= 0.35) c.filter = `blur(${bPx.toFixed(2)}px)`;
@@ -2452,8 +2484,35 @@
           oc.filter = bPx >= 0.35 ? `blur(${bPx.toFixed(2)}px)` : 'none';
           oc.drawImage(PHOTO_ASSETS.bg, dx, dy, drawW, drawH);
           oc.filter = 'none';
-          oc.globalCompositeOperation = 'destination-in';
-          maskFn(oc);
+          if (maskFn) {
+            oc.globalCompositeOperation = 'destination-in';
+            maskFn(oc, dx, dy, drawW, drawH);
+          }
+          // Soft edge feather into blurred cover extension when zoomed wider than 35mm FF
+          if (isWideOut) {
+            oc.globalCompositeOperation = 'destination-in';
+            const fX = Math.max(12, drawW * 0.12), fY = Math.max(10, drawH * 0.10);
+            if (dx > fx + 0.5) {
+              const gl = oc.createLinearGradient(dx, 0, dx + fX, 0);
+              gl.addColorStop(0, 'rgba(0,0,0,0)'); gl.addColorStop(1, 'rgba(0,0,0,1)');
+              oc.fillStyle = gl; oc.fillRect(dx, dy, fX, drawH);
+            }
+            if (dx + drawW < fx + fw - 0.5) {
+              const gr = oc.createLinearGradient(dx + drawW - fX, 0, dx + drawW, 0);
+              gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+              oc.fillStyle = gr; oc.fillRect(dx + drawW - fX, dy, fX, drawH);
+            }
+            if (dy > fy + 0.5) {
+              const gt = oc.createLinearGradient(0, dy, 0, dy + fY);
+              gt.addColorStop(0, 'rgba(0,0,0,0)'); gt.addColorStop(1, 'rgba(0,0,0,1)');
+              oc.fillStyle = gt; oc.fillRect(dx, dy, drawW, fY);
+            }
+            if (dy + drawH < fy + fh - 0.5) {
+              const gb = oc.createLinearGradient(0, dy + drawH - fY, 0, dy + drawH);
+              gb.addColorStop(0, 'rgba(0,0,0,1)'); gb.addColorStop(1, 'rgba(0,0,0,0)');
+              oc.fillStyle = gb; oc.fillRect(dx, dy + drawH - fY, drawW, fY);
+            }
+          }
           oc.globalCompositeOperation = 'source-over';
           c.save();
           c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
@@ -2465,49 +2524,49 @@
         drawTier(Infinity, 0.22, null);
 
         // Tier 2: Mid-distance buildings, sidewalks & trees (z = 22 m) — soft radial mask around vanishing point, fading off the open center sky
-        drawTier(22, 0.50, (mc) => {
-          const rInner = Math.min(fw, fh) * 0.16;
-          const rOuter = Math.max(fw, fh) * 0.58;
+        drawTier(22, 0.50, (mc, dx, dy, dw, dh) => {
+          const rInner = Math.min(dw, dh) * 0.16;
+          const rOuter = Math.max(dw, dh) * 0.58;
           const rg = mc.createRadialGradient(vpX, vpY, rInner, vpX, vpY, rOuter);
           rg.addColorStop(0, 'rgba(0,0,0,0)');
           rg.addColorStop(0.45, 'rgba(0,0,0,0.45)');
           rg.addColorStop(1, 'rgba(0,0,0,1)');
           mc.fillStyle = rg;
-          mc.fillRect(fx, fy, fw, fh);
+          mc.fillRect(dx, dy, dw, dh);
           // Protect the open sky/clouds/stars above the avenue so they remain at exact ∞ blur
           mc.globalCompositeOperation = 'destination-out';
           mc.beginPath();
-          mc.moveTo(vpX - fw * 0.04, vpY);
-          mc.lineTo(fx + fw * 0.16, fy);
-          mc.lineTo(fx + fw * 0.84, fy);
-          mc.lineTo(vpX + fw * 0.04, vpY);
+          mc.moveTo(vpX - dw * 0.04, vpY);
+          mc.lineTo(dx + dw * 0.16, dy);
+          mc.lineTo(dx + dw * 0.84, dy);
+          mc.lineTo(vpX + dw * 0.04, vpY);
           mc.closePath();
-          mc.filter = `blur(${Math.max(12, Math.round(fw * 0.025))}px)`;
+          mc.filter = `blur(${Math.max(12, Math.round(dw * 0.025))}px)`;
           mc.fillStyle = 'rgba(0,0,0,1)';
           mc.fill();
           mc.filter = 'none';
         });
 
         // Tier 3: Near-mid road & lower sidewalk (z = 6.5 m) — soft vertical falloff from horizon down
-        drawTier(6.5, 0.78, (mc) => {
-          const y0 = Math.max(fy, horizonY + fh * 0.01);
-          const y1 = Math.min(fy + fh, horizonY + fh * 0.22);
+        drawTier(6.5, 0.78, (mc, dx, dy, dw, dh) => {
+          const y0 = Math.max(dy, horizonY + dh * 0.01);
+          const y1 = Math.min(dy + dh, horizonY + dh * 0.22);
           const vg = mc.createLinearGradient(0, y0, 0, y1);
           vg.addColorStop(0, 'rgba(0,0,0,0)');
           vg.addColorStop(1, 'rgba(0,0,0,1)');
           mc.fillStyle = vg;
-          mc.fillRect(fx, y0, fw, fy + fh - y0);
+          mc.fillRect(dx, y0, dw, Math.max(1, dy + dh - y0));
         });
 
         // Tier 4: Foreground asphalt around hero boots & FG prop (z = 2.0 m) — smooth bottom blend
-        drawTier(2.0, 1.0, (mc) => {
-          const y0 = fy + fh * 0.76;
-          const y1 = fy + fh * 0.98;
+        drawTier(2.0, 1.0, (mc, dx, dy, dw, dh) => {
+          const y0 = dy + dh * 0.76;
+          const y1 = dy + dh * 0.98;
           const vg = mc.createLinearGradient(0, y0, 0, y1);
           vg.addColorStop(0, 'rgba(0,0,0,0)');
           vg.addColorStop(1, 'rgba(0,0,0,1)');
           mc.fillStyle = vg;
-          mc.fillRect(fx, y0, fw, fy + fh - y0);
+          mc.fillRect(dx, y0, dw, Math.max(1, dy + dh - y0));
         });
       }});
     } else if (isVectorAvenue) {
