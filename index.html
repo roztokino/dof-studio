@@ -980,7 +980,6 @@
             <span class="text-[var(--muted-foreground)] font-medium">Background (BG)</span>
             <select id="bgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
               <option value="figure" selected>Human Figure</option>
-              <option value="car">Car</option>
               <option value="siemens">Siemens Star Wall (Large)</option>
               <option value="linepair">Line-Pair Chart Wall (Large)</option>
               <option value="bokehwall">Bokeh Light Wall</option>
@@ -2002,7 +2001,6 @@
     hero_female: 'assets/hero_female.webp',
     hero_male: 'assets/hero_male.webp',
     bg_figure: 'assets/bg_figure.webp',
-    bg_car: 'assets/bg_car.webp',
     hero_bust: 'assets/hero_bust.webp',
     fg_clapper: 'assets/fg_clapper.webp',
     fg_lightbulb: 'assets/fg_lightbulb.webp',
@@ -2522,22 +2520,6 @@
       drawList.push({ z: state.bgM, draw: (c) => drawSiemensWallAt(c, state.bgX, state.bgM, 7.6, 5.2, proj, pal, 0) });
     } else if (state.bgType === 'linepair') {
       drawList.push({ z: state.bgM, draw: (c) => drawLinePairWallAt(c, state.bgX, state.bgM, 8.8, 5.2, proj, pal, 0) });
-    } else if (state.bgType === 'car') {
-      const carObj = { x: state.bgX, z: state.bgM, toward: true, col: '#2563eb' };
-      drawList.push({ z: state.bgM, draw: (c) => {
-        const anchor = proj(state.bgX, 0, state.bgM);
-        if (state.sceneStyle === 'photo' && PHOTO_ASSETS.has('bg_car')) {
-          c.fillStyle = pal.shadow; c.beginPath(); c.ellipse(anchor.x, anchor.y + 2, 1.05 * anchor.s, 0.14 * anchor.s, 0, 0, Math.PI * 2); c.fill();
-          PHOTO_ASSETS.drawBottom(c, 'bg_car', anchor.x, anchor.y, 1.52 * anchor.s, 0.04 * anchor.s);
-        } else {
-          draw25DCar(c, carObj, proj, pal, isPhotoAvenue ? 0 : hazeAlpha(state.bgM));
-        }
-      }});
-      if (!(state.sceneStyle === 'photo' && PHOTO_ASSETS.has('bg_car'))) {
-        drawList.push({ z: state.bgM - 0.1, directBokeh: true, draw: (c) => {
-          [-0.6, 0.6].forEach(ox => drawBokehBulb(c, proj(state.bgX + ox, 0.68, state.bgM), bokehRadiusPx(state.bgM, 52), '#fff5cc', true, w, h, sq, state.anamorphic));
-        }});
-      }
     } else if (state.bgType === 'figure') {
       drawList.push({ z: state.bgM, draw: (c) => drawBgHumanFigure(c, proj(state.bgX, 0, state.bgM), pal, isPhotoAvenue ? 0 : hazeAlpha(state.bgM)) });
     }
@@ -2707,7 +2689,7 @@
       if (state.bgType !== 'sweep' && state.bgType !== 'bokehwall') {
         const bgTopY = proj(state.bgX, 1.8, state.bgM).y;
         const bgBotY = proj(state.bgX, 0, state.bgM).y;
-        const bwHalf = Math.max(26, (state.bgType === 'siemens' || state.bgType === 'linepair' ? 4.2 : state.bgType === 'car' ? 1.05 : 0.36) * bgMid.s);
+        const bwHalf = Math.max(26, (state.bgType === 'siemens' || state.bgType === 'linepair' ? 4.2 : 0.36) * bgMid.s);
         state.hitRegions.push({ id: 'bg', label: 'BG', dist: state.bgM, x: bgMid.x, y: bgMid.y, r: Math.max(26, 0.32 * bgMid.s), bx0: bgMid.x - bwHalf, by0: Math.min(bgTopY, bgMid.y - 26), bx1: bgMid.x + bwHalf, by1: Math.max(bgBotY + 6, bgMid.y + 26) });
       }
     }
