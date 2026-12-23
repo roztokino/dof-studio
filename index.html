@@ -2081,7 +2081,9 @@
 
     const eyeHeight = 1.48 + state.camY;
     const tanH = Math.tan((opt.hFOV * Math.PI) / 360), tanV = Math.tan((opt.vFOV * Math.PI) / 360);
-    const horizonY = fy + fh * 0.53;
+    const PHOTO_AV_VP_Y = 0.635; // Measured vanishing point in bg_avenue_day.jpg & bg_avenue_night.jpg
+    const isPhotoAvHorizon = (state.infBg === 'avenue' || state.infBg === 'avenue_night') && state.sceneStyle === 'photo' && PHOTO_ASSETS.bgReady;
+    const horizonY = fy + fh * (isPhotoAvHorizon ? PHOTO_AV_VP_Y : 0.53);
     const proj = (xM, yM, zM) => {
       const z = Math.max(0.25, zM), scale = Math.max(fw / (2 * z * tanH), fh / (2 * z * tanV));
       return { x: w / 2 + (xM - state.camX) * scale, y: horizonY - (yM - eyeHeight) * scale, s: scale };
