@@ -1614,7 +1614,8 @@
 
   const PRESETS = [
     {
-      id: 'avenue', label: 'City Avenue', sensor: 'ff', focal: 35, ap: 2.8, focus: 2.0, hero: 2.0, fg: 1.2, bg: 16.0,
+      id: 'avenue', label: 'City Avenue', sensor: 'ff', focal: 35, ap: 2.8, focus: 1.5, hero: 1.5, fg: 1.2, bg: 6.0,
+      fgX: 0.52, heroX: 0.14, bgX: -1.55,
       lighting: 'daylight', fgType: 'linepair', subjectType: 'female', bgType: 'figure', hfPattern: 'off', ana: false, squeeze: 2.0,
       lesson: 'Stepped buildings (low front to tall towers) and receding cars with small circular headlights make distance and DoF falloff easy to read without clutter.'
     },
@@ -5625,7 +5626,14 @@
     state.camY = 0; state.camYTarget = 0;
     state.lockFraming = false; state.fdMode = 'focus'; state.selectedElement = 'hero'; state.activePreset = p.id;
     state.focusM = p.focus === 'hyperfocal' ? computeOptics().H_m : p.focus;
-    deOverlapItems(true); syncControlsFromState(); renderAll();
+    if (typeof p.heroX === 'number' || typeof p.bgX === 'number' || typeof p.fgX === 'number') {
+      if (typeof p.heroX === 'number') state.heroX = p.heroX;
+      if (typeof p.bgX === 'number') state.bgX = p.bgX;
+      if (typeof p.fgX === 'number') state.fgX = p.fgX;
+    } else {
+      deOverlapItems(true);
+    }
+    syncControlsFromState(); renderAll();
     if (p.autoRack) setTimeout(() => { if (state.activePreset === p.id) pullFocusTo(state.heroM, 1450); }, 450);
   }
 
