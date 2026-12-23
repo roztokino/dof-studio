@@ -540,8 +540,8 @@
           <span id="hintsLabel">Hints: On</span>
         </button>
         <div class="btn-seg-wrap text-xs" role="group" aria-label="Units">
-          <button id="unitM" class="px-2.5 py-1 transition-colors btn-active">m</button>
-          <button id="unitFt" class="px-2.5 py-1 transition-colors btn-idle">ft</button>
+          <button id="unitM" class="px-2.5 py-1 transition-colors btn-idle">m</button>
+          <button id="unitFt" class="px-2.5 py-1 transition-colors btn-active">ft</button>
         </div>
       </div>
     </header>
@@ -1083,17 +1083,6 @@
                 </div>
 
                 <label class="inline-flex items-center gap-1.5">
-                  <span class="text-[var(--muted-foreground)] font-medium" data-term="blades" tabindex="0">Iris</span>
-                  <select id="bladeSelect" class="rounded-md px-2 py-1 text-xs">
-                    <option value="0" selected>Circular</option>
-                    <option value="3">3-blade</option>
-                    <option value="5">5-blade</option>
-                    <option value="7">7-blade</option>
-                    <option value="9">9-blade</option>
-                  </select>
-                </label>
-
-                <label class="inline-flex items-center gap-1.5">
                   <span class="text-[var(--muted-foreground)] font-medium">Aspect Ratio</span>
                   <select id="aspectSelect" class="rounded-md px-2 py-1 text-xs" title="Aspect Ratio">
                     <option value="native">Native Gate</option>
@@ -1600,7 +1589,7 @@
 
   const PRESETS = [
     {
-      id: 'avenue', label: 'City Avenue (1–100m)', sensor: 'ff', focal: 35, ap: 2.8, focus: 2.0, hero: 2.0, fg: 1.2, bg: 16.0,
+      id: 'avenue', label: 'City Avenue', sensor: 'ff', focal: 35, ap: 2.8, focus: 2.0, hero: 2.0, fg: 1.2, bg: 16.0,
       lighting: 'daylight', fgType: 'linepair', subjectType: 'female', bgType: 'avenue', hfPattern: 'off', ana: false, squeeze: 2.0,
       lesson: 'Stepped buildings (low front to tall towers) and receding cars with small circular headlights make distance and DoF falloff easy to read without clutter.'
     },
@@ -1670,7 +1659,6 @@
     dollyZoom: { title: 'Lock Framing (Dolly-Zoom)', plain: 'Adjusts camera distance automatically as you zoom so the subject keeps constant size.', formula: 's = f × (H_subj ÷ h_img) + f', live: () => state.lockFraming ? `Locked at ${fmtDist(state.heroM)}` : 'Off' },
     heroHeight: { title: 'Hero Subject Height (m)', plain: 'Sets the physical height of the Hero Subject from 0.50 m (small prop / child) up to 2.50 m (tall figure / oversized chart), anchored at its base. Found in Distance (Move Item) when Subj is selected.', formula: 'Scale = height ÷ 1.72 m (baseline adult)', live: () => `${state.heroHeightM.toFixed(2)} m (${Math.round((state.heroHeightM / HERO_BASE_HEIGHT_M) * 100)}% of baseline)` },
     anamorphic: { title: 'Anamorphic Lens Simulation (2.0×–1.3×)', plain: 'Anamorphic glass uses cylindrical elements to squeeze a wider horizontal view (by ratio S: 2.0×, 1.8×, 1.6×, 1.5×, or 1.3×) onto the sensor, then stretches it back during projection/editing. Vertical DoF stays identical to a spherical lens at the same focal length f — so anamorphic “feels” shallower mainly because cinematographers step up to longer focal lengths for the same horizontal width. Blur turns into tall “ellipses of confusion” (oval bokeh) with horizontal streaks. Click “Learn more” to open the CML debate in Study Hub Reference.', formula: 'H equiv. = f ÷ S  |  Vertical DoF uses f', refAnchor: 'ref-cml-anamorphic', live: (opt) => opt.anamorphic ? `${opt.squeeze.toFixed(1)}× → ${opt.f} mm V / ${opt.fHoriz.toFixed(1)} mm H equiv.` : 'Off — check to compare oval bokeh & wide H FOV' },
-    blades: { title: 'Iris Blades', plain: 'Aperture leaf count controlling polygonal vs circular bokeh shape.', formula: 'Sides = blade count', live: () => state.blades === 0 ? 'Circular' : `${state.blades}-sided polygon` },
     peaking: { title: 'Focus Peaking', plain: 'Bright neon outline or zebra stripes highlighting sharp high-contrast edges inside DoF.', formula: 'Luminance/contour edge detector', live: () => state.peaking ? `${state.peakingStyle} · ${getPeakCol().name}` : 'Off' },
     rackFocus: { title: 'Rack Focus (Pull Between Two Planes)', plain: 'Smoothly shifts the lens focus ring from one scene distance to another without cutting, guiding the viewer’s eye (e.g., from a foreground prop to the subject). Pick your pair in Scene Distances & Rack Focus, then click the Pull button — it always shows the exact destination name and distance.', formula: 'Animates focus plane s over 1.2 seconds.', live: () => { const labels = { 'fg-hero': `FG (${fmtDist(state.fgM, true)}) ↔ Subj (${fmtDist(state.heroM, true)})`, 'hero-bg': `Subj (${fmtDist(state.heroM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'fg-bg': `FG (${fmtDist(state.fgM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'hero-inf': `Subj (${fmtDist(state.heroM, true)}) ↔ ∞` }; return labels[state.rackPair] || ''; } },
     compareA: { title: 'Compare: Shot A vs. Live', plain: 'Saves your current camera setup as Shot A so you can tweak any variable and see exact Δ changes in the comparison strip, sidebar table, Stage bar, and Sensor Sizes overlay. Use ⇄ Swap anytime to flip Shot A and Live back and forth.', formula: 'Stores optics & scene only — no UI lock-in.', live: () => state.snapshotA ? `Shot A: ${getSensor(state.snapshotA.sensorId).short} ${state.snapshotA.focalMm} mm ${fmtStop(APERTURES[state.snapshotA.apIdx])} @ ${fmtDist(state.snapshotA.focusM, true)}` : 'Click “Save Shot A” to capture a baseline' },
@@ -1694,7 +1682,7 @@
     heroHeightM: 1.72,
     fgX: 0.48, heroX: -0.18, bgX: -1.65,
     fdMode: 'focus', selectedElement: 'hero',
-    units: 'm', stopMode: 'f', cocMode: '1500', customCocUm: 29,
+    units: 'ft', stopMode: 'f', cocMode: '1500', customCocUm: 29,
     blades: 0, aspect: '1.7778', lockFraming: false, lockedHeroHeightFraction: 0.56,
     anamorphic: false, squeeze: 2.0,
     depthTarget: 'off', camX: 0, camXTarget: 0, camY: 0, camYTarget: 0, camAnimId: null,
@@ -4425,7 +4413,7 @@
     const cells = [
       ['SENSOR / GATE', `${opt.sensor.name} (${opt.cropFactor.toFixed(2)}×)`],
       ['FOCAL LENGTH', opt.anamorphic ? `${opt.f}mm (${opt.squeeze.toFixed(1)}× · ${opt.fHoriz.toFixed(1)}mm H)` : `${opt.f} mm (${Math.round(opt.fEq)} mm FF eq)`],
-      ['APERTURE / PUPIL', `${fmtStop(opt.N)} · Ø ${opt.pupilMm.toFixed(1)} mm (${state.blades === 0 ? 'Circ' : state.blades + 'b'})`],
+      ['APERTURE / PUPIL', `${fmtStop(opt.N)} · Ø ${opt.pupilMm.toFixed(1)} mm`],
       ['FOCUS DISTANCE', fmtDist(state.focusM)],
       ['CIRCLE OF CONFUSION', `${(opt.c * 1000).toFixed(1)} µm (${state.cocMode === 'custom' ? 'Custom' : 'd/' + state.cocMode})`],
       ['TOTAL DoF', fmtDist(opt.dofM)], ['NEAR / FAR', `${fmtDist(opt.nearM)} → ${fmtDist(opt.farM)}`],
@@ -4830,7 +4818,7 @@
 
     // Drawer active badge (keep non-default state obvious while Camera & Lens is collapsed)
     const dollyActive = Math.abs(state.camXTarget) > 0.01 || Math.abs(state.camYTarget) > 0.01;
-    const lensMonCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.snapshotA ? 1 : 0) + (state.blades !== 0 ? 1 : 0) + (state.aspect !== '1.7778' ? 1 : 0) + (dollyActive ? 1 : 0);
+    const lensMonCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.snapshotA ? 1 : 0) + (state.aspect !== '1.7778' ? 1 : 0) + (dollyActive ? 1 : 0);
     const lensBadge = document.getElementById('lensMonBadge');
     if (lensBadge) {
       lensBadge.textContent = `${lensMonCount} on`;
@@ -4838,7 +4826,7 @@
     }
 
     // Subtle indicator in Base mode if any advanced optical tools are active behind the scenes
-    const advCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.lockFraming ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.blades !== 0 ? 1 : 0) + (dollyActive ? 1 : 0);
+    const advCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.lockFraming ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (dollyActive ? 1 : 0);
     const badgeEl = document.getElementById('advActiveBadge');
     if (state.uiMode === 'base' && advCount > 0) {
       badgeEl.textContent = `${advCount} on`;
@@ -4955,7 +4943,6 @@
     document.getElementById('anaChk').checked = state.anamorphic;
     document.getElementById('anaSqueezeSelect').value = String(state.squeeze.toFixed(1));
     document.getElementById('depthTargetSelect').value = state.depthTarget;
-    document.getElementById('bladeSelect').value = String(state.blades);
     document.getElementById('aspectSelect').value = state.aspect;
     document.getElementById('cocModeSelect').value = state.cocMode;
     document.getElementById('customCocSlider').value = state.customCocUm;
@@ -5220,7 +5207,6 @@
     document.getElementById('peekCenterBtn').addEventListener('click', () => peekCameraTo(0, 0));
     document.getElementById('peakingChk').addEventListener('change', (e) => { state.peaking = e.target.checked; renderAll(); });
     document.getElementById('peakingStyleSelect').addEventListener('change', (e) => { state.peakingStyle = e.target.value; renderAll(); });
-    document.getElementById('bladeSelect').addEventListener('change', (e) => { state.blades = parseInt(e.target.value, 10); renderAll(); });
     document.getElementById('aspectSelect').addEventListener('change', (e) => { state.aspect = e.target.value; renderAll(); });
     document.getElementById('lockFramingChk').addEventListener('change', (e) => {
       state.lockFraming = e.target.checked;
