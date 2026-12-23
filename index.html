@@ -530,6 +530,12 @@
           </div>
           <span id="advActiveBadge" class="hidden px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
         </div>
+        <!-- Camera Comparison Mode Switch: Single Cam | Compare Mode | Split View -->
+        <div class="btn-seg-wrap text-xs" role="group" aria-label="Camera comparison mode">
+          <button id="viewSingleBtn" type="button" class="px-2.5 py-1 transition-colors btn-active" data-term="compareAB" title="Single camera view (A-Cam)" tabindex="0">Single Cam</button>
+          <button id="viewCompareBtn" type="button" class="px-2.5 py-1 transition-colors btn-idle" data-term="compareAB" title="Side-by-side A-Cam vs B-Cam (stacks vertically on narrow screens)" tabindex="0">Compare Mode</button>
+          <button id="viewSplitBtn" type="button" class="px-2.5 py-1 transition-colors btn-idle" data-term="compareAB" title="Interactive A-Cam / B-Cam split wipe divider" tabindex="0">Split View</button>
+        </div>
         <!-- Theme Switcher: Dyslexia-Friendly (Default · BDA) | VGA (WCAG AAA) -->
         <div class="btn-seg-wrap text-xs" role="group" aria-label="Colour theme">
           <button id="themeDyslexiaBtn" class="px-2.5 py-1 transition-colors btn-active" data-term="themeToggle" tabindex="0">Dyslexia-Friendly</button>
@@ -908,7 +914,7 @@
                     <tbody>
                       <tr><td class="font-mono font-bold">← → ↑ ↓</td><td>Step Camera Dolly (L/R/U/D)</td><td class="font-mono font-bold">R</td><td>Pull Rack Focus (⇄)</td></tr>
                       <tr><td class="font-mono font-bold">C / 0</td><td>Re-center Camera Dolly</td><td class="font-mono font-bold">F</td><td>Toggle Fullscreen</td></tr>
-                      <tr><td class="font-mono font-bold">A</td><td>Save Shot A / Swap A ↔ Live</td><td class="font-mono font-bold">1 / 2 / 3</td><td>Base / Advanced / Study Hub</td></tr>
+                      <tr><td class="font-mono font-bold">A</td><td>Switch A-Cam / B-Cam (or Compare)</td><td class="font-mono font-bold">1 / 2 / 3</td><td>Base / Advanced / Study Hub</td></tr>
                       <tr><td class="font-mono font-bold">P</td><td>Toggle Focus Peaking</td><td class="font-mono font-bold">Esc</td><td>Close popover / exit Fullscreen</td></tr>
                     </tbody>
                   </table>
@@ -1101,19 +1107,6 @@
                     <div class="flex items-center gap-1" id="peakingSwatches" role="group" aria-label="Peaking colour"></div>
                   </div>
                 </div>
-
-                <!-- Compare: Shot A vs. Live (LAST) -->
-                <button id="shotASaveBtn" type="button" class="px-2.5 py-1 rounded-md border text-xs btn-idle transition-colors flex items-center gap-1.5" data-term="compareA" title="Save Shot A (Shortcut: A)" tabindex="0">
-                  <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                  <span>Save Shot A</span>
-                </button>
-                <div id="shotAGroup" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-amber-500 surface-card" role="group" aria-label="Shot A comparison controls">
-                  <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-                  <span class="font-semibold text-[var(--foreground)] mr-0.5" data-term="compareA" tabindex="0">Shot A</span>
-                  <button id="shotASwapBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-active font-semibold" title="Swap Shot A with live setup (Shortcut: A)">⇄ Swap</button>
-                  <button id="shotAUpdateBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Overwrite Shot A with current live setup">Update</button>
-                  <button id="shotAClearBtn" type="button" class="px-1.5 py-0.5 rounded border text-xs btn-idle" title="Clear Shot A" aria-label="Clear Shot A">×</button>
-                </div>
               </div>
             </div>
 
@@ -1149,7 +1142,7 @@
             <span class="font-semibold text-[var(--foreground)]">Shortcuts:</span>
             <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">←↑↓→</kbd> Dolly</span>
             <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">C</kbd>/<kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">0</kbd> Center</span>
-            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">A</kbd> Shot A / Swap</span>
+            <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">A</kbd> A-Cam / B-Cam</span>
             <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">P</kbd> Peaking</span>
             <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">R</kbd> Rack Pull</span>
             <span><kbd class="px-1 py-0.5 rounded border border-[var(--border)] surface-card font-mono text-[10px]">F</kbd> Full</span>
@@ -1164,16 +1157,29 @@
         </div>
       </div>
 
-      <!-- Viewfinder Canvas -->
+      <!-- Viewfinder Canvas(es): Single Cam | Compare Mode (A-Cam / B-Cam) | Split View -->
       <div id="vfWrap" class="relative w-full bg-[#11161f]">
-        <canvas id="viewfinderCanvas" class="w-full cursor-crosshair"></canvas>
+        <div id="vfSlotA" class="relative min-w-0">
+          <div id="vfBadgeA" class="hidden absolute top-2 left-2 z-10 inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-bold tracking-wide cursor-pointer select-none shadow" style="background:rgba(15,23,42,0.84);color:#60a5fa;border:1.5px solid #3b82f6;">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+            <span id="vfBadgeAText">A-Cam · Editing</span>
+          </div>
+          <canvas id="viewfinderCanvas" class="w-full block cursor-crosshair"></canvas>
+        </div>
+        <div id="vfSlotB" class="hidden relative min-w-0">
+          <div id="vfBadgeB" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-bold tracking-wide cursor-pointer select-none shadow absolute top-2 left-2 z-10" style="background:rgba(15,23,42,0.84);color:#fbbf24;border:1.5px solid #f59e0b;">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="vfBadgeBText">B-Cam</span>
+          </div>
+          <canvas id="viewfinderCanvasB" class="w-full block cursor-crosshair"></canvas>
+        </div>
       </div>
 
       <!-- Image Meta Bar (Export & Full always accessible here across Base, Advanced & Study Hub) -->
       <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-1.5 border-t border-b border-[var(--card-border)] text-xs text-[var(--muted-foreground)] surface-sub" style="border-left:0;border-right:0;border-radius:0;">
         <div class="flex items-center gap-3 flex-wrap">
           <span id="vfMeta" class="font-mono tabular-nums text-[var(--foreground)]"></span>
-          <span>Double-click anywhere on the image to pull focus</span>
+          <span id="vfMetaHint">Double-click anywhere on the image to pull focus</span>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap font-mono tabular-nums">
           <label class="inline-flex items-center gap-1.5 font-sans">
@@ -1202,18 +1208,26 @@
         </div>
       </div>
 
-      <!-- Active Shot A Quick Strip (visible whenever Shot A is saved, even in Base / Fullscreen / collapsed drawers) -->
-      <div id="shotABar" class="hidden flex flex-wrap items-center justify-between gap-2 px-3.5 py-1.5 border-b border-[var(--card-border)] text-xs surface-card" style="border-left:0;border-right:0;border-radius:0;">
+      <!-- A-Cam / B-Cam Control & Delta Strip (visible in Compare Mode & Split View across Base, Advanced & Fullscreen) -->
+      <div id="abCompareBar" class="hidden flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-[var(--card-border)] text-xs surface-card" style="border-left:0;border-right:0;border-radius:0;">
         <div class="flex flex-wrap items-center gap-2 min-w-0">
-          <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-          <strong class="font-semibold text-[var(--foreground)]">Shot A saved:</strong>
-          <span id="shotABarSummary" class="font-mono tabular-nums text-[var(--foreground)]"></span>
-          <span id="shotABarDelta" class="text-[var(--muted-foreground)] font-medium"></span>
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Editing:</span>
+          <div class="btn-seg-wrap text-xs" role="group" aria-label="Select camera to edit">
+            <button id="editCamABtn" type="button" class="px-2.5 py-1 transition-colors btn-active inline-flex items-center gap-1.5 font-semibold" title="Edit A-Cam's 4 DoF parameters (Shortcut: A)">
+              <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+              <span>A-Cam</span>
+            </button>
+            <button id="editCamBBtn" type="button" class="px-2.5 py-1 transition-colors btn-idle inline-flex items-center gap-1.5 font-semibold" title="Edit B-Cam's 4 DoF parameters (Shortcut: A)">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span>B-Cam</span>
+            </button>
+          </div>
+          <span id="abBarSummary" class="font-mono tabular-nums text-[var(--foreground)]"></span>
+          <span id="abBarDelta" class="text-[var(--muted-foreground)] font-medium"></span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="shotABarSwapBtn" type="button" class="px-2.5 py-0.5 rounded border text-xs btn-active font-semibold" title="Swap Shot A with current live setup">⇄ Swap A / Live</button>
-          <button id="shotABarUpdateBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Overwrite Shot A with current live setup">Update A</button>
-          <button id="shotABarClearBtn" type="button" class="px-2 py-0.5 rounded border text-xs btn-idle" title="Clear Shot A">Clear</button>
+          <button id="abBarSwapBtn" type="button" class="px-2.5 py-0.5 rounded border text-xs btn-idle font-semibold" title="Swap A-Cam and B-Cam settings">⇄ Swap A/B</button>
+          <button id="abBarMatchBtn" type="button" class="px-2.5 py-0.5 rounded border text-xs btn-idle" title="Reset B-Cam to match A-Cam">Match B = A</button>
         </div>
       </div>
 
@@ -1476,14 +1490,15 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
               <span class="text-xs font-semibold text-[var(--foreground)] flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-                <span>Compare: Shot A vs. Live</span>
+                <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
+                <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0 -ml-1"></span>
+                <span>A-Cam vs. B-Cam</span>
               </span>
-              <span id="compareASummary" class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)] block mt-0.5"></span>
+              <span id="compareABSummary" class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)] block mt-0.5"></span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button id="compareSwapBtn" type="button" class="text-xs px-2 py-0.5 rounded border btn-active font-semibold" title="Swap Shot A with current live setup">⇄ Swap</button>
-              <button id="clearABtn" type="button" class="text-xs px-2 py-0.5 rounded border btn-idle">Clear</button>
+              <button id="compareSwapBtn" type="button" class="text-xs px-2 py-0.5 rounded border btn-idle font-semibold" title="Swap A-Cam and B-Cam settings">⇄ Swap</button>
+              <button id="compareMatchBtn" type="button" class="text-xs px-2 py-0.5 rounded border btn-idle" title="Reset B-Cam to match A-Cam">B = A</button>
             </div>
           </div>
           <div id="compareBody" class="text-xs space-y-1 font-mono tabular-nums"></div>
@@ -1660,7 +1675,7 @@
     anamorphic: { title: 'Anamorphic Lens Simulation (2.0×–1.3×)', plain: 'Anamorphic glass uses cylindrical elements to squeeze a wider horizontal view (by ratio S: 2.0×, 1.8×, 1.6×, 1.5×, or 1.3×) onto the sensor, then stretches it back during projection/editing. Vertical DoF stays identical to a spherical lens at the same focal length f — so anamorphic “feels” shallower mainly because cinematographers step up to longer focal lengths for the same horizontal width. Blur turns into tall “ellipses of confusion” (oval bokeh) with horizontal streaks. Click “Learn more” to open the CML debate in Study Hub Reference.', formula: 'H equiv. = f ÷ S  |  Vertical DoF uses f', refAnchor: 'ref-cml-anamorphic', live: (opt) => opt.anamorphic ? `${opt.squeeze.toFixed(1)}× → ${opt.f} mm V / ${opt.fHoriz.toFixed(1)} mm H equiv.` : 'Off — check to compare oval bokeh & wide H FOV' },
     peaking: { title: 'Focus Peaking', plain: 'Bright neon outline or zebra stripes highlighting sharp high-contrast edges inside DoF.', formula: 'Luminance/contour edge detector', live: () => state.peaking ? `${state.peakingStyle} · ${getPeakCol().name}` : 'Off' },
     rackFocus: { title: 'Rack Focus (Pull Between Two Planes)', plain: 'Smoothly shifts the lens focus ring from one scene distance to another without cutting, guiding the viewer’s eye (e.g., from a foreground prop to the subject). Pick your pair in Scene Distances & Rack Focus, then click the Pull button — it always shows the exact destination name and distance.', formula: 'Animates focus plane s over 1.2 seconds.', live: () => { const labels = { 'fg-hero': `FG (${fmtDist(state.fgM, true)}) ↔ Subj (${fmtDist(state.heroM, true)})`, 'hero-bg': `Subj (${fmtDist(state.heroM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'fg-bg': `FG (${fmtDist(state.fgM, true)}) ↔ BG (${fmtDist(state.bgM, true)})`, 'hero-inf': `Subj (${fmtDist(state.heroM, true)}) ↔ ∞` }; return labels[state.rackPair] || ''; } },
-    compareA: { title: 'Compare: Shot A vs. Live', plain: 'Saves your current camera setup as Shot A so you can tweak any variable and see exact Δ changes in the comparison strip, sidebar table, Stage bar, and Sensor Sizes overlay. Use ⇄ Swap anytime to flip Shot A and Live back and forth.', formula: 'Stores optics & scene only — no UI lock-in.', live: () => state.snapshotA ? `Shot A: ${getSensor(state.snapshotA.sensorId).short} ${state.snapshotA.focalMm} mm ${fmtStop(APERTURES[state.snapshotA.apIdx])} @ ${fmtDist(state.snapshotA.focusM, true)}` : 'Click “Save Shot A” to capture a baseline' },
+    compareAB: { title: 'A-Cam vs. B-Cam Comparison', plain: 'Switch between Single Cam, Compare Mode (side-by-side; stacks vertically on narrow screens), and Split View (draggable A/B wipe divider). Both cameras share the exact same scene elements (FG, Subject, BG, distances, lighting), while you adjust the 4 DoF parameters independently for A-Cam or B-Cam to explore sensor crop, framing, and DoF equivalence.', formula: 'Shortcut: A switches A-Cam ↔ B-Cam.', live: () => state.viewMode === 'single' ? 'Single Cam (A-Cam only)' : `${state.viewMode === 'split' ? 'Split View' : 'Compare Mode'} · Editing ${state.activeCam}-Cam` },
     presets: { title: 'Scene Presets (Teaching Scenarios)', plain: 'One-click starting-point setups — not browser history or saved tabs. Picking one loads a matched sensor, lens, lighting mood, and test targets to illustrate a specific concept right away. Tweak any slider and the preset clears automatically.', formula: '8 curated setups for classroom exploration.', live: () => { const p = PRESETS.find(x => x.id === state.activePreset); return p ? `Active: ${p.label}` : 'Custom setup (no preset active)'; } },
     hintsHelp: { title: 'Glossary Hints Toggle', plain: 'Hide popovers during classroom quizzes, or keep them On while learning.', formula: 'Hover (desktop) · Tap (mobile) · Esc (close)', live: () => state.hintsOn ? 'ON' : 'OFF' },
     themeToggle: { title: 'Colour Scheme (Dyslexia-Friendly / VGA)', plain: 'Dyslexia-Friendly (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'vga' ? 'Active: VGA High-Contrast (AAA)' : 'Active: Dyslexia-Friendly (BDA)' },
@@ -1690,10 +1705,13 @@
     infBg: 'sky', // 'sky' | 'linepairs' | 'siemens' | 'stars'
     hfPattern: 'off', // 'all' | 'lines' | 'stars' | 'off'
     sensorAlign: 'center', hintsOn: true, fullscreen: false,
-    activeTab: 'stage', activePreset: null, snapshotA: null,
+    activeTab: 'stage', activePreset: null,
+    viewMode: 'single', // 'single' | 'compare' | 'split'
+    activeCam: 'A',     // 'A' | 'B'
+    camA: null, camB: null, splitPos: 0.5, splitDragging: false,
     rackPair: 'fg-hero', rackAnimId: null, hoverCurveDist: null,
-    vfGeom: null, focusPulse: null,
-    hitRegions: [], sensorHitBoxes: [],
+    vfGeom: null, vfGeomB: null, focusPulse: null,
+    hitRegions: [], hitRegionsB: [], sensorHitBoxes: [],
   };
 
   // =========================================================
@@ -2501,7 +2519,7 @@
     return { fx, fy, fw, fh, nativeAsp, pal };
   }
 
-  function drawViewfinderToContext(ctx, w, h, dpr, opt, captureHits = false) {
+  function drawViewfinderToContext(ctx, w, h, dpr, opt, captureHits = false, opts = {}) {
     const info = drawScenePass(ctx, w, h, dpr, opt, captureHits);
     const { fx, fy, fw, fh, nativeAsp, pal } = info;
 
@@ -2560,20 +2578,24 @@
       }
     }
 
-    const anaTag = state.anamorphic ? `  ${opt.squeeze.toFixed(1)}× ANA` : '';
-    const hud = `${opt.f}mm${anaTag}  ${fmtStop(opt.N)}  Focus ${fmtDist(state.focusM, true)}  DoF ${fmtDist(opt.dofM, true)}`;
-    ctx.font = '600 12px ui-monospace, SFMono-Regular, monospace';
-    const hw = ctx.measureText(hud).width + 14;
-    ctx.fillStyle = pal.hudBg; ctx.beginPath(); ctx.roundRect(fx + 10, fy + fh - 30, hw, 22, 4); ctx.fill();
-    ctx.fillStyle = pal.hudFg; ctx.fillText(hud, fx + 17, fy + fh - 15);
+    if (!opts.hideHud) {
+      const anaTag = state.anamorphic ? `  ${opt.squeeze.toFixed(1)}× ANA` : '';
+      const sensorTag = opts.compactHud ? `${opt.sensor.short}  ` : '';
+      const hud = `${sensorTag}${opt.f}mm${anaTag}  ${fmtStop(opt.N)}  Focus ${fmtDist(state.focusM, true)}  DoF ${fmtDist(opt.dofM, true)}`;
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, monospace';
+      const hw = ctx.measureText(hud).width + 14;
+      ctx.fillStyle = pal.hudBg; ctx.beginPath(); ctx.roundRect(fx + 10, fy + fh - 30, Math.min(hw, Math.max(40, fw - 20)), 22, 4); ctx.fill();
+      ctx.fillStyle = pal.hudFg; ctx.fillText(hud, fx + 17, fy + fh - 15, Math.max(26, fw - 34));
+    }
 
-    if (state.peaking) {
+    if (state.peaking && !opts.hideHud) {
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, monospace';
       const pc = getPeakCol(), lbl = `PEAKING · ${state.peakingStyle.toUpperCase()}`, lw = ctx.measureText(lbl).width + 14;
       ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.strokeStyle = pc.hex; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.roundRect(fx + fw - lw - 10, fy + 10, lw, 22, 4); ctx.fill(); ctx.stroke();
       ctx.fillStyle = pc.hex; ctx.fillText(lbl, fx + fw - lw - 3, fy + 25);
     }
-    return { fx, fy, fw, fh, nativeAsp };
+    return { fx, fy, fw, fh, nativeAsp, pal };
   }
 
   // ---- REUSABLE HIGH-CONTRAST OPTICAL TEST PATTERNS ----
@@ -4381,23 +4403,180 @@
     ctx.restore();
   }
 
+  let splitOffscreenA = null, splitOffscreenB = null;
+  function getOffscreenCanvas(existing, pw, ph) {
+    const c = existing || document.createElement('canvas');
+    if (c.width !== pw) c.width = pw;
+    if (c.height !== ph) c.height = ph;
+    return c;
+  }
+
   function renderViewfinder(opt) {
-    const canvas = document.getElementById('viewfinderCanvas');
+    syncActiveCam();
+    const wrap = document.getElementById('vfWrap');
+    const slotA = document.getElementById('vfSlotA');
+    const slotB = document.getElementById('vfSlotB');
+    const badgeA = document.getElementById('vfBadgeA');
+    const badgeAText = document.getElementById('vfBadgeAText');
+    const badgeBText = document.getElementById('vfBadgeBText');
+    const canvasA = document.getElementById('viewfinderCanvas');
+    const canvasB = document.getElementById('viewfinderCanvasB');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const maxH = state.fullscreen ? Math.max(320, Math.round(window.innerHeight * 0.56)) : 450;
-    const { ctx, w, h } = fitCanvas(canvas, (cw) => Math.max(250, Math.min(maxH, cw * (state.anamorphic ? 0.39 : 0.45))));
-    const info = drawViewfinderToContext(ctx, w, h, Math.min(window.devicePixelRatio || 1, 2), opt, true);
-    document.getElementById('vfMeta').textContent = state.anamorphic ? `${opt.sensor.name} · ${opt.squeeze.toFixed(1)}× (${info.nativeAsp.toFixed(2)}:1) · ${opt.hFOV.toFixed(1)}° H × ${opt.vFOV.toFixed(1)}° V` : `${opt.sensor.name} · ${opt.hFOV.toFixed(1)}° H × ${opt.vFOV.toFixed(1)}° V`;
-    document.getElementById('vfBgBlur').textContent = `CoC @ ∞: ${(opt.cocAtInfMm * 1000).toFixed(0)} µm (${((opt.cocAtInfMm / opt.c) * 100).toFixed(0)}% of limit)`;
-    document.getElementById('vfDiffNote').textContent = opt.diffractionLimited ? `Diffraction: Airy ${(opt.airyMm * 1000).toFixed(1)} µm > CoC ${(opt.c * 1000).toFixed(1)} µm` : `Airy ${(opt.airyMm * 1000).toFixed(1)} µm`;
+
+    if (state.viewMode === 'single') {
+      wrap.className = 'relative w-full bg-[#11161f]';
+      slotA.style.outline = '';
+      slotA.style.outlineOffset = '';
+      slotB.classList.add('hidden');
+      badgeA.classList.add('hidden');
+      const { ctx, w, h } = fitCanvas(canvasA, (cw) => Math.max(250, Math.min(maxH, cw * (state.anamorphic ? 0.39 : 0.45))));
+      const info = drawViewfinderToContext(ctx, w, h, dpr, opt, true);
+      document.getElementById('vfMeta').textContent = state.anamorphic ? `${opt.sensor.name} · ${opt.squeeze.toFixed(1)}× (${info.nativeAsp.toFixed(2)}:1) · ${opt.hFOV.toFixed(1)}° H × ${opt.vFOV.toFixed(1)}° V` : `${opt.sensor.name} · ${opt.hFOV.toFixed(1)}° H × ${opt.vFOV.toFixed(1)}° V`;
+      document.getElementById('vfMetaHint').textContent = 'Double-click anywhere on the image to pull focus';
+      document.getElementById('vfBgBlur').textContent = `CoC @ ∞: ${(opt.cocAtInfMm * 1000).toFixed(0)} µm (${((opt.cocAtInfMm / opt.c) * 100).toFixed(0)}% of limit)`;
+      document.getElementById('vfDiffNote').textContent = opt.diffractionLimited ? `Diffraction: Airy ${(opt.airyMm * 1000).toFixed(1)} µm > CoC ${(opt.c * 1000).toFixed(1)} µm` : `Airy ${(opt.airyMm * 1000).toFixed(1)} µm`;
+      return;
+    }
+
+    ensureABCams();
+    if (state.viewMode === 'compare') {
+      wrap.className = 'relative w-full grid grid-cols-1 md:grid-cols-2 gap-1.5 p-1.5 bg-[var(--border)]';
+      slotB.classList.remove('hidden');
+      badgeA.classList.remove('hidden');
+      badgeAText.textContent = state.activeCam === 'A' ? 'A-Cam · Editing' : 'A-Cam';
+      badgeBText.textContent = state.activeCam === 'B' ? 'B-Cam · Editing' : 'B-Cam';
+      slotA.style.outline = state.activeCam === 'A' ? '2.5px solid #3b82f6' : '1px solid transparent';
+      slotA.style.outlineOffset = '-2px';
+      slotB.style.outline = state.activeCam === 'B' ? '2.5px solid #f59e0b' : '1px solid transparent';
+      slotB.style.outlineOffset = '-2px';
+      badgeA.style.opacity = state.activeCam === 'A' ? '1' : '0.82';
+      document.getElementById('vfBadgeB').style.opacity = state.activeCam === 'B' ? '1' : '0.82';
+
+      let optA, optB;
+      withCamOptics(state.camA, (oA) => {
+        optA = oA;
+        const { ctx, w, h } = fitCanvas(canvasA, (cw) => Math.max(210, Math.min(maxH, cw * (state.anamorphic ? 0.50 : 0.56))));
+        drawViewfinderToContext(ctx, w, h, dpr, oA, true, { compactHud: true });
+      });
+      withCamOptics(state.camB, (oB) => {
+        optB = oB;
+        const savedGeom = state.vfGeom, savedHits = state.hitRegions;
+        const { ctx, w, h } = fitCanvas(canvasB, (cw) => Math.max(210, Math.min(maxH, cw * (state.anamorphic ? 0.50 : 0.56))));
+        drawViewfinderToContext(ctx, w, h, dpr, oB, true, { compactHud: true });
+        state.vfGeomB = state.vfGeom; state.hitRegionsB = state.hitRegions;
+        state.vfGeom = savedGeom; state.hitRegions = savedHits;
+      });
+
+      const activeOpt = state.activeCam === 'A' ? optA : optB;
+      document.getElementById('vfMeta').textContent = `${state.activeCam}-Cam: ${activeOpt.sensor.short} · ${activeOpt.hFOV.toFixed(1)}° H × ${activeOpt.vFOV.toFixed(1)}° V`;
+      document.getElementById('vfMetaHint').textContent = 'Click A-Cam or B-Cam to edit · Double-click to pull focus';
+      document.getElementById('vfBgBlur').textContent = `CoC @ ∞: ${(activeOpt.cocAtInfMm * 1000).toFixed(0)} µm`;
+      document.getElementById('vfDiffNote').textContent = activeOpt.diffractionLimited ? `Diffraction: Airy ${(activeOpt.airyMm * 1000).toFixed(1)} µm > CoC ${(activeOpt.c * 1000).toFixed(1)} µm` : `Airy ${(activeOpt.airyMm * 1000).toFixed(1)} µm`;
+      return;
+    }
+
+    // Split View (single frame, draggable A-Cam / B-Cam wipe divider)
+    wrap.className = 'relative w-full bg-[#11161f]';
+    slotA.style.outline = '';
+    slotA.style.outlineOffset = '';
+    slotB.classList.add('hidden');
+    badgeA.classList.add('hidden');
+
+    const { ctx, w, h } = fitCanvas(canvasA, (cw) => Math.max(250, Math.min(maxH, cw * (state.anamorphic ? 0.39 : 0.45))));
+    const pw = canvasA.width, ph = canvasA.height;
+    splitOffscreenA = getOffscreenCanvas(splitOffscreenA, pw, ph);
+    splitOffscreenB = getOffscreenCanvas(splitOffscreenB, pw, ph);
+    const ctxA = splitOffscreenA.getContext('2d');
+    const ctxB = splitOffscreenB.getContext('2d');
+    ctxA.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctxB.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    let optA, optB, infoA;
+    withCamOptics(state.camA, (oA) => {
+      optA = oA;
+      infoA = drawViewfinderToContext(ctxA, w, h, dpr, oA, true, { hideHud: true });
+    });
+    withCamOptics(state.camB, (oB) => {
+      optB = oB;
+      const savedGeom = state.vfGeom, savedHits = state.hitRegions;
+      drawViewfinderToContext(ctxB, w, h, dpr, oB, true, { hideHud: true });
+      state.vfGeomB = state.vfGeom; state.hitRegionsB = state.hitRegions;
+      state.vfGeom = savedGeom; state.hitRegions = savedHits;
+    });
+
+    const splitX = Math.round(Math.max(0.06, Math.min(0.94, state.splitPos)) * w);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, pw, ph);
+    ctx.drawImage(splitOffscreenA, 0, 0);
+    ctx.beginPath();
+    ctx.rect(Math.round(splitX * dpr), 0, pw - Math.round(splitX * dpr), ph);
+    ctx.clip();
+    ctx.drawImage(splitOffscreenB, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(splitX + 0.5, 0); ctx.lineTo(splitX + 0.5, h); ctx.stroke();
+    ctx.strokeStyle = 'rgba(15,23,42,0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(splitX - 1, 0); ctx.lineTo(splitX - 1, h); ctx.moveTo(splitX + 2, 0); ctx.lineTo(splitX + 2, h); ctx.stroke();
+
+    const hy = Math.round(h / 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(splitX, hy, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 13px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⇄', splitX, hy + 0.5);
+
+    const fx = infoA ? infoA.fx : 0, fy = infoA ? infoA.fy : 0, fw = infoA ? infoA.fw : w;
+    const drawCornerTag = (label, specs, isLeft, isActive, color, dotCol) => {
+      ctx.font = '700 11px system-ui, sans-serif';
+      const lw1 = ctx.measureText(label).width;
+      ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
+      const lw2 = ctx.measureText(specs).width;
+      const bw = Math.max(lw1 + 22, lw2 + 16), bh = 38;
+      const bx = isLeft ? fx + 10 : fx + fw - bw - 10;
+      const by = fy + 10;
+      ctx.fillStyle = 'rgba(15,23,42,0.86)';
+      ctx.strokeStyle = isActive ? color : 'rgba(148,163,184,0.55)';
+      ctx.lineWidth = isActive ? 2 : 1;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = dotCol;
+      ctx.beginPath(); ctx.arc(bx + 11, by + 12, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = color;
+      ctx.font = '700 11px system-ui, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, bx + 19, by + 12.5);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillText(specs, bx + 8, by + 28);
+    };
+    const specA = `${optA.sensor.short} ${optA.f}mm ${fmtStop(optA.N)} · DoF ${fmtDist(optA.dofM, true)}`;
+    const specB = `${optB.sensor.short} ${optB.f}mm ${fmtStop(optB.N)} · DoF ${fmtDist(optB.dofM, true)}`;
+    drawCornerTag(state.activeCam === 'A' ? 'A-Cam · Editing' : 'A-Cam', specA, true, state.activeCam === 'A', '#60a5fa', '#3b82f6');
+    drawCornerTag(state.activeCam === 'B' ? 'B-Cam · Editing' : 'B-Cam', specB, false, state.activeCam === 'B', '#fbbf24', '#f59e0b');
+    ctx.restore();
+
+    const activeOpt = state.activeCam === 'A' ? optA : optB;
+    document.getElementById('vfMeta').textContent = `Split View · Editing ${state.activeCam}-Cam (${activeOpt.sensor.short} · ${activeOpt.hFOV.toFixed(1)}° H)`;
+    document.getElementById('vfMetaHint').textContent = 'Drag divider to wipe · Click left/right side to edit A/B-Cam';
+    document.getElementById('vfBgBlur').textContent = `CoC @ ∞: ${(activeOpt.cocAtInfMm * 1000).toFixed(0)} µm`;
+    document.getElementById('vfDiffNote').textContent = activeOpt.diffractionLimited ? `Diffraction: Airy ${(activeOpt.airyMm * 1000).toFixed(1)} µm > CoC ${(activeOpt.c * 1000).toFixed(1)} µm` : `Airy ${(activeOpt.airyMm * 1000).toFixed(1)} µm`;
   }
 
   // =========================================================
   // 7. ANNOTATED PNG EXPORT, SENSOR DIAGRAM, STAGE, RAYS, CURVE, TABLE
   // =========================================================
   function exportAnnotatedPNG() {
-    const opt = computeOptics(), outW = 1440, imgH = Math.round(outW * (state.anamorphic ? 0.42 : 0.48)), panelH = 228, ex = document.createElement('canvas');
-    ex.width = outW; ex.height = imgH + panelH; const ctx = ex.getContext('2d');
-    drawViewfinderToContext(ctx, outW, imgH, 1, opt, false);
+    syncActiveCam();
+    const isAB = state.viewMode !== 'single';
     const isVga = state.uiTheme === 'vga', isDys = state.uiTheme === 'dyslexia';
     const bg = isVga ? '#050805' : isDys ? '#faf2de' : '#f8fafc';
     const box = isVga ? '#0c160c' : isDys ? '#f3e8cf' : '#e2e8f0';
@@ -4406,36 +4585,88 @@
     const lineCol = isVga ? '#66ff66' : isDys ? '#8c8267' : '#cbd5e1';
     const barFill = isVga ? '#66ff66' : isDys ? '#1e40af' : '#10b981';
     const barMark = isVga ? '#ffff66' : isDys ? '#b45309' : '#2563eb';
+    const outW = 1440, imgH = Math.round(outW * (state.anamorphic ? 0.42 : 0.48)), panelH = isAB ? 210 : 228, ex = document.createElement('canvas');
+    ex.width = outW; ex.height = imgH + panelH; const ctx = ex.getContext('2d');
+
+    if (!isAB) {
+      const opt = computeOptics();
+      drawViewfinderToContext(ctx, outW, imgH, 1, opt, false);
+      ctx.fillStyle = bg; ctx.fillRect(0, imgH, outW, panelH); ctx.strokeStyle = lineCol; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, imgH + 1); ctx.lineTo(outW, imgH + 1); ctx.stroke();
+      const pad = 34; ctx.fillStyle = fg; ctx.font = '700 22px system-ui, sans-serif'; ctx.fillText('Depth of Field Studio — Optical Snapshot', pad, imgH + 38);
+      ctx.fillStyle = muted; ctx.font = '500 14px ui-monospace, monospace'; ctx.textAlign = 'right'; ctx.fillText(`${state.lighting} · ${state.subjectType} · ∞:${state.infBg} · HF:${state.hfPattern} · ${new Date().toISOString().slice(0, 10)}`, outW - pad, imgH + 38); ctx.textAlign = 'left';
+      const cells = [
+        ['SENSOR / GATE', `${opt.sensor.name} (${opt.cropFactor.toFixed(2)}×)`],
+        ['FOCAL LENGTH', opt.anamorphic ? `${opt.f}mm (${opt.squeeze.toFixed(1)}× · ${opt.fHoriz.toFixed(1)}mm H)` : `${opt.f} mm (${Math.round(opt.fEq)} mm FF eq)`],
+        ['APERTURE / PUPIL', `${fmtStop(opt.N)} · Ø ${opt.pupilMm.toFixed(1)} mm`],
+        ['FOCUS DISTANCE', fmtDist(state.focusM)],
+        ['CIRCLE OF CONFUSION', `${(opt.c * 1000).toFixed(1)} µm (${state.cocMode === 'custom' ? 'Custom' : 'd/' + state.cocMode})`],
+        ['TOTAL DoF', fmtDist(opt.dofM)], ['NEAR / FAR', `${fmtDist(opt.nearM)} → ${fmtDist(opt.farM)}`],
+        ['HYPERFOCAL (H)', `${fmtDist(opt.H_m)} (H/2: ${fmtDist(opt.H_m / 2)})`],
+        ['FIELD OF VIEW', `${opt.hFOV.toFixed(1)}° H × ${opt.vFOV.toFixed(1)}° V`],
+        ['SPLIT & AIRY', `${opt.frontPct.toFixed(0)}%/${opt.rearPct.toFixed(0)}% · ${(opt.airyMm * 1000).toFixed(1)}µm${opt.diffractionLimited ? ' ⚠' : ''}`],
+      ];
+      const cw = (outW - pad * 2 - 56) / 5, ch = 54;
+      cells.forEach(([k, v], i) => {
+        const x = pad + (i % 5) * (cw + 14), y = imgH + 56 + Math.floor(i / 5) * (ch + 10);
+        ctx.fillStyle = box; ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 8); ctx.fill();
+        if (isVga) { ctx.strokeStyle = '#44dd55'; ctx.lineWidth = 1; ctx.stroke(); }
+        ctx.fillStyle = muted; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText(k, x + 12, y + 20);
+        ctx.fillStyle = (i === 9 && opt.diffractionLimited) ? '#ff8866' : fg; ctx.font = '600 14px ui-monospace, monospace'; ctx.fillText(v, x + 12, y + 42, cw - 24);
+      });
+      const barY = imgH + 188, barW = outW - pad * 2, maxM = Math.max(20, Math.min(100, opt.isInf ? 50 : Math.max(state.bgM * 1.15, state.focusM * 2.2)));
+      const xBar = (m) => pad + (Math.min(maxM, Math.max(0, m)) / maxM) * barW;
+      ctx.fillStyle = box; ctx.beginPath(); ctx.roundRect(pad, barY, barW, 12, 6); ctx.fill();
+      ctx.fillStyle = barFill; ctx.beginPath(); ctx.roundRect(xBar(opt.nearM), barY, Math.max(4, (opt.farM === Infinity ? pad + barW : xBar(opt.farM)) - xBar(opt.nearM)), 12, 6); ctx.fill();
+      if (!opt.isInf && state.focusM <= maxM) { ctx.fillStyle = barMark; ctx.fillRect(xBar(state.focusM) - 2, barY - 4, 4, 20); }
+      ctx.fillStyle = muted; ctx.font = '500 12px ui-monospace, monospace'; ctx.fillText('0m', pad, barY + 28);
+      ctx.textAlign = 'center'; ctx.fillText(`DoF Zone: ${fmtDist(opt.nearM)} — ${fmtDist(opt.farM)}`, outW / 2, barY + 28); ctx.textAlign = 'right'; ctx.fillText(`${Math.round(maxM)}m`, pad + barW, barY + 28);
+      const filename = `dof-${state.sensorId}-${opt.f}mm${opt.anamorphic ? `-ana${opt.squeeze.toFixed(1)}x` : ''}-f${opt.N}-${opt.isInf ? 'inf' : state.focusM.toFixed(1) + 'm'}.png`;
+      try { const a = document.createElement('a'); a.download = filename; a.href = ex.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); showToast(`Exported ${filename}`); } catch { showToast('Export blocked by browser.'); }
+      return;
+    }
+
+    ensureABCams();
+    let optA, optB;
+    const drawTag = (txt, x, col) => {
+      ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(x, 14, 92, 26, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col; ctx.font = '700 13px system-ui, sans-serif'; ctx.fillText(txt, x + 22, 32);
+    };
+    if (state.viewMode === 'compare') {
+      const halfW = Math.floor((outW - 8) / 2);
+      const offA = getOffscreenCanvas(null, halfW, imgH), offB = getOffscreenCanvas(null, halfW, imgH);
+      withCamOptics(state.camA, (oA) => { optA = oA; drawViewfinderToContext(offA.getContext('2d'), halfW, imgH, 1, oA, false, { compactHud: true }); });
+      withCamOptics(state.camB, (oB) => { optB = oB; drawViewfinderToContext(offB.getContext('2d'), halfW, imgH, 1, oB, false, { compactHud: true }); });
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, outW, imgH);
+      ctx.drawImage(offA, 0, 0); ctx.drawImage(offB, halfW + 8, 0);
+      drawTag('A-Cam', 14, '#3b82f6'); drawTag('B-Cam', halfW + 22, '#f59e0b');
+    } else {
+      const offA = getOffscreenCanvas(null, outW, imgH), offB = getOffscreenCanvas(null, outW, imgH);
+      withCamOptics(state.camA, (oA) => { optA = oA; drawViewfinderToContext(offA.getContext('2d'), outW, imgH, 1, oA, false, { hideHud: true }); });
+      withCamOptics(state.camB, (oB) => { optB = oB; drawViewfinderToContext(offB.getContext('2d'), outW, imgH, 1, oB, false, { hideHud: true }); });
+      const sx = Math.round(state.splitPos * outW);
+      ctx.drawImage(offA, 0, 0);
+      ctx.save(); ctx.beginPath(); ctx.rect(sx, 0, outW - sx, imgH); ctx.clip(); ctx.drawImage(offB, 0, 0); ctx.restore();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, imgH); ctx.stroke();
+      drawTag('A-Cam', 14, '#3b82f6'); drawTag('B-Cam', outW - 106, '#f59e0b');
+    }
     ctx.fillStyle = bg; ctx.fillRect(0, imgH, outW, panelH); ctx.strokeStyle = lineCol; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, imgH + 1); ctx.lineTo(outW, imgH + 1); ctx.stroke();
-    const pad = 34; ctx.fillStyle = fg; ctx.font = '700 22px system-ui, sans-serif'; ctx.fillText('Depth of Field Studio — Optical Snapshot', pad, imgH + 38);
-    ctx.fillStyle = muted; ctx.font = '500 14px ui-monospace, monospace'; ctx.textAlign = 'right'; ctx.fillText(`${state.lighting} · ${state.subjectType} · ∞:${state.infBg} · HF:${state.hfPattern} · ${new Date().toISOString().slice(0, 10)}`, outW - pad, imgH + 38); ctx.textAlign = 'left';
-    const cells = [
-      ['SENSOR / GATE', `${opt.sensor.name} (${opt.cropFactor.toFixed(2)}×)`],
-      ['FOCAL LENGTH', opt.anamorphic ? `${opt.f}mm (${opt.squeeze.toFixed(1)}× · ${opt.fHoriz.toFixed(1)}mm H)` : `${opt.f} mm (${Math.round(opt.fEq)} mm FF eq)`],
-      ['APERTURE / PUPIL', `${fmtStop(opt.N)} · Ø ${opt.pupilMm.toFixed(1)} mm`],
-      ['FOCUS DISTANCE', fmtDist(state.focusM)],
-      ['CIRCLE OF CONFUSION', `${(opt.c * 1000).toFixed(1)} µm (${state.cocMode === 'custom' ? 'Custom' : 'd/' + state.cocMode})`],
-      ['TOTAL DoF', fmtDist(opt.dofM)], ['NEAR / FAR', `${fmtDist(opt.nearM)} → ${fmtDist(opt.farM)}`],
-      ['HYPERFOCAL (H)', `${fmtDist(opt.H_m)} (H/2: ${fmtDist(opt.H_m / 2)})`],
-      ['FIELD OF VIEW', `${opt.hFOV.toFixed(1)}° H × ${opt.vFOV.toFixed(1)}° V`],
-      ['SPLIT & AIRY', `${opt.frontPct.toFixed(0)}%/${opt.rearPct.toFixed(0)}% · ${(opt.airyMm * 1000).toFixed(1)}µm${opt.diffractionLimited ? ' ⚠' : ''}`],
-    ];
-    const cw = (outW - pad * 2 - 56) / 5, ch = 54;
-    cells.forEach(([k, v], i) => {
-      const x = pad + (i % 5) * (cw + 14), y = imgH + 56 + Math.floor(i / 5) * (ch + 10);
-      ctx.fillStyle = box; ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 8); ctx.fill();
-      if (isVga) { ctx.strokeStyle = '#44dd55'; ctx.lineWidth = 1; ctx.stroke(); }
-      ctx.fillStyle = muted; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText(k, x + 12, y + 20);
-      ctx.fillStyle = (i === 9 && opt.diffractionLimited) ? '#ff8866' : fg; ctx.font = '600 14px ui-monospace, monospace'; ctx.fillText(v, x + 12, y + 42, cw - 24);
-    });
-    const barY = imgH + 188, barW = outW - pad * 2, maxM = Math.max(20, Math.min(100, opt.isInf ? 50 : Math.max(state.bgM * 1.15, state.focusM * 2.2)));
-    const xBar = (m) => pad + (Math.min(maxM, Math.max(0, m)) / maxM) * barW;
-    ctx.fillStyle = box; ctx.beginPath(); ctx.roundRect(pad, barY, barW, 12, 6); ctx.fill();
-    ctx.fillStyle = barFill; ctx.beginPath(); ctx.roundRect(xBar(opt.nearM), barY, Math.max(4, (opt.farM === Infinity ? pad + barW : xBar(opt.farM)) - xBar(opt.nearM)), 12, 6); ctx.fill();
-    if (!opt.isInf && state.focusM <= maxM) { ctx.fillStyle = barMark; ctx.fillRect(xBar(state.focusM) - 2, barY - 4, 4, 20); }
-    ctx.fillStyle = muted; ctx.font = '500 12px ui-monospace, monospace'; ctx.fillText('0m', pad, barY + 28);
-    ctx.textAlign = 'center'; ctx.fillText(`DoF Zone: ${fmtDist(opt.nearM)} — ${fmtDist(opt.farM)}`, outW / 2, barY + 28); ctx.textAlign = 'right'; ctx.fillText(`${Math.round(maxM)}m`, pad + barW, barY + 28);
-    const filename = `dof-${state.sensorId}-${opt.f}mm${opt.anamorphic ? `-ana${opt.squeeze.toFixed(1)}x` : ''}-f${opt.N}-${opt.isInf ? 'inf' : state.focusM.toFixed(1) + 'm'}.png`;
+    const pad = 34; ctx.fillStyle = fg; ctx.font = '700 22px system-ui, sans-serif'; ctx.fillText(`Depth of Field Studio — A-Cam vs. B-Cam (${state.viewMode === 'split' ? 'Split View' : 'Compare Mode'})`, pad, imgH + 38);
+    ctx.fillStyle = muted; ctx.font = '500 14px ui-monospace, monospace'; ctx.textAlign = 'right'; ctx.fillText(`${state.lighting} · ${state.subjectType} · ${new Date().toISOString().slice(0, 10)}`, outW - pad, imgH + 38); ctx.textAlign = 'left';
+    const colW = (outW - pad * 2 - 20) / 2;
+    const drawCamCard = (title, o, x, accent) => {
+      ctx.fillStyle = box; ctx.beginPath(); ctx.roundRect(x, imgH + 56, colW, 134, 8); ctx.fill();
+      ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = accent; ctx.font = '700 15px system-ui, sans-serif'; ctx.fillText(title, x + 16, imgH + 80);
+      ctx.fillStyle = fg; ctx.font = '600 14px ui-monospace, monospace';
+      ctx.fillText(`${o.sensor.name} (${o.cropFactor.toFixed(2)}×)  ·  ${o.f} mm  ·  ${fmtStop(o.N)}  ·  Focus ${o.isInf ? '∞' : fmtDist(o.s_m, true)}`, x + 16, imgH + 108, colW - 32);
+      ctx.fillStyle = muted; ctx.font = '600 13px ui-monospace, monospace';
+      ctx.fillText(`Total DoF: ${fmtDist(o.dofM)}   |   Near → Far: ${fmtDist(o.nearM)} → ${fmtDist(o.farM)}`, x + 16, imgH + 136, colW - 32);
+      ctx.fillText(`H: ${fmtDist(o.H_m)}   |   FOV: ${o.hFOV.toFixed(1)}° H × ${o.vFOV.toFixed(1)}° V   |   CoC: ${(o.c * 1000).toFixed(1)} µm`, x + 16, imgH + 164, colW - 32);
+    };
+    drawCamCard('A-CAM', optA, pad, '#3b82f6');
+    drawCamCard('B-CAM', optB, pad + colW + 20, '#f59e0b');
+    const filename = `dof-ab-${state.viewMode}-${optA.sensor.id}-${optB.sensor.id}.png`;
     try { const a = document.createElement('a'); a.download = filename; a.href = ex.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); showToast(`Exported ${filename}`); } catch { showToast('Export blocked by browser.'); }
   }
 
@@ -4447,11 +4678,12 @@
     state.sensorHitBoxes = [];
     SENSORS.forEach(s => {
       const rw = s.w * scale, rh = s.h * scale, rx = state.sensorAlign === 'corner' ? ox : ox - rw / 2, ry = state.sensorAlign === 'corner' ? oy - rh : oy - rh / 2;
-      const isCur = s.id === state.sensorId, isA = state.snapshotA && state.snapshotA.sensorId === s.id;
+      const otherCam = state.viewMode !== 'single' ? (state.activeCam === 'A' ? state.camB : state.camA) : null;
+      const isCur = s.id === state.sensorId, isOther = otherCam && otherCam.sensorId === s.id;
       ctx.save(); ctx.fillStyle = isCur ? (t.isVga ? 'rgba(255, 255, 102, 0.22)' : t.isDyslexia ? 'rgba(30, 64, 175, 0.20)' : 'rgba(37, 99, 235, 0.24)') : (t.isVga ? 'rgba(102, 255, 102, 0.05)' : 'rgba(148, 163, 184, 0.06)');
-      ctx.strokeStyle = isCur ? (t.isVga ? '#ffff66' : t.isDyslexia ? '#1e40af' : '#2563eb') : isA ? '#f59e0b' : (t.isVga ? '#44dd55' : s.col); ctx.lineWidth = isCur ? 2.8 : isA ? 2.2 : 1.25;
-      if (!isCur && !isA) ctx.globalAlpha = t.isVga ? 0.85 : 0.72; ctx.fillRect(rx, ry, rw, rh); ctx.strokeRect(rx, ry, rw, rh); ctx.restore();
-      ctx.font = isCur ? '700 12px ui-monospace, monospace' : '500 12px ui-monospace, monospace'; ctx.fillStyle = isCur ? (t.isVga ? '#ffff66' : t.isDyslexia ? '#1e40af' : '#2563eb') : isA ? '#f59e0b' : t.muted; ctx.textAlign = 'left';
+      ctx.strokeStyle = isCur ? (state.viewMode !== 'single' && state.activeCam === 'B' ? '#f59e0b' : (t.isVga ? '#ffff66' : t.isDyslexia ? '#1e40af' : '#2563eb')) : isOther ? (state.activeCam === 'A' ? '#f59e0b' : '#3b82f6') : (t.isVga ? '#44dd55' : s.col); ctx.lineWidth = isCur ? 2.8 : isOther ? 2.2 : 1.25;
+      if (!isCur && !isOther) ctx.globalAlpha = t.isVga ? 0.85 : 0.72; ctx.fillRect(rx, ry, rw, rh); ctx.strokeRect(rx, ry, rw, rh); ctx.restore();
+      ctx.font = isCur ? '700 12px ui-monospace, monospace' : '500 12px ui-monospace, monospace'; ctx.fillStyle = isCur ? (state.viewMode !== 'single' && state.activeCam === 'B' ? '#f59e0b' : (t.isVga ? '#ffff66' : t.isDyslexia ? '#1e40af' : '#2563eb')) : isOther ? (state.activeCam === 'A' ? '#f59e0b' : '#3b82f6') : t.muted; ctx.textAlign = 'left';
       if (rw > 48 && rh > 22) ctx.fillText(s.short, rx + 5, s.id === 's16' ? ry + rh - 5 : ry + 13);
       state.sensorHitBoxes.push({ id: s.id, rx, ry, rw, rh });
     });
@@ -4476,7 +4708,18 @@
     for (let d = 0; d <= maxM; d += step) { const gx = xOf(d); ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, h - padB); ctx.stroke(); ctx.fillText(state.units === 'ft' ? `${Math.round(d * 3.28084)}ft` : `${d}m`, gx, h - 10); }
     ctx.strokeStyle = t.border; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(w - padR, midY); ctx.stroke(); ctx.setLineDash([]);
 
-    if (state.snapshotA) { const optA = computeOptics(state.snapshotA), ax1 = xOf(optA.nearM), ax2 = optA.farM === Infinity ? w - padR : xOf(optA.farM); ctx.fillStyle = t.isVga ? 'rgba(255, 224, 51, 0.25)' : 'rgba(245, 158, 11, 0.25)'; ctx.fillRect(ax1, midY - plotH * 0.43, Math.max(2, ax2 - ax1), 10); ctx.fillStyle = t.c2; ctx.textAlign = 'left'; ctx.fillText('Shot A', ax1 + 2, midY - plotH * 0.43 - 3); }
+    if (state.viewMode !== 'single') {
+      const otherCam = state.activeCam === 'A' ? state.camB : state.camA;
+      if (otherCam) {
+        const otherLbl = state.activeCam === 'A' ? 'B-Cam' : 'A-Cam';
+        const otherCol = state.activeCam === 'A' ? '#f59e0b' : '#3b82f6';
+        const optO = computeOptics({ ...state, ...otherCam });
+        const ox1 = xOf(optO.nearM), ox2 = optO.farM === Infinity ? w - padR : xOf(optO.farM);
+        ctx.fillStyle = state.activeCam === 'A' ? 'rgba(245, 158, 11, 0.28)' : 'rgba(59, 130, 246, 0.28)';
+        ctx.fillRect(ox1, midY - plotH * 0.43, Math.max(2, ox2 - ox1), 10);
+        ctx.fillStyle = otherCol; ctx.textAlign = 'left'; ctx.fillText(otherLbl, ox1 + 2, midY - plotH * 0.43 - 3);
+      }
+    }
     const halfRad = Math.min(0.46 * Math.PI, (opt.hFOV * Math.PI) / 360), maxSpread = plotH * 0.46;
     const conePath = () => { ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(w - padR, midY - maxSpread); ctx.lineTo(w - padR, midY + maxSpread); ctx.closePath(); };
     conePath(); ctx.fillStyle = t.isVga ? 'rgba(51, 255, 85, 0.06)' : 'rgba(37, 99, 235, 0.08)'; ctx.fill(); ctx.strokeStyle = t.isVga ? 'rgba(51, 255, 85, 0.35)' : 'rgba(37, 99, 235, 0.28)'; ctx.stroke();
@@ -4560,26 +4803,87 @@
 
   function nearestApertureIdx(N) { let best = 0, diff = Infinity; APERTURES.forEach((v, i) => { const d = Math.abs(v - N); if (d < diff) { diff = d; best = i; } }); return best; }
 
-  const SHOT_A_KEYS = [
-    'sensorId', 'focalMm', 'apIdx', 'focusM', 'cocMode', 'customCocUm',
-    'anamorphic', 'squeeze', 'blades', 'aspect',
-    'heroM', 'fgM', 'bgM', 'fgX', 'heroX', 'bgX', 'heroHeightM',
-    'lighting', 'fgType', 'subjectType', 'bgType', 'infBg', 'hfPattern', 'depthTarget'
-  ];
-  function captureOpticalSnapshot(src = state) {
-    const snap = {};
-    for (const k of SHOT_A_KEYS) {
-      if (src[k] !== undefined) snap[k] = src[k];
-    }
-    return snap;
+  // ---- A-CAM / B-CAM LIVE COMPARISON ENGINE ----
+  const CAM_OPTIC_KEYS = ['sensorId', 'focalMm', 'apIdx', 'focusM', 'cocMode', 'customCocUm'];
+  function extractCamOptics(src = state) {
+    const cam = {};
+    for (const k of CAM_OPTIC_KEYS) { if (src[k] !== undefined) cam[k] = src[k]; }
+    return cam;
   }
-  function applyOpticalSnapshot(snap) {
-    if (!snap) return;
+  function applyCamOptics(camObj) {
+    if (!camObj) return;
     if (state.rackAnimId) { cancelAnimationFrame(state.rackAnimId); state.rackAnimId = null; }
-    for (const k of SHOT_A_KEYS) {
-      if (snap[k] !== undefined) state[k] = snap[k];
-    }
+    for (const k of CAM_OPTIC_KEYS) { if (camObj[k] !== undefined) state[k] = camObj[k]; }
     state.activePreset = null;
+  }
+  function withCamOptics(camObj, fn) {
+    const backup = extractCamOptics(state);
+    try {
+      for (const k of CAM_OPTIC_KEYS) { if (camObj[k] !== undefined) state[k] = camObj[k]; }
+      return fn(computeOptics(state));
+    } finally {
+      for (const k of CAM_OPTIC_KEYS) { state[k] = backup[k]; }
+    }
+  }
+  function syncActiveCam() {
+    if (state.activeCam === 'B') state.camB = extractCamOptics(state);
+    else state.camA = extractCamOptics(state);
+  }
+  function ensureABCams() {
+    if (!state.camA) state.camA = extractCamOptics(state);
+    if (!state.camB) state.camB = { ...state.camA };
+  }
+  function setViewMode(mode) {
+    const prev = state.viewMode;
+    syncActiveCam();
+    if (mode === prev) return;
+    if (prev === 'single' && mode !== 'single') {
+      // Start with two identical test images (A-Cam and B-Cam match current setup)
+      const base = extractCamOptics(state);
+      state.camA = { ...base };
+      state.camB = { ...base };
+      state.activeCam = 'A';
+      state.splitPos = 0.5;
+      showToast(mode === 'split' ? 'Split View ready — A-Cam & B-Cam match' : 'Compare Mode ready — A-Cam & B-Cam match');
+    } else if (mode === 'single' && state.activeCam === 'B') {
+      // Returning to Single Cam always shows A-Cam cleanly
+      applyCamOptics(state.camA);
+      state.activeCam = 'A';
+      syncControlsFromState();
+    }
+    state.viewMode = mode;
+    renderAll();
+  }
+  function setActiveCam(cam, silent = false) {
+    if (state.viewMode === 'single') return;
+    ensureABCams();
+    syncActiveCam();
+    if (state.activeCam === cam) return;
+    state.activeCam = cam;
+    applyCamOptics(cam === 'B' ? state.camB : state.camA);
+    syncControlsFromState();
+    if (!silent) showToast(`Editing ${cam}-Cam`);
+    renderAll();
+  }
+  function swapABCams() {
+    ensureABCams();
+    syncActiveCam();
+    const tmp = state.camA;
+    state.camA = state.camB;
+    state.camB = tmp;
+    applyCamOptics(state.activeCam === 'B' ? state.camB : state.camA);
+    syncControlsFromState();
+    showToast('Swapped A-Cam ↔ B-Cam');
+    renderAll();
+  }
+  function matchBToA() {
+    ensureABCams();
+    syncActiveCam();
+    state.camB = { ...state.camA };
+    if (state.activeCam === 'B') applyCamOptics(state.camB);
+    syncControlsFromState();
+    showToast('Matched B-Cam to A-Cam');
+    renderAll();
   }
   function formatShotSummary(opt) {
     const ana = opt.anamorphic ? ` ${opt.squeeze.toFixed(1)}×` : '';
@@ -4600,63 +4904,51 @@
     if (Math.abs(d) < eps) return '—';
     return `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(decimals)}${suffix}`;
   }
-  function saveShotA(toastMsg = 'Saved Shot A — change any setting to compare') {
-    state.snapshotA = captureOpticalSnapshot(state);
-    showToast(toastMsg);
-    renderAll();
-  }
-  function swapShotA() {
-    if (!state.snapshotA) return;
-    const prevLive = captureOpticalSnapshot(state);
-    applyOpticalSnapshot(state.snapshotA);
-    state.snapshotA = prevLive;
-    syncControlsFromState();
-    showToast('Swapped Shot A ↔ Live');
-    renderAll();
-  }
-  function clearShotA() {
-    state.snapshotA = null;
-    showToast('Cleared Shot A');
-    renderAll();
-  }
 
-  function renderCompare(opt) {
-    const hasA = !!state.snapshotA;
-    const saveBtn = document.getElementById('shotASaveBtn');
-    const groupEl = document.getElementById('shotAGroup');
-    const barEl = document.getElementById('shotABar');
+  function renderCompare() {
+    // Sync top 3-way view toggle
+    const btnSingle = document.getElementById('viewSingleBtn');
+    const btnCompare = document.getElementById('viewCompareBtn');
+    const btnSplit = document.getElementById('viewSplitBtn');
+    if (btnSingle) btnSingle.className = `px-2.5 py-1 transition-colors ${state.viewMode === 'single' ? 'btn-active font-semibold' : 'btn-idle'}`;
+    if (btnCompare) btnCompare.className = `px-2.5 py-1 transition-colors ${state.viewMode === 'compare' ? 'btn-active font-semibold' : 'btn-idle'}`;
+    if (btnSplit) btnSplit.className = `px-2.5 py-1 transition-colors ${state.viewMode === 'split' ? 'btn-active font-semibold' : 'btn-idle'}`;
+
+    const isAB = state.viewMode !== 'single';
+    const barEl = document.getElementById('abCompareBar');
     const card = document.getElementById('compareCard');
-
-    if (saveBtn) saveBtn.classList.toggle('hidden', hasA);
-    if (groupEl) groupEl.classList.toggle('hidden', !hasA);
-    if (barEl) barEl.classList.toggle('hidden', !hasA);
-    if (!hasA) {
+    if (barEl) barEl.classList.toggle('hidden', !isAB);
+    if (!isAB) {
       if (card) card.classList.add('hidden');
       return;
     }
 
-    const a = computeOptics(state.snapshotA);
-    const summaryA = formatShotSummary(a);
+    ensureABCams();
+    syncActiveCam();
+    const editABtn = document.getElementById('editCamABtn');
+    const editBBtn = document.getElementById('editCamBBtn');
+    if (editABtn) editABtn.className = `px-2.5 py-1 transition-colors inline-flex items-center gap-1.5 font-semibold ${state.activeCam === 'A' ? 'btn-active' : 'btn-idle'}`;
+    if (editBBtn) editBBtn.className = `px-2.5 py-1 transition-colors inline-flex items-center gap-1.5 font-semibold ${state.activeCam === 'B' ? 'btn-active' : 'btn-idle'}`;
+
+    const a = computeOptics({ ...state, ...state.camA });
+    const b = computeOptics({ ...state, ...state.camB });
     const isSameSetup = (
-      a.sensor.id === opt.sensor.id &&
-      Math.abs(a.f - opt.f) < 0.05 &&
-      Math.abs(a.N - opt.N) < 0.02 &&
-      ((a.isInf && opt.isInf) || Math.abs(a.s_m - opt.s_m) < 0.01) &&
-      a.anamorphic === opt.anamorphic &&
-      (!a.anamorphic || Math.abs(a.squeeze - opt.squeeze) < 0.01) &&
-      Math.abs(a.c - opt.c) < 0.0005 &&
-      a.blades === opt.blades
+      a.sensor.id === b.sensor.id &&
+      Math.abs(a.f - b.f) < 0.05 &&
+      Math.abs(a.N - b.N) < 0.02 &&
+      ((a.isInf && b.isInf) || Math.abs(a.s_m - b.s_m) < 0.01) &&
+      Math.abs(a.c - b.c) < 0.0005
     );
 
-    const barSum = document.getElementById('shotABarSummary');
-    const barDelta = document.getElementById('shotABarDelta');
-    if (barSum) barSum.textContent = summaryA;
+    const barSum = document.getElementById('abBarSummary');
+    const barDelta = document.getElementById('abBarDelta');
+    if (barSum) barSum.textContent = `A: ${a.sensor.short} ${a.f}mm ${fmtStop(a.N)}  vs  B: ${b.sensor.short} ${b.f}mm ${fmtStop(b.N)}`;
     if (barDelta) {
       if (isSameSetup) {
-        barDelta.textContent = '· No changes yet — tweak a slider to compare';
+        barDelta.textContent = '· Identical — pick A-Cam or B-Cam & tweak the 4 DoF sliders';
       } else {
-        const dDoF = fmtDeltaDist(a.dofM, opt.dofM);
-        const dFov = fmtDeltaNum(a.hFOV, opt.hFOV, 1, '°', 0.1);
+        const dDoF = fmtDeltaDist(a.dofM, b.dofM);
+        const dFov = fmtDeltaNum(a.hFOV, b.hFOV, 1, '°', 0.1);
         const bits = [];
         if (dDoF !== '—') bits.push(`DoF ${dDoF}`);
         if (dFov !== '—') bits.push(`hFOV ${dFov}`);
@@ -4666,39 +4958,39 @@
 
     if (!card || state.fullscreen) return;
     card.classList.remove('hidden');
-    const cardSum = document.getElementById('compareASummary');
-    if (cardSum) cardSum.textContent = summaryA;
+    const cardSum = document.getElementById('compareABSummary');
+    if (cardSum) cardSum.textContent = `Editing ${state.activeCam}-Cam · Scene shared`;
 
     const row = (lbl, va, vb, delta, changed) => `
-      <div class="grid grid-cols-[1.1fr_1fr_1fr_1fr] gap-1 py-0.5 border-b border-[var(--card-border)] last:border-0 items-center ${changed ? 'font-semibold' : 'opacity-70'}">
+      <div class="grid grid-cols-[1.05fr_1fr_1fr_0.95fr] gap-1 py-0.5 border-b border-[var(--card-border)] last:border-0 items-center ${changed ? 'font-semibold' : 'opacity-70'}">
         <span class="text-[var(--muted-foreground)] font-sans truncate">${lbl}</span>
-        <span class="text-right" style="color:var(--t-warn);">${va}</span>
-        <span class="text-right text-[var(--foreground)]">${vb}</span>
+        <span class="text-right" style="color:#3b82f6;">${va}</span>
+        <span class="text-right" style="color:#d97706;">${vb}</span>
         <span class="text-right" style="color:${changed ? 'var(--t-accent)' : 'var(--t-muted)'};">${delta}</span>
       </div>`;
 
-    const dDof = fmtDeltaDist(a.dofM, opt.dofM);
-    const dNear = fmtDeltaDist(a.nearM, opt.nearM);
-    const dFar = fmtDeltaDist(a.farM, opt.farM);
-    const dFov = fmtDeltaNum(a.hFOV, opt.hFOV, 1, '°', 0.1);
-    const dPupil = fmtDeltaNum(a.pupilMm, opt.pupilMm, 1, ' mm', 0.1);
-    const dFocus = (a.isInf && opt.isInf) ? '—' : fmtDeltaDist(a.isInf ? Infinity : a.s_m, opt.isInf ? Infinity : opt.s_m);
-    const setupChanged = a.sensor.id !== opt.sensor.id || Math.abs(a.f - opt.f) >= 0.05 || Math.abs(a.N - opt.N) >= 0.02 || a.anamorphic !== opt.anamorphic;
+    const dDof = fmtDeltaDist(a.dofM, b.dofM);
+    const dNear = fmtDeltaDist(a.nearM, b.nearM);
+    const dFar = fmtDeltaDist(a.farM, b.farM);
+    const dFov = fmtDeltaNum(a.hFOV, b.hFOV, 1, '°', 0.1);
+    const dPupil = fmtDeltaNum(a.pupilMm, b.pupilMm, 1, ' mm', 0.1);
+    const dFocus = (a.isInf && b.isInf) ? '—' : fmtDeltaDist(a.isInf ? Infinity : a.s_m, b.isInf ? Infinity : b.s_m);
+    const setupChanged = a.sensor.id !== b.sensor.id || Math.abs(a.f - b.f) >= 0.05 || Math.abs(a.N - b.N) >= 0.02;
 
     const noteHtml = isSameSetup
-      ? `<p class="text-[11px] font-sans text-[var(--muted-foreground)] pb-1">Identical to Live right now — adjust a slider to see differences.</p>`
+      ? `<p class="text-[11px] font-sans text-[var(--muted-foreground)] pb-1">A-Cam and B-Cam match — switch to B-Cam and adjust any of the 4 DoF sliders.</p>`
       : '';
 
     document.getElementById('compareBody').innerHTML =
       noteHtml +
-      `<div class="grid grid-cols-[1.1fr_1fr_1fr_1fr] gap-1 pb-1 text-[var(--muted-foreground)] font-sans border-b border-[var(--border)]"><span>Metric</span><span class="text-right">Shot A</span><span class="text-right">Live</span><span class="text-right">Δ</span></div>` +
-      row('Setup', `${a.sensor.short} ${a.f} ${fmtStop(a.N)}`, `${opt.sensor.short} ${opt.f} ${fmtStop(opt.N)}`, setupChanged ? 'changed' : '—', setupChanged) +
-      row('Focus', a.isInf ? '∞' : fmtDist(a.s_m, true), opt.isInf ? '∞' : fmtDist(opt.s_m, true), dFocus, dFocus !== '—') +
-      row('Total DoF', fmtDist(a.dofM, true), fmtDist(opt.dofM, true), dDof, dDof !== '—') +
-      row('Near', fmtDist(a.nearM, true), fmtDist(opt.nearM, true), dNear, dNear !== '—') +
-      row('Far', fmtDist(a.farM, true), fmtDist(opt.farM, true), dFar, dFar !== '—') +
-      row('hFOV', `${a.hFOV.toFixed(0)}°`, `${opt.hFOV.toFixed(0)}°`, dFov, dFov !== '—') +
-      row('Pupil Ø', `${a.pupilMm.toFixed(1)}`, `${opt.pupilMm.toFixed(1)}`, dPupil, dPupil !== '—');
+      `<div class="grid grid-cols-[1.05fr_1fr_1fr_0.95fr] gap-1 pb-1 text-[var(--muted-foreground)] font-sans border-b border-[var(--border)]"><span>Metric</span><span class="text-right">A-Cam</span><span class="text-right">B-Cam</span><span class="text-right">Δ</span></div>` +
+      row('Setup', `${a.sensor.short} ${a.f} ${fmtStop(a.N)}`, `${b.sensor.short} ${b.f} ${fmtStop(b.N)}`, setupChanged ? 'diff' : '—', setupChanged) +
+      row('Focus', a.isInf ? '∞' : fmtDist(a.s_m, true), b.isInf ? '∞' : fmtDist(b.s_m, true), dFocus, dFocus !== '—') +
+      row('Total DoF', fmtDist(a.dofM, true), fmtDist(b.dofM, true), dDof, dDof !== '—') +
+      row('Near', fmtDist(a.nearM, true), fmtDist(b.nearM, true), dNear, dNear !== '—') +
+      row('Far', fmtDist(a.farM, true), fmtDist(b.farM, true), dFar, dFar !== '—') +
+      row('hFOV', `${a.hFOV.toFixed(0)}°`, `${b.hFOV.toFixed(0)}°`, dFov, dFov !== '—') +
+      row('Pupil Ø', `${a.pupilMm.toFixed(1)}`, `${b.pupilMm.toFixed(1)}`, dPupil, dPupil !== '—');
   }
 
   // =========================================================
@@ -4817,7 +5109,7 @@
 
     // Drawer active badge (keep non-default state obvious while Camera & Lens is collapsed)
     const dollyActive = Math.abs(state.camXTarget) > 0.01 || Math.abs(state.camYTarget) > 0.01;
-    const lensMonCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (state.snapshotA ? 1 : 0) + (dollyActive ? 1 : 0);
+    const lensMonCount = (state.anamorphic ? 1 : 0) + (state.peaking ? 1 : 0) + (state.stopMode === 'T' ? 1 : 0) + (dollyActive ? 1 : 0);
     const lensBadge = document.getElementById('lensMonBadge');
     if (lensBadge) {
       lensBadge.textContent = `${lensMonCount} on`;
@@ -5027,8 +5319,6 @@
       document.body.setAttribute('data-ui-theme', state.uiTheme);
       document.getElementById('themeDyslexiaBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'dyslexia' ? 'btn-active' : 'btn-idle'}`;
       document.getElementById('themeVgaBtn').className = `px-2.5 py-1 transition-colors ${state.uiTheme === 'vga' ? 'btn-active' : 'btn-idle'}`;
-      const tc = document.getElementById('metaThemeColor');
-      if (tc) tc.setAttribute('content', state.uiTheme === 'vga' ? '#030603' : '#faf2de');
       if (save) { try { localStorage.setItem('dof_ui_theme', state.uiTheme); } catch {} }
       renderAll();
     };
@@ -5218,15 +5508,17 @@
     const setStopMode = (m) => { state.stopMode = m; document.getElementById('modeF').className = `px-2.5 py-1 transition-colors ${m === 'f' ? 'btn-active' : 'btn-idle'}`; document.getElementById('modeT').className = `px-2.5 py-1 transition-colors ${m === 'T' ? 'btn-active' : 'btn-idle'}`; renderAll(); };
     document.getElementById('modeF').addEventListener('click', () => setStopMode('f')); document.getElementById('modeT').addEventListener('click', () => setStopMode('T'));
 
-    document.getElementById('shotASaveBtn').addEventListener('click', () => saveShotA());
-    document.getElementById('shotASwapBtn').addEventListener('click', swapShotA);
-    document.getElementById('shotAUpdateBtn').addEventListener('click', () => saveShotA('Updated Shot A to match Live setup'));
-    document.getElementById('shotAClearBtn').addEventListener('click', clearShotA);
-    document.getElementById('shotABarSwapBtn').addEventListener('click', swapShotA);
-    document.getElementById('shotABarUpdateBtn').addEventListener('click', () => saveShotA('Updated Shot A to match Live setup'));
-    document.getElementById('shotABarClearBtn').addEventListener('click', clearShotA);
-    document.getElementById('compareSwapBtn').addEventListener('click', swapShotA);
-    document.getElementById('clearABtn').addEventListener('click', clearShotA);
+    document.getElementById('viewSingleBtn').addEventListener('click', () => setViewMode('single'));
+    document.getElementById('viewCompareBtn').addEventListener('click', () => setViewMode('compare'));
+    document.getElementById('viewSplitBtn').addEventListener('click', () => setViewMode('split'));
+    document.getElementById('editCamABtn').addEventListener('click', () => setActiveCam('A'));
+    document.getElementById('editCamBBtn').addEventListener('click', () => setActiveCam('B'));
+    document.getElementById('abBarSwapBtn').addEventListener('click', swapABCams);
+    document.getElementById('abBarMatchBtn').addEventListener('click', matchBToA);
+    document.getElementById('compareSwapBtn').addEventListener('click', swapABCams);
+    document.getElementById('compareMatchBtn').addEventListener('click', matchBToA);
+    document.getElementById('vfBadgeA').addEventListener('click', (e) => { e.stopPropagation(); setActiveCam('A'); });
+    document.getElementById('vfBadgeB').addEventListener('click', (e) => { e.stopPropagation(); setActiveCam('B'); });
     document.getElementById('rackPairSelect').addEventListener('change', (e) => { state.rackPair = e.target.value; renderAll(); });
     document.getElementById('rackPullBtn').addEventListener('click', () => {
       const pairs = { 'fg-hero': [state.fgM, state.heroM], 'hero-bg': [state.heroM, state.bgM], 'fg-bg': [state.fgM, state.bgM], 'hero-inf': [state.heroM, 10000] };
@@ -5249,12 +5541,61 @@
       for (let i = state.sensorHitBoxes.length - 1; i >= 0; i--) { const b = state.sensorHitBoxes[i]; if (x >= b.rx && x <= b.rx + b.rw && y >= b.ry && y <= b.ry + b.rh) { state.sensorId = b.id; state.activePreset = null; syncControlsFromState(); renderAll(); break; } }
     });
 
-    document.getElementById('viewfinderCanvas').addEventListener('dblclick', (e) => {
+    // Click & drag interaction for Compare Mode (select A-Cam/B-Cam) and Split View (drag divider)
+    const vfCanvasA = document.getElementById('viewfinderCanvas');
+    const vfCanvasB = document.getElementById('viewfinderCanvasB');
+    const getSplitPosFromEvent = (e, canvas) => {
+      const r = canvas.getBoundingClientRect();
+      return Math.max(0.06, Math.min(0.94, (e.clientX - r.left) / Math.max(1, r.width)));
+    };
+    vfCanvasA.addEventListener('pointerdown', (e) => {
+      if (state.viewMode === 'compare') { setActiveCam('A'); return; }
+      if (state.viewMode === 'split') {
+        const r = vfCanvasA.getBoundingClientRect();
+        const lx = e.clientX - r.left;
+        const sx = state.splitPos * r.width;
+        if (Math.abs(lx - sx) <= 22) {
+          state.splitDragging = true;
+          vfCanvasA.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        } else {
+          setActiveCam(lx < sx ? 'A' : 'B');
+        }
+      }
+    });
+    vfCanvasA.addEventListener('pointermove', (e) => {
+      if (state.viewMode !== 'split') { vfCanvasA.style.cursor = 'crosshair'; return; }
+      const r = vfCanvasA.getBoundingClientRect();
+      const lx = e.clientX - r.left;
+      const sx = state.splitPos * r.width;
+      if (state.splitDragging) {
+        state.splitPos = getSplitPosFromEvent(e, vfCanvasA);
+        vfCanvasA.style.cursor = 'ew-resize';
+        renderViewfinder(computeOptics());
+      } else {
+        vfCanvasA.style.cursor = Math.abs(lx - sx) <= 22 ? 'ew-resize' : 'crosshair';
+      }
+    });
+    const endSplitDrag = (e) => {
+      if (state.splitDragging) {
+        state.splitDragging = false;
+        try { vfCanvasA.releasePointerCapture(e.pointerId); } catch {}
+      }
+    };
+    vfCanvasA.addEventListener('pointerup', endSplitDrag);
+    vfCanvasA.addEventListener('pointercancel', endSplitDrag);
+    vfCanvasB.addEventListener('pointerdown', () => {
+      if (state.viewMode === 'compare') setActiveCam('B');
+    });
+
+    vfCanvasA.addEventListener('dblclick', (e) => {
       const canvas = e.currentTarget;
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      const g = state.vfGeom;
+      if (state.viewMode === 'compare') setActiveCam('A', true);
+      else if (state.viewMode === 'split') setActiveCam(x < state.splitPos * rect.width ? 'A' : 'B', true);
+      const g = (state.viewMode === 'split' && state.activeCam === 'B') ? state.vfGeomB : state.vfGeom;
       if (!g || x < g.fx || x > g.fx + g.fw || y < g.fy || y > g.fy + g.fh) return;
 
       // 1. Check front-to-back object bounding boxes (FG -> Hero -> BG)
@@ -5357,7 +5698,10 @@
 
       const low = key.toLowerCase();
       if (low === 'c' || key === '0') { peekCameraTo(0, 0); showToast('Camera Dolly centered'); }
-      else if (low === 'a') { if (state.snapshotA) swapShotA(); else saveShotA(); }
+      else if (low === 'a') {
+        if (state.viewMode === 'single') setViewMode('compare');
+        else setActiveCam(state.activeCam === 'A' ? 'B' : 'A');
+      }
       else if (low === 'p') {
         state.peaking = !state.peaking;
         document.getElementById('peakingChk').checked = state.peaking;
@@ -5489,7 +5833,7 @@
       difficulty: 'intermediate',
       type: 'live',
       title: 'Matching Horizontal Framing Across Sensors',
-      prompt: 'With Full Frame 50 mm f/2.8 saved as Shot A, switch the Sensor Size to Super 35 (4-Perf). Adjust Focal Length until the horizontal Field of View (hFOV) matches Shot A within ±2.5°.',
+      prompt: 'With Full Frame 50 mm f/2.8 on A-Cam and Super 35 (4-Perf) on B-Cam in Compare Mode, adjust B-Cam’s Focal Length until the horizontal Field of View (hFOV) matches A-Cam within ±2.5°.',
       preset: { sensorId: 's35', focalMm: 50, ap: 2.8, focusM: 2.5, heroM: 2.5, fgM: 1.2, bgM: 16, pinA: { sensorId: 'ff', focalMm: 50, apIdx: APERTURES.indexOf(2.8), focusM: 2.5 }, anamorphic: false },
       hint: 'Super 35 is narrower than Full Frame (crop ≈ 1.44×). You need a wider (shorter) focal length — roughly 50 ÷ 1.44 — to capture the same horizontal angle.',
       checkLiveFn: (opt) => {
@@ -5645,7 +5989,12 @@
       if (p.hfPattern) state.hfPattern = p.hfPattern;
       if (typeof p.anamorphic === 'boolean') state.anamorphic = p.anamorphic;
       if (typeof p.squeeze === 'number') state.squeeze = p.squeeze;
-      if (p.pinA) state.snapshotA = captureOpticalSnapshot({ ...state, ...p.pinA });
+      if (p.pinA) {
+        state.viewMode = 'compare';
+        state.camA = extractCamOptics({ ...state, ...p.pinA });
+        state.camB = extractCamOptics(state);
+        state.activeCam = 'B';
+      }
       state.camX = 0; state.camXTarget = 0; state.camY = 0; state.camYTarget = 0;
       state.fdMode = 'focus';
       state.activePreset = null;
@@ -6124,13 +6473,6 @@
   }
 
   initUI();
-
-  // Register offline Service Worker on http(s) origins (safe no-op on file://)
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
-    });
-  }
 })();
 </script>
 </body>
