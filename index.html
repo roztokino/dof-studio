@@ -3751,8 +3751,18 @@
     ctx.fillStyle = pal.shadow;
     ctx.beginPath();
     if (PHOTO_ASSETS.has('bg_figure') && state.sceneStyle === 'photo') {
-      ctx.ellipse(cx + 0.12 * s, footY + 0.01 * s, 0.36 * s, 0.055 * s, 0, 0, Math.PI * 2); ctx.fill();
+      const isNightBg = state.infBg === 'avenue_night';
+      ctx.fillStyle = isNightBg ? 'rgba(0,0,0,0.58)' : 'rgba(0,0,0,0.34)';
+      ctx.beginPath();
+      ctx.ellipse(cx + 0.04 * s, footY + 0.01 * s, 0.34 * s, 0.06 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = isNightBg ? 'rgba(0,0,0,0.72)' : 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(cx, footY + 0.005 * s, 0.20 * s, 0.028 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (isNightBg) { ctx.save(); ctx.filter = 'brightness(0.76) saturate(0.86)'; }
       PHOTO_ASSETS.drawBottom(ctx, 'bg_figure', cx, footY, 1.76 * s, 0.03 * s);
+      if (isNightBg) ctx.restore();
       return;
     }
     ctx.ellipse(cx + 0.16 * s, footY + 0.01 * s, 0.44 * s, 0.058 * s, 0, 0, Math.PI * 2);
