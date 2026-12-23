@@ -994,7 +994,8 @@
           <label class="flex flex-col gap-1 text-xs min-w-0">
             <span class="text-[var(--muted-foreground)] font-medium" data-term="infBackground" tabindex="0">Infinity (∞) Backdrop</span>
             <select id="infBgSelect" class="rounded-md px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#2563eb]">
-              <option value="avenue" selected>City Avenue</option>
+              <option value="avenue" selected>City Avenue (Day)</option>
+              <option value="avenue_night">City Avenue (Night)</option>
               <option value="sky">Sky &amp; Clouds</option>
               <option value="linepairs">Line-Pair Target (∞)</option>
               <option value="siemens">Siemens Star (∞)</option>
@@ -2002,19 +2003,20 @@
     hero_male: 'assets/hero_male.webp',
     bg_figure: 'assets/bg_figure.webp',
     bg_car: 'assets/bg_car.webp',
-    hero_camera: 'assets/hero_camera.webp',
     hero_bust: 'assets/hero_bust.webp',
     fg_clapper: 'assets/fg_clapper.webp',
     fg_lightbulb: 'assets/fg_lightbulb.webp',
     fg_candle: 'assets/fg_candle.webp',
-    bg: 'assets/bg_avenue_pilot.jpg'
+    bg_day: 'assets/bg_avenue_day.jpg',
+    bg_night: 'assets/bg_avenue_night.jpg',
+    inf_sky: 'assets/inf_sky_clouds.jpg'
   };
   const PHOTO_ASSETS = {
     imgs: {}, ready: {}, loading: {},
     has(k) { return !!this.ready[k] && !!this.imgs[k]; },
     get(k) { return this.imgs[k]; },
-    get bgReady() { return this.has('bg'); },
-    get bg() { return this.imgs.bg; },
+    get bgReady() { return this.has(state.infBg === 'avenue_night' ? 'bg_night' : 'bg_day'); },
+    get bg() { return this.imgs[state.infBg === 'avenue_night' ? 'bg_night' : 'bg_day']; },
     ensureLoaded() {
       Object.entries(PHOTO_MANIFEST).forEach(([k, src]) => {
         if (this.loading[k] || this.ready[k]) return;
@@ -2054,7 +2056,7 @@
   };
 
   function drawScenePass(ctx, w, h, dpr, opt, captureHits = false) {
-    const pal = PALETTES[state.lighting] || PALETTES.daylight, sq = opt.squeeze;
+    const pal = (state.infBg === 'avenue_night' && PALETTES.twilight) ? PALETTES.twilight : (PALETTES[state.lighting] || PALETTES.daylight), sq = opt.squeeze;
     const nativeAsp = (opt.sensor.w * sq) / opt.sensor.h;
     const targetAsp = state.aspect === 'native' ? nativeAsp : parseFloat(state.aspect);
     let fw = w, fh = h;
@@ -2272,9 +2274,25 @@
 
       if (showStars) renderStarfield(pal.darkScene);
     }
+    // Photorealistic Sky & Clouds backdrop (blurred at infinity)
+    if (state.infBg === 'sky' && state.sceneStyle === 'photo' && PHOTO_ASSETS.has('inf_sky')) {
+      const skyImg = PHOTO_ASSETS.get('inf_sky');
+      const bSky = blurPxFor(95);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(fx, fy, fw, Math.max(2, horizonY - fy + 2)); ctx.clip();
+      if (bSky >= 0.35) ctx.filter = `blur(${bSky.toFixed(2)}px)`;
+      const skyH = Math.max(2, horizonY - fy + 24);
+      const sAsp = skyImg.naturalWidth / Math.max(1, skyImg.naturalHeight);
+      let sw = fw, sh = fw / sAsp;
+      if (sh < skyH) { sh = skyH; sw = sh * sAsp; }
+      ctx.drawImage(skyImg, fx + (fw - sw) / 2, fy - 8, sw, sh);
+      ctx.filter = 'none';
+      ctx.restore();
+    }
 
-    const isPhotoAvenue = state.infBg === 'avenue' && state.sceneStyle === 'photo' && PHOTO_ASSETS.bgReady;
-    const isVectorAvenue = state.infBg === 'avenue' && !isPhotoAvenue;
+    const isAvenueInf = state.infBg === 'avenue' || state.infBg === 'avenue_night';
+    const isPhotoAvenue = isAvenueInf && state.sceneStyle === 'photo' && PHOTO_ASSETS.bgReady;
+    const isVectorAvenue = isAvenueInf && !isPhotoAvenue;
     // 2. Receding Ground (enhanced texture gradient + atmospheric horizon haze + depth-blur tiers)
     if (state.bgType === 'sweep' || (state.infBg === 'sky' && state.sceneStyle === 'photo')) {
       const gg = ctx.createLinearGradient(0, horizonY, 0, fy + fh);

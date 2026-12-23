@@ -2,7 +2,7 @@
  * Bump CACHE_VERSION whenever you update index.html, manifest.json, or assets
  * so returning PWA users refresh their offline copy automatically.
  */
-const CACHE_VERSION = 'dof-studio-v26';
+const CACHE_VERSION = 'dof-studio-v27';
 const APP_SHELL = [
   './',
   './index.html',
@@ -16,11 +16,14 @@ const APP_SHELL = [
   './assets/hero_female.webp',
   './assets/hero_male.webp',
   './assets/bg_figure.webp',
+  './assets/bg_car.webp',
   './assets/hero_bust.webp',
   './assets/fg_clapper.webp',
   './assets/fg_lightbulb.webp',
   './assets/fg_candle.webp',
-  './assets/bg_avenue_pilot.jpg'
+  './assets/bg_avenue_day.jpg',
+  './assets/bg_avenue_night.jpg',
+  './assets/inf_sky_clouds.jpg'
 ];
 
 self.addEventListener('install', (event) => {
