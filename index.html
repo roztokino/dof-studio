@@ -2490,26 +2490,26 @@
           }
           // Soft edge feather into blurred cover extension when zoomed wider than 35mm FF
           if (isWideOut) {
-            oc.globalCompositeOperation = 'destination-in';
+            oc.globalCompositeOperation = 'destination-out';
             const fX = Math.max(12, drawW * 0.12), fY = Math.max(10, drawH * 0.10);
             if (dx > fx + 0.5) {
               const gl = oc.createLinearGradient(dx, 0, dx + fX, 0);
-              gl.addColorStop(0, 'rgba(0,0,0,0)'); gl.addColorStop(1, 'rgba(0,0,0,1)');
+              gl.addColorStop(0, 'rgba(0,0,0,1)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
               oc.fillStyle = gl; oc.fillRect(dx, dy, fX, drawH);
             }
             if (dx + drawW < fx + fw - 0.5) {
               const gr = oc.createLinearGradient(dx + drawW - fX, 0, dx + drawW, 0);
-              gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+              gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
               oc.fillStyle = gr; oc.fillRect(dx + drawW - fX, dy, fX, drawH);
             }
             if (dy > fy + 0.5) {
               const gt = oc.createLinearGradient(0, dy, 0, dy + fY);
-              gt.addColorStop(0, 'rgba(0,0,0,0)'); gt.addColorStop(1, 'rgba(0,0,0,1)');
+              gt.addColorStop(0, 'rgba(0,0,0,1)'); gt.addColorStop(1, 'rgba(0,0,0,0)');
               oc.fillStyle = gt; oc.fillRect(dx, dy, drawW, fY);
             }
             if (dy + drawH < fy + fh - 0.5) {
               const gb = oc.createLinearGradient(0, dy + drawH - fY, 0, dy + drawH);
-              gb.addColorStop(0, 'rgba(0,0,0,1)'); gb.addColorStop(1, 'rgba(0,0,0,0)');
+              gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(1, 'rgba(0,0,0,1)');
               oc.fillStyle = gb; oc.fillRect(dx, dy + drawH - fY, drawW, fY);
             }
           }
