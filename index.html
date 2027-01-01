@@ -404,6 +404,14 @@
       color: var(--t-muted);
       opacity: 0.72;
     }
+    @keyframes simPreviewPulse {
+      0%   { box-shadow: 0 0 0 0 var(--t-accent, #2563eb); }
+      35%  { box-shadow: 0 0 0 4px var(--t-accent, #2563eb); }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    #simContainer.preview-pulse {
+      animation: simPreviewPulse 1.15s ease-out;
+    }
     .sg-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
     .sg-table th, .sg-table td {
       border: 1px solid var(--t-border);
@@ -604,7 +612,7 @@
               <p>Yet we rarely see only a paper-thin slice as sharp. There is a recognizable zone—extending slightly in front of the focus point and somewhat further behind it—where objects still look <em>acceptably sharp</em> to the human eye. That zone is called the <strong>Depth of Field (DoF)</strong>.</p>
               <p>Understanding that DoF is a <strong>zone of acceptable sharpness</strong>—not a hard physical wall—is the biggest conceptual leap for an emerging cinematographer. Sharpness falls off gradually. How quickly that fall-off becomes visible depends on lens geometry, subject distance, aperture, sensor format, and—crucially—how large the final image is displayed and how close the audience sits.</p>
               <div class="flex flex-wrap gap-1.5 pt-0.5">
-                <button type="button" data-sg-demo="shallow" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Try shallow focus (f/1.4) →</button>
+                <button type="button" data-sg-demo="shallow" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: f/1.4 shallow focus ↓</button>
               </div>
             </article>
 
@@ -615,12 +623,12 @@
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
                   <strong class="block text-xs sm:text-sm">Large (Deep) DoF: Letting the Eye Wander</strong>
                   <p class="text-xs leading-relaxed">Keeping foreground props, midground actors, and distant backgrounds legible lets the viewer actively scan the frame and discover visual clues in their own time. In ensemble dramas, comedy, and suspense, staging action in depth creates dramatic irony without cutting back and forth.</p>
-                  <button type="button" data-sg-demo="deep" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Try deep focus (f/11) →</button>
+                  <button type="button" data-sg-demo="deep" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: f/11 deep focus ↓</button>
                 </div>
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
                   <strong class="block text-xs sm:text-sm">Shallow DoF: Directing Attention Directly</strong>
                   <p class="text-xs leading-relaxed">Acts like a spotlight without changing the lighting ratio. Human vision locks onto crisp edges and ignores blur—creating intimacy, subjectivity, and isolation. Combined with a <strong>rack focus</strong>, shifting sharpness mid-shot becomes an in-camera edit.</p>
-                  <button type="button" data-sg-demo="isolate" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Try isolation (85 mm f/1.4) →</button>
+                  <button type="button" data-sg-demo="isolate" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: 85 mm f/1.4 isolation ↓</button>
                 </div>
               </div>
             </article>
@@ -681,9 +689,9 @@
                 <li><strong>Focal length (f) is squared in the denominator:</strong> From the same spot, doubling focal length (50 mm → 100 mm at the same f-stop) cuts DoF to roughly <strong>one-quarter (¼)</strong>.</li>
               </ul>
               <div class="flex flex-wrap gap-1.5 pt-0.5">
-                <button type="button" data-sg-demo="dist2m" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">50 mm f/2.8 @ 2 m →</button>
-                <button type="button" data-sg-demo="dist4m" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">50 mm f/2.8 @ 4 m (4× DoF) →</button>
-                <button type="button" data-sg-demo="fl100" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">100 mm f/2.8 @ 4 m (¼× DoF) →</button>
+                <button type="button" data-sg-demo="dist2m" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: 50 mm f/2.8 @ 2 m ↓</button>
+                <button type="button" data-sg-demo="dist4m" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: 50 mm f/2.8 @ 4 m (4× DoF) ↓</button>
+                <button type="button" data-sg-demo="fl100" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: 100 mm f/2.8 @ 4 m (¼× DoF) ↓</button>
               </div>
             </article>
 
@@ -694,17 +702,17 @@
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
                   <strong class="block text-xs">Scenario A — Isolate with a Slow Kit Lens</strong>
                   <p class="text-xs leading-relaxed">Locked at f/4 or f/5.6 with a busy wall behind? Move closer (e.g. 2 m → 1 m) and pull the subject away from the background—slicing DoF by 4× without needing an f/1.4 prime.</p>
-                  <button type="button" data-sg-demo="scenA" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Load f/4 @ 1.2 m →</button>
+                  <button type="button" data-sg-demo="scenA" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Show in Window: f/4 @ 1.2 m ↓</button>
                 </div>
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
                   <strong class="block text-xs">Scenario B — Rescue a Tight Focus Pull</strong>
                   <p class="text-xs leading-relaxed">If your 1st AC struggles on a handheld interview, step back modestly (e.g. 1.5 m → 2.4 m) instead of stopping down to f/5.6 and needing bigger lights.</p>
-                  <button type="button" data-sg-demo="scenB" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Load f/2.8 @ 2.4 m →</button>
+                  <button type="button" data-sg-demo="scenB" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Show in Window: f/2.8 @ 2.4 m ↓</button>
                 </div>
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
                   <strong class="block text-xs">Scenario C — Macro &amp; Tabletop Props</strong>
                   <p class="text-xs leading-relaxed">Very close to a prop, u² becomes tiny—even f/16–f/22 leaves edges soft and risks diffraction. Backing off slightly restores usable depth cleanly.</p>
-                  <button type="button" data-sg-demo="scenC" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Load close-up @ 0.65 m →</button>
+                  <button type="button" data-sg-demo="scenC" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Show in Window: close-up @ 0.65 m ↓</button>
                 </div>
               </div>
             </article>
@@ -715,8 +723,8 @@
                 <strong class="block text-xs sm:text-sm">The Focal Length Myth</strong>
                 <p>Whenever you change lenses <em>and</em> move your feet to match subject framing, the ratio <strong>u ÷ f</strong> stays nearly constant. So a 24 mm close-up and a 100 mm shot stepped far back at the same f-stop have <strong>virtually identical total DoF around the subject</strong>. What changes radically is <strong>background blur size and perspective compression</strong>: the 100 mm magnifies a tiny slice of the background into huge washes of colour, while the 24 mm shrinks a wide swath into busy, seemingly sharper detail.</p>
                 <div class="flex flex-wrap gap-1.5 pt-0.5">
-                  <button type="button" data-sg-demo="myth24" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Matched 24 mm @ 1.5 m →</button>
-                  <button type="button" data-sg-demo="myth100" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Matched 100 mm @ 6.2 m →</button>
+                  <button type="button" data-sg-demo="myth24" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: 24 mm @ 1.5 m ↓</button>
+                  <button type="button" data-sg-demo="myth100" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: 100 mm @ 6.2 m ↓</button>
                 </div>
               </div>
 
@@ -1158,6 +1166,7 @@
       <!-- Image Meta Bar (Export & Full always accessible here across Base, Advanced & Study Hub) -->
       <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-1.5 border-t border-b border-[var(--card-border)] text-xs text-[var(--muted-foreground)] surface-sub" style="border-left:0;border-right:0;border-radius:0;">
         <div class="flex items-center gap-3 flex-wrap">
+          <button id="backToGuideBtn" type="button" class="hidden px-2 py-0.5 rounded border text-xs btn-active font-semibold" title="Return to the Guide section you were reading">↑ Back to Guide</button>
           <span id="vfMeta" class="font-mono tabular-nums text-[var(--foreground)]"></span>
           <span id="vfMetaHint">Double-click anywhere on the image to pull focus</span>
         </div>
@@ -6882,10 +6891,38 @@
     document.getElementById('refGoGuideCocBtn').addEventListener('click', () => openStudyTab('guide', 'sg-sec-6'));
     document.querySelectorAll('[data-sg-jump]').forEach(btn => btn.addEventListener('click', () => scrollInside('studyGuideScroll', btn.dataset.sgJump)));
     document.querySelectorAll('[data-ref-jump]').forEach(btn => btn.addEventListener('click', () => scrollInside('studyRefScroll', btn.dataset.refJump)));
+    let lastGuideAnchorId = null;
+    const backToGuideBtn = document.getElementById('backToGuideBtn');
+    const simContainerEl = document.getElementById('simContainer');
     document.querySelectorAll('[data-sg-demo]').forEach(btn => btn.addEventListener('click', () => {
       const demo = STUDY_GUIDE_DEMOS[btn.dataset.sgDemo];
-      if (demo) applyStudyPreset(demo.preset, demo.label);
+      if (!demo) return;
+      const sec = btn.closest('article[id]');
+      lastGuideAnchorId = sec ? sec.id : null;
+      applyStudyPreset(demo.preset, demo.label);
+      if (backToGuideBtn) backToGuideBtn.classList.remove('hidden');
+      if (simContainerEl) {
+        simContainerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        simContainerEl.classList.remove('preview-pulse');
+        void simContainerEl.offsetWidth;
+        simContainerEl.classList.add('preview-pulse');
+        setTimeout(() => simContainerEl.classList.remove('preview-pulse'), 1250);
+      }
+      showToast(`Showing in Window: ${demo.label}`);
     }));
+    if (backToGuideBtn) {
+      backToGuideBtn.addEventListener('click', () => {
+        backToGuideBtn.classList.add('hidden');
+        if (state.uiMode !== 'study') document.getElementById('modeStudyBtn').click();
+        openStudyTab('guide', lastGuideAnchorId);
+        const panel = document.getElementById('studyPanel');
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+    ['modeBaseBtn', 'modeAdvBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => { if (backToGuideBtn) backToGuideBtn.classList.add('hidden'); });
+    });
 
     // Wire Practice toolbar controls
     document.getElementById('studyTopicSelect').addEventListener('change', (e) => {
