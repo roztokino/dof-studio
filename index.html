@@ -1597,32 +1597,6 @@
       </section>
 
       <aside class="lg:col-span-4 space-y-3">
-        <section class="surface-card rounded-xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="font-semibold text-[var(--foreground)]" data-term="rackFocus" tabindex="0">Scene Distances &amp; Rack Focus</span>
-            <span class="text-[var(--muted-foreground)] font-mono">live</span>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5 text-xs">
-            <div class="surface-sub rounded px-2 py-1.5"><span class="text-[var(--muted-foreground)] block">FG prop</span><span id="fgPosVal" class="font-mono tabular-nums font-semibold">1.20 m</span></div>
-            <div class="surface-sub rounded px-2 py-1.5"><span class="text-[var(--muted-foreground)] block">Subject</span><span id="heroPosVal" class="font-mono tabular-nums font-semibold">2.00 m</span></div>
-            <div class="surface-sub rounded px-2 py-1.5"><span class="text-[var(--muted-foreground)] block">BG ref</span><span id="bgPosVal" class="font-mono tabular-nums font-semibold">16.0 m</span></div>
-          </div>
-          <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
-            <div class="flex items-center gap-1.5 text-xs">
-              <label for="rackPairSelect" class="text-[var(--muted-foreground)] whitespace-nowrap">Rack pair</label>
-              <select id="rackPairSelect" class="rounded px-2 py-1 text-xs flex-1 min-w-0">
-                <option value="fg-hero">FG ↔ Subj</option>
-                <option value="hero-bg">Subj ↔ BG</option>
-                <option value="fg-bg">FG ↔ BG</option>
-                <option value="hero-inf">Subj ↔ ∞</option>
-              </select>
-            </div>
-            <button id="rackPullBtn" class="w-full px-3 py-1.5 rounded-md text-xs btn-primary-action transition-colors flex items-center justify-center gap-1.5 font-semibold" data-term="rackFocus" title="Pull Rack Focus (Shortcut: R)" tabindex="0">
-              <span>⇄</span><span id="rackPullLabel">Pull Subj → FG (1.20 m)</span>
-            </button>
-          </div>
-        </section>
-
         <section id="compareCard" class="hidden surface-card rounded-xl p-3.5 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
@@ -5695,9 +5669,6 @@
       b.className = `px-2 py-0.5 rounded border text-xs transition-colors ${active ? 'btn-target-active' : 'btn-idle'}`;
     });
 
-    document.getElementById('fgPosVal').textContent = fmtDist(state.fgM, true);
-    document.getElementById('heroPosVal').textContent = fmtDist(state.heroM, true);
-    document.getElementById('bgPosVal').textContent = fmtDist(state.bgM, true);
     document.getElementById('statDoF').textContent = fmtDist(opt.dofM); document.getElementById('statNear').textContent = fmtDist(opt.nearM);
     document.getElementById('statFar').textContent = fmtDist(opt.farM); document.getElementById('statHyper').textContent = fmtDist(opt.H_m);
     document.getElementById('statFOV').textContent = `${opt.hFOV.toFixed(1)}° H`; document.getElementById('statSplit').textContent = `${opt.frontPct.toFixed(0)}% / ${opt.rearPct.toFixed(0)}%`;
@@ -5722,20 +5693,6 @@
       pNote.classList.add('hidden');
       if (pBadge) pBadge.classList.add('hidden');
     }
-
-    const rackPairMap = {
-      'fg-hero': [['FG', state.fgM], ['Subj', state.heroM]],
-      'hero-bg': [['Subj', state.heroM], ['BG', state.bgM]],
-      'fg-bg': [['FG', state.fgM], ['BG', state.bgM]],
-      'hero-inf': [['Subj', state.heroM], ['∞', 10000]]
-    };
-    const [[lblA, dA], [lblB, dB]] = rackPairMap[state.rackPair] || rackPairMap['fg-hero'];
-    const targetIsB = Math.abs(state.focusM - dA) < Math.abs(state.focusM - dB);
-    const [tgtLbl, tgtDist] = targetIsB ? [lblB, dB] : [lblA, dA];
-    const [fromLbl] = targetIsB ? [lblA] : [lblB];
-    const rackBtnLabel = document.getElementById('rackPullLabel');
-    if (rackBtnLabel) rackBtnLabel.textContent = tgtDist >= 9999 ? `Pull ${fromLbl} → ∞` : `Pull ${fromLbl} → ${tgtLbl} (${fmtDist(tgtDist, true)})`;
-    document.getElementById('rackPairSelect').value = state.rackPair;
 
     document.querySelectorAll('#focalChips button').forEach(b => { b.className = `px-2 py-0.5 rounded border text-xs font-mono tabular-nums transition-colors ${Math.abs(parseFloat(b.dataset.focal) - state.focalMm) < 0.6 ? 'btn-active' : 'btn-idle'}`; });
     document.querySelectorAll('#apertureChips button').forEach(b => { b.className = `px-2 py-0.5 rounded border text-xs font-mono tabular-nums transition-colors ${Math.abs(parseFloat(b.dataset.ap) - getAperture()) < 0.05 ? 'btn-active' : 'btn-idle'}`; });
@@ -6081,12 +6038,6 @@
     document.getElementById('compareMatchBtn').addEventListener('click', matchBToA);
     document.getElementById('vfBadgeA').addEventListener('click', (e) => { e.stopPropagation(); setActiveCam('A'); });
     document.getElementById('vfBadgeB').addEventListener('click', (e) => { e.stopPropagation(); setActiveCam('B'); });
-    document.getElementById('rackPairSelect').addEventListener('change', (e) => { state.rackPair = e.target.value; renderAll(); });
-    document.getElementById('rackPullBtn').addEventListener('click', () => {
-      const pairs = { 'fg-hero': [state.fgM, state.heroM], 'hero-bg': [state.heroM, state.bgM], 'fg-bg': [state.fgM, state.bgM], 'hero-inf': [state.heroM, 10000] };
-      const [dA, dB] = pairs[state.rackPair]; state.fdMode = 'focus';
-      pullFocusTo(Math.abs(state.focusM - dA) < Math.abs(state.focusM - dB) ? dB : dA, 1200);
-    });
 
     document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
       state.activeTab = btn.dataset.tab;
@@ -6270,7 +6221,6 @@
         showToast(state.peaking ? 'Focus Peaking ON' : 'Focus Peaking OFF');
         renderAll();
       }
-      else if (low === 'r') { document.getElementById('rackPullBtn').click(); }
       else if (low === 'f') { toggleFullscreen(); }
       else if (key === '1') { applyUiMode('base'); }
       else if (key === '2') { applyUiMode('adv'); }
@@ -6396,7 +6346,7 @@
       title: 'Rack Focus vs. Deep Staging in Depth',
       prompt: 'Imagine two characters (or a character and an important prop) at different distances from the camera. Outline two practical ways to play the same dramatic beat: (a) using a rack focus, and (b) holding deep focus without pulling focus. How does each feel different to the audience?',
       preset: { sensorId: 's35', focalMm: 75, ap: 2.0, focusM: 1.2, heroM: 3.6, fgM: 1.2, bgM: 18, subjectType: 'female', fgType: 'clapper', anamorphic: false },
-      hint: 'Press ⇄ Pull in Scene Distances & Rack Focus to feel the timing of a focus shift, then imagine opening up focus depth and letting the actors move or light shift.',
+      hint: 'Double-click the FG prop and the Subject in the Window to feel the timing of a focus shift, then imagine opening up focus depth and letting the actors move or light shift.',
       modelAnswer: '(a) Rack focus forcefully redirects attention at an exact beat — acting like an in-camera cut that controls suspense and timing (ideal for reveals or reactions). (b) Deep focus preserves both elements simultaneously, letting the viewer feel the connection or irony between them and choose when to look across — guided by a glance, a step into light, or a line delivery.',
       faqSection: 'ref-tool-faq'
     },
