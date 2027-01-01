@@ -526,7 +526,7 @@
           <div class="btn-seg-wrap text-xs" role="group" aria-label="Interface mode">
             <button id="modeBaseBtn" class="px-2.5 py-1 transition-colors btn-active" data-term="uiMode" title="Base mode (Shortcut: 1)" tabindex="0">Base</button>
             <button id="modeAdvBtn" class="px-2.5 py-1 transition-colors btn-idle" data-term="uiMode" title="Advanced mode (Shortcut: 2)" tabindex="0">Advanced</button>
-            <button id="modeStudyBtn" class="px-2.5 py-1 transition-colors btn-idle font-semibold" data-term="uiMode" title="Study Hub &amp; Reference (Shortcut: 3)" tabindex="0">Study Hub &amp; Reference</button>
+            <button id="modeStudyBtn" class="px-2.5 py-1 transition-colors btn-idle font-semibold" data-term="uiMode" title="Study Hub (Shortcut: 3)" tabindex="0">Study Hub</button>
           </div>
           <span id="advActiveBadge" class="hidden px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-sub text-[var(--foreground)]"></span>
         </div>
@@ -552,17 +552,16 @@
       </div>
     </header>
 
-    <!-- Study Hub: Unified Guide | Reference | Practice (visible in Study Hub mode) -->
-    <section id="studyPanel" class="surface-card rounded-xl overflow-hidden border border-[var(--border)]" aria-label="Study Hub: Guide, Reference, and Practice">
+    <!-- Study Hub: Unified Guide | Practice | References (visible in Study Hub mode) -->
+    <section id="studyPanel" class="surface-card rounded-xl overflow-hidden border border-[var(--border)]" aria-label="Study Hub: Guide, Practice, and References">
       <div class="px-3.5 py-2.5 surface-sub border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <h2 class="text-sm font-bold leading-none">Study Hub</h2>
           <div class="btn-seg-wrap text-xs" role="tablist" aria-label="Study Hub sections">
             <button id="studyTabGuide" type="button" role="tab" class="px-2.5 py-1 transition-colors btn-active">Guide</button>
-            <button id="studyTabRef" type="button" role="tab" class="px-2.5 py-1 transition-colors btn-idle">Reference</button>
             <button id="studyTabPractice" type="button" role="tab" class="px-2.5 py-1 transition-colors btn-idle">Practice</button>
+            <button id="studyTabRef" type="button" role="tab" class="px-2.5 py-1 transition-colors btn-idle">References</button>
           </div>
-          <span id="studyHeaderBadge" class="px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-card">Draft v1</span>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 text-xs">
           <input id="studyStudentInput" type="text" placeholder="Student name (for PDF)" class="hidden rounded-md px-2 py-1 text-xs w-40" aria-label="Student name for printable PDF" />
@@ -1695,7 +1694,7 @@
     themeToggle: { title: 'Colour Scheme (Dyslexia-Friendly / VGA)', plain: 'Dyslexia-Friendly (default) uses BDA-recommended warm cream, navy text, plain sans-serif, and generous spacing. VGA meets WCAG 2.2 AAA high-contrast dark standards with a thicker, screen-tuned monospace font (Cascadia Mono / Consolas / DejaVu Sans Mono / Lucida Console) so regular text stays crisp.', formula: 'Saved automatically in your browser.', live: () => state.uiTheme === 'vga' ? 'Active: VGA High-Contrast (AAA)' : 'Active: Dyslexia-Friendly (BDA)' },
     depthTarget: { title: 'Symmetrical Depth Target', plain: 'Adds matched receding cues on BOTH sides of the asphalt — a picket fence, low checkered wall, or equally spaced row of trees — stretching through the focus plane so depth-of-field falloff and perspective compression are unmistakable.', formula: 'Placed symmetrically along x = ±1.98 m (trees ±2.55 m).', live: () => state.depthTarget === 'off' ? 'Off' : `Active: ${state.depthTarget}` },
     parallaxPeek: { title: 'Camera Dolly (4-Way Movement)', plain: 'Moves the virtual camera left/right (±0.42 m) or up/down (±0.38 m pedestal height) so foreground, subject, background, and infinity shift at inverse-distance speeds — giving a true 3D depth cue. Use arrow keys (or C / 0 to center) when not editing a slider/field.', formula: 'Shift ∝ (x − camX) ÷ z and (y − eyeHeight) ÷ z', live: () => (Math.abs(state.camX) < 0.02 && Math.abs(state.camY) < 0.02) ? 'Centered (0.00 m, 0.00 m)' : `X ${state.camX >= 0 ? '+' : ''}${state.camX.toFixed(2)} m · Y ${state.camY >= 0 ? '+' : ''}${state.camY.toFixed(2)} m` },
-    uiMode: { title: 'Base / Advanced / Study Hub & Reference', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced shows all 7 scene dropdowns plus collapsible Camera & Lens and Scene Presets drawers and Hero Height. Study Hub & Reference opens the unified Guide, Formula Reference, and Practice questions. Shortcuts: 1 / 2 / 3.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Hub (Guide · Reference · Practice)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
+    uiMode: { title: 'Base / Advanced / Study Hub', plain: 'Base keeps the screen calm with just the 4 core variables (Focal Length, Focus Distance, Aperture, Sensor Size). Advanced shows all 7 scene dropdowns plus collapsible Camera & Lens and Scene Presets drawers and Hero Height. Study Hub opens the unified Guide, Practice questions, and References. Shortcuts: 1 / 2 / 3.', formula: 'Saved automatically in your browser.', live: () => state.uiMode === 'study' ? 'Active: Study Hub (Guide · Practice · References)' : state.uiMode === 'adv' ? 'Active: Advanced (all tools unlocked)' : 'Active: Base (4 core variables)' }
   };
 
   // =========================================================
@@ -6736,8 +6735,6 @@
       document.getElementById('studyTabRef').setAttribute('aria-selected', String(isRef));
       document.getElementById('studyTabPractice').setAttribute('aria-selected', String(isPractice));
 
-      const badge = document.getElementById('studyHeaderBadge');
-      if (badge) badge.textContent = isGuide ? 'Draft v1' : isRef ? 'Formulas & CML' : `${STUDY_QUESTIONS.length} questions`;
       document.getElementById('studyStudentInput').classList.toggle('hidden', !isPractice);
       document.getElementById('studyPdfAnswersWrap').classList.toggle('hidden', !isPractice);
       document.getElementById('studyStudentInput').value = studyState.studentName;
