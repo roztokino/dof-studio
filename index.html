@@ -607,33 +607,28 @@
 
             <article id="sg-sec-1" class="space-y-2.5">
               <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">1. Introduction: What Is Depth of Field?</h4>
-              <p>Depth of Field (DoF) as a storytelling tool is a <strong>creative side-effect of the physical fact of using a lens</strong>. Nobody originally <em>wanted</em> shallow DoF! Before photography, European painters almost universally aimed for uniform sharpness across near and far planes. <em>(The famous counter-example is 17th-century Dutch painter <strong>Johannes Vermeer</strong> — scholars note soft edges and circular highlight dots in works like The Art of Painting and The Milkmaid, likely inspired by observing a <strong>camera obscura</strong> lens.)</em> Once lenses entered the picture, artists learned to turn that physical limitation into part of film “language.”</p>
-              <p>When you focus any lens, <strong>only a single distance can be rendered perfectly sharp</strong>. That plane sits parallel to your sensor or film gate at the distance dialled on the focus ring. Rays of light from a point strictly on that plane converge back into a single crisp point; rays from any other distance meet slightly in front of or behind the sensor, forming a tiny <strong>blur circle</strong> (circle of confusion) instead of a point.</p>
+              <p><strong>Depth of Field (DoF)</strong> as a storytelling tool is a creative side-effect of the physical fact of using a lens. Nobody originally <em>wanted</em> shallow DoF — before photography, painters almost universally aimed for uniform sharpness across near and far planes. Once lenses entered the picture, artists learned to turn that physical limitation into part of film “language.”</p>
+              <p>When you focus any lens, only a single distance can be rendered perfectly sharp. That plane sits parallel to your sensor or film gate at the distance dialled on the focus ring. Rays of light from a point on that plane converge into a crisp point; rays from any other distance meet in front of or behind the sensor, forming a tiny <strong>circle of confusion</strong> (blur circle).</p>
 
               <!-- Interactive single-lens & human-eye focus diagrams -->
               <div class="grid sm:grid-cols-2 gap-2.5">
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
                   <div class="flex items-center justify-between gap-2 text-xs">
-                    <strong>Simple Lens → Sensor</strong>
-                    <span id="lensDiagState" class="font-mono text-[11px] font-semibold">Sharp point</span>
+                    <span class="font-semibold">Simple Lens → Sensor</span>
+                    <span id="lensDiagState" class="font-mono text-[11px]">Sharp point</span>
                   </div>
                   <svg id="lensDiagSvg" viewBox="0 0 280 96" class="w-full h-auto rounded border border-[var(--border)] surface-card" role="img" aria-label="Single lens focusing rays onto a sensor plane">
                     <line x1="14" y1="48" x2="266" y2="48" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
-                    <!-- Incoming rays from point -->
                     <line x1="16" y1="22" x2="108" y2="22" stroke="#2563eb" stroke-width="1.6"/>
                     <line x1="16" y1="74" x2="108" y2="74" stroke="#2563eb" stroke-width="1.6"/>
                     <line x1="16" y1="48" x2="108" y2="48" stroke="#2563eb" stroke-width="1.1" stroke-opacity="0.5"/>
-                    <!-- Lens element -->
                     <ellipse cx="108" cy="48" rx="9" ry="34" fill="#38bdf8" fill-opacity="0.28" stroke="#2563eb" stroke-width="1.8"/>
-                    <!-- Sensor plane -->
                     <line x1="220" y1="10" x2="220" y2="86" stroke="currentColor" stroke-width="2.2"/>
                     <text x="220" y="94" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.75">Sensor</text>
-                    <!-- Refracted rays (updated by slider) -->
                     <line id="lensRayTop" x1="108" y1="22" x2="220" y2="48" stroke="#2563eb" stroke-width="1.6"/>
                     <line id="lensRayBot" x1="108" y1="74" x2="220" y2="48" stroke="#2563eb" stroke-width="1.6"/>
                     <line id="lensRayTopExt" x1="220" y1="48" x2="262" y2="48" stroke="#2563eb" stroke-width="1.2" stroke-opacity="0.35"/>
                     <line id="lensRayBotExt" x1="220" y1="48" x2="262" y2="48" stroke="#2563eb" stroke-width="1.2" stroke-opacity="0.35"/>
-                    <!-- Focus point & blur circle on sensor -->
                     <circle id="lensFocusPt" cx="220" cy="48" r="2.6" fill="#10b981"/>
                     <line id="lensBlurBar" x1="220" y1="48" x2="220" y2="48" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
                     <text x="108" y="94" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.75">Lens</text>
@@ -647,22 +642,17 @@
 
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
                   <div class="flex items-center justify-between gap-2 text-xs">
-                    <strong>Human Eye → Retina</strong>
-                    <span id="eyeDiagState" class="font-mono text-[11px] font-semibold">Sharp point</span>
+                    <span class="font-semibold">Human Eye → Retina</span>
+                    <span id="eyeDiagState" class="font-mono text-[11px]">Sharp point</span>
                   </div>
                   <svg id="eyeDiagSvg" viewBox="0 0 280 96" class="w-full h-auto rounded border border-[var(--border)] surface-card" role="img" aria-label="Human eye lens focusing rays onto the curved retina">
                     <line x1="14" y1="48" x2="256" y2="48" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
-                    <!-- Eyeball outline -->
                     <ellipse cx="164" cy="48" rx="60" ry="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.65"/>
-                    <!-- Retina arc -->
                     <path d="M 206 16 A 56 38 0 0 1 206 80" fill="none" stroke="#f59e0b" stroke-width="3"/>
                     <text x="242" y="51" font-size="8" fill="currentColor" opacity="0.75">Retina</text>
-                    <!-- Incoming rays -->
                     <line x1="16" y1="28" x2="112" y2="28" stroke="#10b981" stroke-width="1.6"/>
                     <line x1="16" y1="68" x2="112" y2="68" stroke="#10b981" stroke-width="1.6"/>
-                    <!-- Crystalline lens -->
                     <ellipse id="eyeLensShape" cx="112" cy="48" rx="7" ry="22" fill="#34d399" fill-opacity="0.3" stroke="#10b981" stroke-width="1.6"/>
-                    <!-- Refracted rays -->
                     <line id="eyeRayTop" x1="112" y1="28" x2="224" y2="48" stroke="#10b981" stroke-width="1.6"/>
                     <line id="eyeRayBot" x1="112" y1="68" x2="224" y2="48" stroke="#10b981" stroke-width="1.6"/>
                     <circle id="eyeFocusPt" cx="224" cy="48" r="2.6" fill="#10b981"/>
@@ -677,11 +667,77 @@
                 </div>
               </div>
 
-              <p><strong>The eye &amp; brain illusion:</strong> Your own eye obeys the exact same optical law! The human eye is actually a rather imperfect lens — only the tiny central <strong>fovea</strong> (~1–2° of your view) sees sharp detail. Yet we perceive the world as a crisp 3D image with almost infinite DoF. That is an illusion synthesised by the brain behind the scenes: rapid, unconscious eye jumps called <strong>saccades</strong> (3–4 times per second) continuously aim the fovea at different depths while the eye muscles flex the lens (<strong>accommodation</strong>), stitching those sharp samples into one seamless mental picture.</p>
-              <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 text-xs">
-                <strong>Try tricking your brain right now:</strong> Hold one hand up in front of your face and spread your fingers. Fix your gaze on your fingers and notice how the background blurs. Now shift your gaze to the background — your fingers go soft. You have just revealed your eye’s own shallow DoF.
-              </div>
-              <p>Because only one single plane is truly sharp, DoF is about what looks <strong><em>acceptably</em> sharp</strong> — not a hard wall or yes/no boundary, but a <strong>fuzzy boundary</strong>. Up to a certain blur size, the brain says “still sharp”; beyond it, “out of focus.” For filmmakers, it is crucial to recognise that “sharp” and “blurred” are <strong>subjective, psycho-physiological</strong> terms — and understanding what governs the size of this <strong>zone of acceptable sharpness</strong> is the heart of the craft.</p>
+              <p>Your own eye obeys the same optical law. It is actually a rather imperfect lens — only the tiny central <strong>fovea</strong> (~1–2° of your view) sees sharp detail. We still perceive a crisp world with almost infinite DoF because the brain synthesises an illusion behind the scenes: rapid eye jumps called <strong>saccades</strong> (3–4 times per second) aim the fovea across depths while muscles flex the lens (<strong>accommodation</strong>), stitching sharp samples into one seamless mental picture.</p>
+
+              <p>Because only a single plane is truly sharp, DoF is really a fuzzy zone of <em>acceptable</em> sharpness — not a hard wall. Up to a certain blur size, the brain says “still sharp”; beyond it, “out of focus.” For filmmakers, “sharp” and “blurred” are subjective, psycho-physiological terms.</p>
+
+              <details class="rounded-lg surface-sub border border-[var(--border)] p-2.5">
+                <summary class="cursor-pointer font-semibold text-xs sm:text-sm select-none">Deep Dive: Try Tricking Your Brain (Hand Experiment)</summary>
+                <div class="pt-2 space-y-2 text-xs leading-relaxed">
+                  <p>Hold one hand up in front of your face and spread your fingers. Fix your gaze on your fingers and notice how the background blurs. Now shift your gaze to the background — your fingers go soft. You have just revealed your eye’s own shallow DoF.</p>
+                  <svg viewBox="0 0 420 112" class="w-full h-auto rounded border border-[var(--border)] surface-card" role="img" aria-label="Two-panel hand focus experiment comparing focusing on fingers versus focusing on the background">
+                    <defs>
+                      <filter id="sgHandBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>
+                    </defs>
+                    <!-- Panel A: Focus on fingers -->
+                    <rect x="6" y="6" width="198" height="100" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.22"/>
+                    <text x="105" y="21" text-anchor="middle" font-size="9" fill="currentColor" font-weight="600">1. Gaze on fingers (near)</text>
+                    <!-- Eye -->
+                    <ellipse cx="32" cy="60" rx="11" ry="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="36" cy="60" r="3" fill="#10b981"/>
+                    <!-- Focus cone to hand -->
+                    <line x1="43" y1="60" x2="96" y2="60" stroke="#10b981" stroke-width="1.3" stroke-dasharray="3 2"/>
+                    <!-- Sharp hand -->
+                    <g stroke="#10b981" stroke-width="2" stroke-linecap="round" fill="none">
+                      <line x1="98" y1="74" x2="98" y2="54"/>
+                      <line x1="93" y1="54" x2="88" y2="39"/>
+                      <line x1="97" y1="52" x2="96" y2="35"/>
+                      <line x1="101" y1="53" x2="104" y2="36"/>
+                      <line x1="105" y1="56" x2="111" y2="43"/>
+                    </g>
+                    <text x="99" y="90" text-anchor="middle" font-size="8" fill="#10b981" font-weight="600">Sharp</text>
+                    <!-- Blurred background -->
+                    <g filter="url(#sgHandBlur)" opacity="0.6">
+                      <rect x="148" y="42" width="18" height="36" fill="currentColor"/>
+                      <rect x="171" y="34" width="22" height="44" fill="currentColor"/>
+                    </g>
+                    <text x="170" y="90" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.7">Blurred BG</text>
+
+                    <!-- Panel B: Focus on background -->
+                    <rect x="216" y="6" width="198" height="100" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.22"/>
+                    <text x="315" y="21" text-anchor="middle" font-size="9" fill="currentColor" font-weight="600">2. Gaze on background (far)</text>
+                    <!-- Eye -->
+                    <ellipse cx="242" cy="60" rx="11" ry="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="246" cy="60" r="3" fill="#2563eb"/>
+                    <!-- Focus line past hand -->
+                    <line x1="253" y1="60" x2="360" y2="60" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="3 2"/>
+                    <!-- Blurred hand -->
+                    <g filter="url(#sgHandBlur)" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.65">
+                      <line x1="308" y1="74" x2="308" y2="54"/>
+                      <line x1="303" y1="54" x2="298" y2="39"/>
+                      <line x1="307" y1="52" x2="306" y2="35"/>
+                      <line x1="311" y1="53" x2="314" y2="36"/>
+                      <line x1="315" y1="56" x2="321" y2="43"/>
+                    </g>
+                    <text x="309" y="90" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.7">Blurred</text>
+                    <!-- Sharp background -->
+                    <g fill="#2563eb">
+                      <rect x="358" y="42" width="18" height="36"/>
+                      <rect x="381" y="34" width="22" height="44"/>
+                    </g>
+                    <text x="380" y="90" text-anchor="middle" font-size="8" fill="#2563eb" font-weight="600">Sharp BG</text>
+                  </svg>
+                </div>
+              </details>
+
+              <details class="rounded-lg surface-sub border border-[var(--border)] p-2.5">
+                <summary class="cursor-pointer font-semibold text-xs sm:text-sm select-none">Deep Dive: Vermeer &amp; the Camera Obscura</summary>
+                <div class="pt-2 space-y-1.5 text-xs leading-relaxed">
+                  <p>One famous counter-example to pre-photography sharpness is 17th-century Dutch painter Johannes Vermeer. In works such as <em>The Art of Painting</em> and <em>The Milkmaid</em>, art historians point to softened edges and round highlight dots that resemble photographic blur circles.</p>
+                  <p>A <strong>camera obscura</strong> is a darkened room or box that projects an inverted scene onto a surface. Unlike a <strong>pinhole camera</strong> — which passes light through a tiny opening, giving a dim image with nearly infinite DoF — later camera obscuras fitted a simple convex glass lens to make the projection brighter and sharper. That wider lens introduced shallow DoF and circular out-of-focus highlights, turning an optical side-effect into visual inspiration centuries before film existed.</p>
+                </div>
+              </details>
+
               <div class="flex flex-wrap gap-1.5 pt-0.5">
                 <button type="button" data-sg-demo="shallow" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: f/1.4 shallow focus ↓</button>
               </div>
@@ -689,24 +745,24 @@
 
             <article id="sg-sec-2" class="space-y-2">
               <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">2. Beyond Technique: DoF as a Storytelling Tool</h4>
-              <p>Beginners often treat shallow DoF as an automatic badge of “cinematic” quality. In cinematography, DoF is a psychological tool for guiding the audience’s eye, controlling pacing, and defining a character’s relationship to their world. We habitually associate <strong>Wide Shots (WS)</strong> with large DoF and <strong>Close-Ups (CU)</strong> with shallow DoF — yet a WS can be shot shallow and a CU can be kept deep!</p>
+              <p>Beginners often treat shallow DoF as an automatic badge of “cinematic” quality. In practice, DoF guides the viewer’s eye, shapes pacing, and defines a character’s relationship to their world. We habitually associate <strong>Wide Shots (WS)</strong> with large DoF and <strong>Close-Ups (CU)</strong> with shallow DoF — yet a WS can be shot shallow and a CU can be kept deep.</p>
               <div class="grid sm:grid-cols-2 gap-2.5">
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
-                  <strong class="block text-xs sm:text-sm">Large (Deep) DoF: A Measure of Craft</strong>
-                  <p class="text-xs leading-relaxed">Keeping foreground, midground, and background legible lets the eye wander and discover visual clues in its own time — which means the brain also needs <strong>longer to read and decipher the image</strong>, directly affecting editing rhythm and shot duration. Because sharpness no longer points automatically, deep focus is often a harder measure of a director’s and cinematographer’s craft: you must guide attention using <strong>light, colour, movement, framing, and blocking</strong>.</p>
+                  <span class="block font-semibold text-xs sm:text-sm">Large (Deep) DoF: A Measure of Craft</span>
+                  <p class="text-xs leading-relaxed">Keeping foreground, midground, and background legible lets the eye wander — so the brain needs longer to read and decipher the image, directly affecting editing rhythm and shot duration. Because sharpness no longer points automatically, deep focus demands directing attention with light, colour, movement, framing, and blocking.</p>
                   <button type="button" data-sg-demo="deep" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: f/11 deep focus ↓</button>
                 </div>
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
-                  <strong class="block text-xs sm:text-sm">Shallow DoF: Directing Attention Directly</strong>
-                  <p class="text-xs leading-relaxed">Shallow DoF is the “easy” tool — human vision locks onto crisp edges and ignores blur, acting like a spotlight without changing the lighting ratio. It creates intimacy, subjectivity, and isolation. Combined with a <strong>rack focus</strong>, shifting sharpness between distances guides attention like an in-camera edit.</p>
+                  <span class="block font-semibold text-xs sm:text-sm">Shallow DoF: Directing Attention Directly</span>
+                  <p class="text-xs leading-relaxed">Shallow DoF is the “easy” tool — human vision locks onto crisp edges and ignores blur, creating intimacy, subjectivity, and isolation. Combined with a <strong>rack focus</strong>, shifting sharpness between distances guides attention like an in-camera edit.</p>
                   <button type="button" data-sg-demo="isolate" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: 85 mm f/1.4 isolation ↓</button>
                 </div>
               </div>
             </article>
 
             <article id="sg-sec-3" class="space-y-2">
-              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">3. The Four Variables &amp; Why Beginners Over-Rely on Aperture</h4>
-              <p>Entry-level courses often teach one rule: “lower f-number = blurrier background.” That builds strong <strong>aperture-intuition</strong> — assuming aperture is the master lever. In reality, four variables govern DoF together:</p>
+              <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">3. The Four Variables</h4>
+              <p>Entry-level advice (“lower f-number = blurrier background”) builds strong aperture-intuition, treating aperture as the master lever. In reality, four variables govern DoF together:</p>
               <div class="overflow-x-auto">
                 <table class="sg-table">
                   <thead>
@@ -714,7 +770,6 @@
                       <th>Symbol</th>
                       <th>Variable</th>
                       <th>Definition</th>
-                      <th>Impact on DoF</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -722,25 +777,21 @@
                       <td class="font-mono font-bold">u</td>
                       <td><strong>Subject Distance</strong></td>
                       <td>Distance from the camera’s focal plane (sensor/film) to the subject.</td>
-                      <td><strong>u is squared.</strong> Halving distance shrinks DoF to roughly one-quarter.</td>
                     </tr>
                     <tr>
                       <td class="font-mono font-bold">f</td>
                       <td><strong>Focal Length</strong></td>
                       <td>Focal length of the lens (e.g., 24 mm, 50 mm, 100 mm).</td>
-                      <td><strong>f is squared below the line.</strong> Doubling focal length from the same spot cuts DoF to roughly one-quarter.</td>
                     </tr>
                     <tr>
                       <td class="font-mono font-bold">N</td>
-                      <td><strong>Aperture (f-number)</strong></td>
-                      <td>Relative aperture setting (e.g., f/2.8, f/5.6, f/11).</td>
-                      <td><strong>N is linear.</strong> Doubling f-number (closing 2 stops) roughly doubles DoF.</td>
+                      <td><strong>Aperture</strong></td>
+                      <td>Relative f-number setting (e.g., f/2.8, f/5.6, f/11).</td>
                     </tr>
                     <tr>
                       <td class="font-mono font-bold">c</td>
                       <td><strong>Circle of Confusion</strong></td>
-                      <td>Max blur-spot diameter on the sensor before the eye sees it as unsharp at a given viewing size.</td>
-                      <td>Brings sensor size, magnification, and viewing distance into the math.</td>
+                      <td>Largest blur spot still seen as sharp; ties sensor size, magnification, and viewing distance into the math.</td>
                     </tr>
                   </tbody>
                 </table>
@@ -749,7 +800,7 @@
 
             <article id="sg-sec-4" class="space-y-2">
               <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">4. The DoF Equation: Why “Aperture-Intuition” Is Wrong</h4>
-              <p>For typical shooting distances well beyond macro and well short of hyperfocal distance, total depth of field is approximated by:</p>
+              <p>At typical shooting distances (well past macro and short of hyperfocal), total DoF is approximated by:</p>
               <div class="sg-formula rounded-lg px-3 py-3 flex items-center justify-center gap-3 text-base sm:text-lg font-bold">
                 <span>DoF &nbsp;≈</span>
                 <span class="inline-flex flex-col items-center leading-tight">
@@ -757,11 +808,10 @@
                   <span class="px-2 pt-1">f²</span>
                 </span>
               </div>
-              <p>Aperture (<strong>N</strong>) is only linear (power of 1), whereas subject distance (<strong>u</strong>) and focal length (<strong>f</strong>) are <strong>squared</strong>:</p>
               <ul class="list-disc pl-5 space-y-1">
-                <li><strong>Aperture (N) is linear:</strong> Closing 1 stop (f/2.0 → f/2.8) multiplies DoF by only ~1.4×. Even a full 2-stop jump (f/4 → f/8) merely doubles DoF while costing 75% of your light.</li>
-                <li><strong>Subject distance (u) is squared:</strong> Halving your distance cuts DoF to <strong>one-quarter (¼)</strong>. Stepping twice as far back quadruples DoF with zero lighting change.</li>
-                <li><strong>Focal length (f) is squared in the denominator:</strong> From the same spot, doubling focal length (50 mm → 100 mm at the same f-stop) cuts DoF to roughly <strong>one-quarter (¼)</strong>.</li>
+                <li><strong>N</strong> is linear: closing 2 stops (f/4 → f/8) merely doubles DoF while costing 75% of your light.</li>
+                <li><strong>u</strong> is squared on top: halving subject distance cuts DoF to roughly one-quarter (¼); doubling it quadruples DoF with zero lighting change.</li>
+                <li><strong>f</strong> is squared underneath: from the same spot, doubling focal length (50 mm → 100 mm) cuts DoF to roughly one-quarter (¼).</li>
               </ul>
               <div class="flex flex-wrap gap-1.5 pt-0.5">
                 <button type="button" data-sg-demo="dist2m" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: 50 mm f/2.8 @ 2 m ↓</button>
@@ -772,21 +822,21 @@
 
             <article id="sg-sec-5" class="space-y-2">
               <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">5. Moving the Camera: Your Fastest, Most Practical Lever</h4>
-              <p>Often you are working with a lens whose widest aperture limits how shallow your DoF can be — for example an <strong>f/4 or f/5.6</strong> zoom. To achieve a shallower DoF, you need to <strong>move</strong>: either move the camera closer to your subject, or move your subject closer to you. Because distance (<strong>u</strong>) is squared in the equation, its impact is gigantic — and it costs zero stops of light.</p>
+              <p>Often your lens’s widest aperture limits how shallow your DoF can be (for example, an f/4 or f/5.6 zoom). To get shallower DoF, move: bring the camera closer to the subject, or move the subject closer to you. Because distance (<strong>u</strong>) is squared, its impact is huge — and free in exposure.</p>
               <div class="grid sm:grid-cols-3 gap-2">
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
-                  <strong class="block text-xs">Scenario A — Slow Kit Lens</strong>
-                  <p class="text-xs leading-relaxed">Locked at f/4 or f/5.6 with a busy wall behind? Move closer (e.g. 2 m → 1 m) and pull the subject away from the background — slicing DoF by 4× without needing an f/1.4 prime.</p>
+                  <span class="block font-semibold text-xs">Scenario A — Slow Kit Lens</span>
+                  <p class="text-xs leading-relaxed">Locked at f/4 or f/5.6 with a busy wall behind? Step closer and pull the subject away from the wall instead of reaching for an f/1.4 prime.</p>
                   <button type="button" data-sg-demo="scenA" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Show in Window: f/4 @ 1.2 m ↓</button>
                 </div>
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
-                  <strong class="block text-xs">Scenario B — Tight Focus Pull</strong>
-                  <p class="text-xs leading-relaxed">If your 1st AC struggles on a handheld interview, step back modestly (e.g. 1.5 m → 2.4 m) instead of stopping down to f/5.6 and needing bigger lights.</p>
+                  <span class="block font-semibold text-xs">Scenario B — Tight Focus Pull</span>
+                  <p class="text-xs leading-relaxed">If your 1st AC struggles on a handheld interview, step back modestly instead of stopping down and bringing in bigger lights.</p>
                   <button type="button" data-sg-demo="scenB" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Show in Window: f/2.8 @ 2.4 m ↓</button>
                 </div>
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
-                  <strong class="block text-xs">Scenario C — Macro Proximity</strong>
-                  <p class="text-xs leading-relaxed">Very close to a prop, u² becomes tiny — even f/16–f/22 leaves edges soft and risks diffraction. Backing off slightly restores usable depth cleanly.</p>
+                  <span class="block font-semibold text-xs">Scenario C — Macro Proximity</span>
+                  <p class="text-xs leading-relaxed">Up close, u² becomes tiny — even f/16–f/22 leaves edges soft and risks diffraction. Backing off slightly restores usable depth cleanly.</p>
                   <button type="button" data-sg-demo="scenC" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Show in Window: close-up @ 0.65 m ↓</button>
                 </div>
               </div>
@@ -795,8 +845,8 @@
             <article id="sg-sec-6" class="space-y-2.5">
               <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">6. Focal Length, Sensor Size &amp; the Circle of Confusion</h4>
               <div class="space-y-1.5">
-                <strong class="block text-xs sm:text-sm">The Focal Length Myth</strong>
-                <p>Whenever you change lenses <em>and</em> move your feet to match subject framing, the ratio <strong>u ÷ f</strong> stays nearly constant. So a 24 mm close-up and a 100 mm shot stepped far back at the same f-stop have <strong>virtually identical total DoF around the subject</strong>. What changes radically is <strong>background blur size and perspective compression</strong>: the 100 mm magnifies a tiny slice of the background into huge washes of colour, while the 24 mm shrinks a wide swath into busy, seemingly sharper detail.</p>
+                <span class="block font-semibold text-xs sm:text-sm">The Focal Length Myth</span>
+                <p>When you change lenses and move your feet to match subject framing, the ratio u ÷ f stays nearly constant — so a 24 mm close-up and a 100 mm shot stepped far back at the same f-stop share virtually identical total DoF around the subject. What changes dramatically is background blur size and perspective compression: the 100 mm magnifies a tiny slice of the background into huge washes of colour, while the 24 mm shrinks a wide swath into busier detail.</p>
                 <div class="flex flex-wrap gap-1.5 pt-0.5">
                   <button type="button" data-sg-demo="myth24" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: 24 mm @ 1.5 m ↓</button>
                   <button type="button" data-sg-demo="myth100" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: 100 mm @ 6.2 m ↓</button>
@@ -804,8 +854,8 @@
               </div>
 
               <div class="space-y-1.5">
-                <strong class="block text-xs sm:text-sm">Acceptable CoC Depends on Magnification &amp; Viewing Distance</strong>
-                <p>The silicon sensor has zero effect on the light rays hitting it — DoF only exists once an image is enlarged to a viewing size (encoded by <strong>c</strong>). Crucially, acceptable CoC is a function of <strong>how large the final image is displayed and from what distance you watch it</strong>: a blur circle that passes as sharp on a phone screen can look visibly soft on a cinema screen.</p>
+                <span class="block font-semibold text-xs sm:text-sm">Magnification, Viewing Distance &amp; Sensors</span>
+                <p>The sensor itself does not alter the light rays hitting it — DoF only exists once an image is enlarged to a viewing size (encoded by <strong>c</strong>). Acceptable <strong>circle of confusion</strong> depends on how large the final image is displayed and from what distance you watch it: a blur spot that looks sharp on a phone screen can look soft on a cinema screen.</p>
                 <p class="text-xs">Further reading on cinema viewing distances and immersion: <a href="https://flawlesstransmogrification.substack.com/p/dump-cinematic-do-immersive" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--t-pop-live);"><em>Cinema Viewing Distances &amp; Immersion</em> (Substack ↗)</a></p>
                 <div class="overflow-x-auto">
                   <table class="sg-table">
@@ -818,14 +868,14 @@
                     </thead>
                     <tbody>
                       <tr>
-                        <td><strong>Pure Lab Test</strong><br><span class="text-[var(--muted-foreground)]">Same lens, same distance, same f-stop (different framing)</span></td>
-                        <td><strong>Smaller sensor</strong></td>
-                        <td>To fill the same screen, the smaller crop must be enlarged more — magnifying blur past the eye’s sharpness threshold (smaller <strong>c</strong>).</td>
+                        <td>Lab test<br><span class="text-[var(--muted-foreground)]">Same lens, same distance, same f-stop</span></td>
+                        <td>Smaller sensor</td>
+                        <td>Needs more enlargement to fill the same screen, magnifying blur past the threshold (smaller <strong>c</strong>).</td>
                       </tr>
                       <tr>
-                        <td><strong>Real-World Set</strong><br><span class="text-[var(--muted-foreground)]">Matched framing (same FoV and f-stop)</span></td>
-                        <td><strong>Larger sensor</strong></td>
-                        <td>Matching framing forces a longer lens (wider physical entrance pupil, <strong>f ÷ N</strong>) or moving closer (smaller <strong>u</strong>). Both thin DoF more than <strong>c</strong> widens it.</td>
+                        <td>Real-world set<br><span class="text-[var(--muted-foreground)]">Matched framing (same FoV and f-stop)</span></td>
+                        <td>Larger sensor</td>
+                        <td>Matching framing forces a longer lens (wider entrance pupil, f ÷ N) or moving closer (smaller <strong>u</strong>).</td>
                       </tr>
                     </tbody>
                   </table>
@@ -835,8 +885,8 @@
               <details class="rounded-lg surface-sub border border-[var(--border)] p-2.5">
                 <summary class="cursor-pointer font-semibold text-xs sm:text-sm select-none">Deep Dive: Smartphone “Portrait” Mode &amp; Pixel Size</summary>
                 <div class="pt-2 space-y-1.5 text-xs leading-relaxed">
-                  <p><strong>Why phones need computational blur:</strong> Tiny smartphone sensors paired with short wide-angle lenses naturally produce almost infinite DoF — they simply cannot create strong shallow focus physically. Portrait mode uses depth sensing (dual cameras, dual-pixel disparity, or LiDAR) plus software masking to <em>simulate</em> DoF computationally. Notice the neat parallel: <strong>the eye + brain works the exact same way</strong> — an imperfect biological lens backed by a powerful processor!</p>
-                  <p><strong>Pixel size note:</strong> Blur does not become shallower purely because pixels are smaller; it looks shallower only when a smaller sensor’s image is enlarged more to fill the same final display size. Film obeys the exact same enlargement rule.</p>
+                  <p>Tiny smartphone sensors paired with short wide-angle lenses produce naturally deep — almost infinite — DoF. Portrait mode uses depth sensing (dual cameras, dual-pixel disparity, or LiDAR) plus software masking to simulate blur computationally. It mirrors the same partnership as the eye and brain: a physically limited lens backed by a powerful processor.</p>
+                  <p>Smaller pixels do not create shallower blur by themselves; blur looks shallower only when a smaller sensor’s frame is enlarged more to match the same final display size.</p>
                 </div>
               </details>
             </article>
@@ -1003,20 +1053,16 @@
           </div>
         </div>
 
-        <!-- TAB 3: PRACTICE (Merged Worksheet + Self-Test, grouped by difficulty) -->
+        <!-- TAB 2: PRACTICE (Self-guided problem solving, grouped by level) -->
         <div id="studyPracticeView" class="hidden space-y-3">
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Self-guided study prompts to check your understanding of the creative and technical concepts in the Guide. Write notes, explore in the Window, and compare with hints.</p>
           <div class="flex flex-wrap items-end gap-2 pb-2.5 border-b border-[var(--border)] text-xs">
             <div class="flex flex-col gap-1">
-              <span class="text-[var(--muted-foreground)] font-medium">Difficulty</span>
-              <div id="studyDiffPills" class="flex flex-wrap gap-1" role="group" aria-label="Filter questions by difficulty"></div>
+              <span class="text-[var(--muted-foreground)] font-medium">Level</span>
+              <div id="studyDiffPills" class="flex flex-wrap gap-1" role="group" aria-label="Filter prompts by level"></div>
             </div>
-            <label class="flex flex-col gap-1">
-              <span class="text-[var(--muted-foreground)] font-medium">Topic</span>
-              <select id="studyTopicSelect" class="rounded-md px-2 py-1 text-xs"></select>
-            </label>
-            <button id="studyRandomBtn" type="button" class="px-3 py-1.5 rounded-md text-xs btn-primary-action font-semibold">🎲 Random Question</button>
+            <button id="studyRandomBtn" type="button" class="px-3 py-1.5 rounded-md text-xs btn-primary-action font-semibold">🎲 Random Prompt</button>
             <button id="studyShowAllBtn" type="button" class="hidden px-2.5 py-1.5 rounded-md border text-xs btn-idle font-semibold">Show all matching</button>
-            <span class="text-[var(--muted-foreground)] ml-auto hidden md:inline">Use the visualiser below to test every problem.</span>
           </div>
 
           <!-- Grouped Question Cards (or single Random Question) -->
@@ -6450,7 +6496,7 @@
       if (saved && typeof saved === 'object') {
         if (saved.tab === 'practice' || saved.tab === 'reference' || saved.tab === 'guide') studyState.tab = saved.tab;
         if (['all', 'foundation', 'intermediate', 'advanced'].includes(saved.difficulty)) studyState.difficulty = saved.difficulty;
-        if (saved.topic && STUDY_TOPICS[saved.topic]) studyState.topic = saved.topic;
+        studyState.topic = 'all';
         if (typeof saved.studentName === 'string') studyState.studentName = saved.studentName;
         if (typeof saved.includeAnswersPdf === 'boolean') studyState.includeAnswersPdf = saved.includeAnswersPdf;
         if (typeof saved.collapsed === 'boolean') studyState.collapsed = saved.collapsed;
@@ -6802,7 +6848,6 @@
         renderStudyPanel();
       }));
 
-      document.getElementById('studyTopicSelect').value = studyState.topic;
       const randomBtn = document.getElementById('studyRandomBtn');
       const showAllBtn = document.getElementById('studyShowAllBtn');
       randomBtn.textContent = studyState.randomId ? 'Next Random ↻' : '🎲 Random Prompt';
@@ -6950,9 +6995,6 @@
     wireFocusDiagram('lensDiagSlider', 'lensRayTop', 'lensRayBot', 'lensRayTopExt', 'lensRayBotExt', 'lensFocusPt', 'lensBlurBar', 'lensDiagState', 108, 22, 74, 220, 48, null);
     wireFocusDiagram('eyeDiagSlider', 'eyeRayTop', 'eyeRayBot', null, null, 'eyeFocusPt', 'eyeBlurBar', 'eyeDiagState', 112, 28, 68, 224, 48, 'eyeLensShape');
 
-    // Populate topic dropdown dynamically from STUDY_TOPICS
-    document.getElementById('studyTopicSelect').innerHTML = Object.entries(STUDY_TOPICS).map(([k, lbl]) => `<option value="${k}">${escHtml(lbl)}</option>`).join('');
-
     // Wire tab switchers, Guide & Reference jumps, cross-links, and live demos
     document.getElementById('studyTabGuide').addEventListener('click', () => openStudyTab('guide'));
     document.getElementById('studyTabRef').addEventListener('click', () => openStudyTab('reference'));
@@ -6987,9 +7029,6 @@
     });
 
     // Wire Practice toolbar controls
-    document.getElementById('studyTopicSelect').addEventListener('change', (e) => {
-      studyState.topic = e.target.value; studyState.randomId = null; persistStudy(); renderStudyPanel();
-    });
     document.getElementById('studyRandomBtn').addEventListener('click', drawRandomQuestion);
     document.getElementById('studyShowAllBtn').addEventListener('click', () => {
       studyState.randomId = null; persistStudy(); renderStudyPanel();
