@@ -763,44 +763,47 @@
               <details class="rounded-lg surface-sub border border-[var(--border)] p-2.5">
                 <summary class="cursor-pointer font-semibold text-xs sm:text-sm select-none">Deep Dive: Why Full Frame + Fast Lenses Became Equated with “Cinematic”</summary>
                 <div class="pt-2 space-y-2 text-xs leading-relaxed">
-                  <p>Until the mid-2010s, <strong>full-frame</strong> digital cinema cameras were prohibitively expensive. The historic “cinematic” benchmark was <strong>35 mm motion picture film</strong> — yet filmmakers forget that standard 35 mm cinema film runs <em>vertically</em> through the gate, giving a negative area closer to today’s <strong>Super 35</strong> / <strong>APS-C</strong> “crop” sensor (roughly 24.9 × 18.7 mm for 4-perf Super 35).</p>
-                  <p>By contrast, 35 mm stills film (“Full Frame”, 24 × 36 mm) runs <em>horizontally</em> on the exact same perforated 35 mm stock — yielding roughly <strong>twice the negative area</strong>.</p>
-                  <svg viewBox="0 0 460 132" class="w-full max-w-lg rounded-md border border-[var(--border)] bg-[var(--card)]" role="img" aria-label="Comparison of vertical 35 mm motion picture frame versus horizontal 35 mm stills Full Frame on perforated 35 mm film">
-                    <!-- Left strip: 35mm Motion Picture (vertical) -->
-                    <rect x="28" y="10" width="126" height="112" rx="4" fill="#1e293b"/>
-                    <!-- Sprocket holes left & right -->
-                    <g fill="#e2e8f0" opacity="0.9">
-                      <rect x="35" y="18" width="9" height="6" rx="1.5"/><rect x="35" y="34" width="9" height="6" rx="1.5"/><rect x="35" y="50" width="9" height="6" rx="1.5"/><rect x="35" y="66" width="9" height="6" rx="1.5"/><rect x="35" y="82" width="9" height="6" rx="1.5"/><rect x="35" y="98" width="9" height="6" rx="1.5"/>
-                      <rect x="138" y="18" width="9" height="6" rx="1.5"/><rect x="138" y="34" width="9" height="6" rx="1.5"/><rect x="138" y="50" width="9" height="6" rx="1.5"/><rect x="138" y="66" width="9" height="6" rx="1.5"/><rect x="138" y="82" width="9" height="6" rx="1.5"/><rect x="138" y="98" width="9" height="6" rx="1.5"/>
+                  <p>Until the mid-2010s, <strong>full-frame</strong> digital cinema cameras were prohibitively expensive. The historic “cinematic” benchmark was <strong>35mm motion picture film</strong> — yet filmmakers forget that standard 35mm cinema film runs <em>vertically</em> through the gate, giving a negative area closer to today’s <strong>Super 35</strong> / <strong>APS-C</strong> “crop” sensor (roughly 24.9 × 18.7 mm for 4-perf Super 35).</p>
+                  <p>By contrast, 35mm stills film (“Full Frame”, 36 × 24 mm) runs <em>horizontally</em> on the exact same perforated 35mm stock — yielding roughly <strong>twice the negative area</strong>.</p>
+                  <svg viewBox="0 0 460 202" class="w-full max-w-lg rounded-md border border-[var(--border)] bg-[var(--card)]" role="img" aria-label="Comparison of identical perforated 35mm film strips rotated 90 degrees: vertical 4-perf 35mm Cinema frame versus horizontal 8-perf 35mm Stills Full Frame">
+                    <!-- Left strip: 35mm Cinema (vertical, exact 35mm × 11 perfs at 1mm = 3px → 105×154) -->
+                    <g transform="translate(48, 16)">
+                      <rect x="0" y="0" width="105" height="154" rx="4" fill="#1e293b"/>
+                      <!-- Sprocket holes left & right (11 rows, pitch 14px, centers at 7..147) -->
+                      <g fill="#e2e8f0" opacity="0.9">
+                        <rect x="6" y="4" width="9" height="6" rx="1.5"/><rect x="6" y="18" width="9" height="6" rx="1.5"/><rect x="6" y="32" width="9" height="6" rx="1.5"/><rect x="6" y="46" width="9" height="6" rx="1.5"/><rect x="6" y="60" width="9" height="6" rx="1.5"/><rect x="6" y="74" width="9" height="6" rx="1.5"/><rect x="6" y="88" width="9" height="6" rx="1.5"/><rect x="6" y="102" width="9" height="6" rx="1.5"/><rect x="6" y="116" width="9" height="6" rx="1.5"/><rect x="6" y="130" width="9" height="6" rx="1.5"/><rect x="6" y="144" width="9" height="6" rx="1.5"/>
+                        <rect x="90" y="4" width="9" height="6" rx="1.5"/><rect x="90" y="18" width="9" height="6" rx="1.5"/><rect x="90" y="32" width="9" height="6" rx="1.5"/><rect x="90" y="46" width="9" height="6" rx="1.5"/><rect x="90" y="60" width="9" height="6" rx="1.5"/><rect x="90" y="74" width="9" height="6" rx="1.5"/><rect x="90" y="88" width="9" height="6" rx="1.5"/><rect x="90" y="102" width="9" height="6" rx="1.5"/><rect x="90" y="116" width="9" height="6" rx="1.5"/><rect x="90" y="130" width="9" height="6" rx="1.5"/><rect x="90" y="144" width="9" height="6" rx="1.5"/>
+                      </g>
+                      <!-- Vertical Super 35 frame: 4 perfs tall (56px = 18.7mm) × 74px (24.9mm) -->
+                      <rect x="15.5" y="49" width="74" height="56" rx="2" fill="#3b82f6" fill-opacity="0.32" stroke="#60a5fa" stroke-width="2"/>
+                      <text x="52.5" y="74" text-anchor="middle" font-size="8.5" fill="#f8fafc" font-weight="700">35mm Cinema</text>
+                      <text x="52.5" y="86" text-anchor="middle" font-size="7.5" fill="#bfdbfe">24.9 × 18.7 mm</text>
                     </g>
-                    <!-- Vertical Super 35 frame (approx 24.9 x 18.7 scaled) -->
-                    <rect x="52" y="30" width="78" height="58" rx="2" fill="#3b82f6" fill-opacity="0.28" stroke="#60a5fa" stroke-width="2"/>
-                    <text x="91" y="55" text-anchor="middle" font-size="9" fill="#f8fafc" font-weight="700">35 mm Cinema</text>
-                    <text x="91" y="66" text-anchor="middle" font-size="8" fill="#bfdbfe">24.9 × 18.7 mm</text>
-                    <text x="91" y="77" text-anchor="middle" font-size="7.5" fill="#93c5fd">≈ 466 mm² (1×)</text>
                     <!-- Vertical feed arrow -->
-                    <path d="M16 40 v42 m-4 -5 l4 5 l4 -5" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
-                    <text x="91" y="114" text-anchor="middle" font-size="8" fill="#cbd5e1">Runs vertically (≈ APS-C)</text>
+                    <path d="M32 60 v66 m-4 -5 l4 5 l4 -5" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+                    <text x="100.5" y="186" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.82">Runs vertically · 4 perfs (≈ APS-C)</text>
 
                     <!-- Area ratio badge -->
-                    <text x="191" y="64" text-anchor="middle" font-size="11" fill="currentColor" font-weight="700">≈ 2×</text>
-                    <text x="191" y="76" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.75">area</text>
+                    <text x="209" y="90" text-anchor="middle" font-size="11" fill="currentColor" font-weight="700">≈ 2×</text>
+                    <text x="209" y="102" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.75">area</text>
 
-                    <!-- Right strip: 35mm Stills / Full Frame (horizontal) -->
-                    <rect x="228" y="18" width="214" height="90" rx="4" fill="#1e293b"/>
-                    <!-- Sprocket holes top & bottom -->
-                    <g fill="#e2e8f0" opacity="0.9">
-                      <rect x="240" y="24" width="6" height="9" rx="1.5"/><rect x="256" y="24" width="6" height="9" rx="1.5"/><rect x="272" y="24" width="6" height="9" rx="1.5"/><rect x="288" y="24" width="6" height="9" rx="1.5"/><rect x="304" y="24" width="6" height="9" rx="1.5"/><rect x="320" y="24" width="6" height="9" rx="1.5"/><rect x="336" y="24" width="6" height="9" rx="1.5"/><rect x="352" y="24" width="6" height="9" rx="1.5"/><rect x="368" y="24" width="6" height="9" rx="1.5"/><rect x="384" y="24" width="6" height="9" rx="1.5"/><rect x="400" y="24" width="6" height="9" rx="1.5"/><rect x="416" y="24" width="6" height="9" rx="1.5"/>
-                      <rect x="240" y="93" width="6" height="9" rx="1.5"/><rect x="256" y="93" width="6" height="9" rx="1.5"/><rect x="272" y="93" width="6" height="9" rx="1.5"/><rect x="288" y="93" width="6" height="9" rx="1.5"/><rect x="304" y="93" width="6" height="9" rx="1.5"/><rect x="320" y="93" width="6" height="9" rx="1.5"/><rect x="336" y="93" width="6" height="9" rx="1.5"/><rect x="352" y="93" width="6" height="9" rx="1.5"/><rect x="368" y="93" width="6" height="9" rx="1.5"/><rect x="384" y="93" width="6" height="9" rx="1.5"/><rect x="400" y="93" width="6" height="9" rx="1.5"/><rect x="416" y="93" width="6" height="9" rx="1.5"/>
+                    <!-- Right strip: exact same 35mm × 11 perfs strip rotated 90° (154×105) -->
+                    <g transform="translate(266, 40.5)">
+                      <rect x="0" y="0" width="154" height="105" rx="4" fill="#1e293b"/>
+                      <!-- Sprocket holes top & bottom (11 cols, pitch 14px, centers at 7..147) -->
+                      <g fill="#e2e8f0" opacity="0.9">
+                        <rect x="4" y="6" width="6" height="9" rx="1.5"/><rect x="18" y="6" width="6" height="9" rx="1.5"/><rect x="32" y="6" width="6" height="9" rx="1.5"/><rect x="46" y="6" width="6" height="9" rx="1.5"/><rect x="60" y="6" width="6" height="9" rx="1.5"/><rect x="74" y="6" width="6" height="9" rx="1.5"/><rect x="88" y="6" width="6" height="9" rx="1.5"/><rect x="102" y="6" width="6" height="9" rx="1.5"/><rect x="116" y="6" width="6" height="9" rx="1.5"/><rect x="130" y="6" width="6" height="9" rx="1.5"/><rect x="144" y="6" width="6" height="9" rx="1.5"/>
+                        <rect x="4" y="90" width="6" height="9" rx="1.5"/><rect x="18" y="90" width="6" height="9" rx="1.5"/><rect x="32" y="90" width="6" height="9" rx="1.5"/><rect x="46" y="90" width="6" height="9" rx="1.5"/><rect x="60" y="90" width="6" height="9" rx="1.5"/><rect x="74" y="90" width="6" height="9" rx="1.5"/><rect x="88" y="90" width="6" height="9" rx="1.5"/><rect x="102" y="90" width="6" height="9" rx="1.5"/><rect x="116" y="90" width="6" height="9" rx="1.5"/><rect x="130" y="90" width="6" height="9" rx="1.5"/><rect x="144" y="90" width="6" height="9" rx="1.5"/>
+                      </g>
+                      <!-- Horizontal 35mm Stills frame: 8 perfs long (108px = 36mm) × 72px (24mm) -->
+                      <rect x="23" y="16.5" width="108" height="72" rx="2" fill="#f59e0b" fill-opacity="0.32" stroke="#fbbf24" stroke-width="2"/>
+                      <text x="77" y="45" text-anchor="middle" font-size="9" fill="#f8fafc" font-weight="700">35mm Stills</text>
+                      <text x="77" y="56" text-anchor="middle" font-size="8" fill="#fde68a">“Full Frame”</text>
+                      <text x="77" y="68" text-anchor="middle" font-size="7.5" fill="#fcd34d">36 × 24 mm</text>
                     </g>
-                    <!-- Horizontal Full Frame (36 x 24 scaled to same proportion as left) -->
-                    <rect x="278" y="37" width="114" height="52" rx="2" fill="#f59e0b" fill-opacity="0.28" stroke="#fbbf24" stroke-width="2"/>
-                    <text x="335" y="59" text-anchor="middle" font-size="9" fill="#f8fafc" font-weight="700">35 mm Stills (“Full Frame”)</text>
-                    <text x="335" y="70" text-anchor="middle" font-size="8" fill="#fde68a">36 × 24 mm</text>
-                    <text x="335" y="81" text-anchor="middle" font-size="7.5" fill="#fcd34d">864 mm² (≈ 1.85×)</text>
                     <!-- Horizontal feed arrow -->
-                    <path d="M292 119 h84 m-5 -4 l5 4 l-5 4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
-                    <text x="335" y="129" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.8">Runs horizontally (same 35 mm film stock)</text>
+                    <path d="M298 160 h90 m-5 -4 l5 4 l-5 4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.7"/>
+                    <text x="343" y="186" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.82">Runs horizontally · 8 perfs (same 35mm stock)</text>
                   </svg>
                   <p>Meanwhile, videographers and indie filmmakers in the 1980s and 1990s worked on small-sensor video cameras (VHS, Hi8, miniDV, Betacam), where getting shallow DoF was inherently difficult. When affordable full-frame DSLRs gained video recording — starting with the Canon 5D Mark II in 2008 — ultra-shallow DoF was suddenly within reach outside major studio budgets, cementing “full frame + f/2.8 or faster” in popular imagination as the look of cinema.</p>
                 </div>
