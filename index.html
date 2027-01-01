@@ -594,23 +594,94 @@
               <button type="button" data-sg-jump="sg-sec-5" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">5. Moving the Camera</button>
               <button type="button" data-sg-jump="sg-sec-6" class="px-2 py-0.5 rounded-full border border-[var(--border)] btn-idle">6. FL Myth &amp; Sensors</button>
             </div>
-            <span class="text-[var(--muted-foreground)] italic">Preliminary draft (v1) — read alongside the visualiser below.</span>
+            <span class="text-[var(--muted-foreground)] italic">Read alongside the visualiser below.</span>
           </div>
 
           <div id="studyGuideScroll" class="space-y-4 max-h-[460px] overflow-y-auto pr-2 text-xs sm:text-sm leading-relaxed">
             <header class="rounded-lg surface-sub border border-[var(--border)] p-3 space-y-1">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-base font-bold">Depth of Field (DoF) — Student Study Guide</h3>
-                <span class="px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] surface-card">Preliminary v1</span>
               </div>
-              <p class="text-xs text-[var(--muted-foreground)]">Storytelling, optical math, the focal length myth &amp; sensor reality — © 2027 György László (CC BY-NC-SA 4.0).</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Storytelling, optical physics, perception, the focal length myth &amp; sensor reality — © 2027 György László (CC BY-NC-SA 4.0).</p>
             </header>
 
-            <article id="sg-sec-1" class="space-y-2">
+            <article id="sg-sec-1" class="space-y-2.5">
               <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">1. Introduction: What Is Depth of Field?</h4>
-              <p>Every time you look through a cinema lens or still camera viewfinder, you are negotiating a constraint of optical physics: a lens can only bring <strong>one single, infinitely thin plane</strong> into razor-sharp focus. That plane sits parallel to your sensor or film gate at the distance dialled on the focus ring. Anything strictly on that plane converges into crisp points of light; everything in front of or behind it spreads into tiny blur circles.</p>
-              <p>Yet we rarely see only a paper-thin slice as sharp. There is a recognizable zone—extending slightly in front of the focus point and somewhat further behind it—where objects still look <em>acceptably sharp</em> to the human eye. That zone is called the <strong>Depth of Field (DoF)</strong>.</p>
-              <p>Understanding that DoF is a <strong>zone of acceptable sharpness</strong>—not a hard physical wall—is the biggest conceptual leap for an emerging cinematographer. Sharpness falls off gradually. How quickly that fall-off becomes visible depends on lens geometry, subject distance, aperture, sensor format, and—crucially—how large the final image is displayed and how close the audience sits.</p>
+              <p>Depth of Field (DoF) as a storytelling tool is a <strong>creative side-effect of the physical fact of using a lens</strong>. Nobody originally <em>wanted</em> shallow DoF! Before photography, European painters almost universally aimed for uniform sharpness across near and far planes. <em>(The famous counter-example is 17th-century Dutch painter <strong>Johannes Vermeer</strong> — scholars note soft edges and circular highlight dots in works like The Art of Painting and The Milkmaid, likely inspired by observing a <strong>camera obscura</strong> lens.)</em> Once lenses entered the picture, artists learned to turn that physical limitation into part of film “language.”</p>
+              <p>When you focus any lens, <strong>only a single distance can be rendered perfectly sharp</strong>. That plane sits parallel to your sensor or film gate at the distance dialled on the focus ring. Rays of light from a point strictly on that plane converge back into a single crisp point; rays from any other distance meet slightly in front of or behind the sensor, forming a tiny <strong>blur circle</strong> (circle of confusion) instead of a point.</p>
+
+              <!-- Interactive single-lens & human-eye focus diagrams -->
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <strong>Simple Lens → Sensor</strong>
+                    <span id="lensDiagState" class="font-mono text-[11px] font-semibold">Sharp point</span>
+                  </div>
+                  <svg id="lensDiagSvg" viewBox="0 0 280 96" class="w-full h-auto rounded border border-[var(--border)] surface-card" role="img" aria-label="Single lens focusing rays onto a sensor plane">
+                    <line x1="14" y1="48" x2="266" y2="48" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+                    <!-- Incoming rays from point -->
+                    <line x1="16" y1="22" x2="108" y2="22" stroke="#2563eb" stroke-width="1.6"/>
+                    <line x1="16" y1="74" x2="108" y2="74" stroke="#2563eb" stroke-width="1.6"/>
+                    <line x1="16" y1="48" x2="108" y2="48" stroke="#2563eb" stroke-width="1.1" stroke-opacity="0.5"/>
+                    <!-- Lens element -->
+                    <ellipse cx="108" cy="48" rx="9" ry="34" fill="#38bdf8" fill-opacity="0.28" stroke="#2563eb" stroke-width="1.8"/>
+                    <!-- Sensor plane -->
+                    <line x1="220" y1="10" x2="220" y2="86" stroke="currentColor" stroke-width="2.2"/>
+                    <text x="220" y="94" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.75">Sensor</text>
+                    <!-- Refracted rays (updated by slider) -->
+                    <line id="lensRayTop" x1="108" y1="22" x2="220" y2="48" stroke="#2563eb" stroke-width="1.6"/>
+                    <line id="lensRayBot" x1="108" y1="74" x2="220" y2="48" stroke="#2563eb" stroke-width="1.6"/>
+                    <line id="lensRayTopExt" x1="220" y1="48" x2="262" y2="48" stroke="#2563eb" stroke-width="1.2" stroke-opacity="0.35"/>
+                    <line id="lensRayBotExt" x1="220" y1="48" x2="262" y2="48" stroke="#2563eb" stroke-width="1.2" stroke-opacity="0.35"/>
+                    <!-- Focus point & blur circle on sensor -->
+                    <circle id="lensFocusPt" cx="220" cy="48" r="2.6" fill="#10b981"/>
+                    <line id="lensBlurBar" x1="220" y1="48" x2="220" y2="48" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+                    <text x="108" y="94" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.75">Lens</text>
+                  </svg>
+                  <label class="flex items-center gap-2 text-[11px] text-[var(--muted-foreground)]">
+                    <span>Focus</span>
+                    <input id="lensDiagSlider" type="range" min="-45" max="45" value="0" step="1" class="flex-1" aria-label="Move simple lens focus plane" />
+                    <span class="font-mono">In/Out</span>
+                  </label>
+                </div>
+
+                <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <strong>Human Eye → Retina</strong>
+                    <span id="eyeDiagState" class="font-mono text-[11px] font-semibold">Sharp point</span>
+                  </div>
+                  <svg id="eyeDiagSvg" viewBox="0 0 280 96" class="w-full h-auto rounded border border-[var(--border)] surface-card" role="img" aria-label="Human eye lens focusing rays onto the curved retina">
+                    <line x1="14" y1="48" x2="256" y2="48" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+                    <!-- Eyeball outline -->
+                    <ellipse cx="164" cy="48" rx="60" ry="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.65"/>
+                    <!-- Retina arc -->
+                    <path d="M 206 16 A 56 38 0 0 1 206 80" fill="none" stroke="#f59e0b" stroke-width="3"/>
+                    <text x="242" y="51" font-size="8" fill="currentColor" opacity="0.75">Retina</text>
+                    <!-- Incoming rays -->
+                    <line x1="16" y1="28" x2="112" y2="28" stroke="#10b981" stroke-width="1.6"/>
+                    <line x1="16" y1="68" x2="112" y2="68" stroke="#10b981" stroke-width="1.6"/>
+                    <!-- Crystalline lens -->
+                    <ellipse id="eyeLensShape" cx="112" cy="48" rx="7" ry="22" fill="#34d399" fill-opacity="0.3" stroke="#10b981" stroke-width="1.6"/>
+                    <!-- Refracted rays -->
+                    <line id="eyeRayTop" x1="112" y1="28" x2="224" y2="48" stroke="#10b981" stroke-width="1.6"/>
+                    <line id="eyeRayBot" x1="112" y1="68" x2="224" y2="48" stroke="#10b981" stroke-width="1.6"/>
+                    <circle id="eyeFocusPt" cx="224" cy="48" r="2.6" fill="#10b981"/>
+                    <line id="eyeBlurBar" x1="224" y1="48" x2="224" y2="48" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+                    <text x="112" y="92" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.75">Eye lens</text>
+                  </svg>
+                  <label class="flex items-center gap-2 text-[11px] text-[var(--muted-foreground)]">
+                    <span>Focus</span>
+                    <input id="eyeDiagSlider" type="range" min="-45" max="45" value="0" step="1" class="flex-1" aria-label="Move human eye focus plane" />
+                    <span class="font-mono">In/Out</span>
+                  </label>
+                </div>
+              </div>
+
+              <p><strong>The eye &amp; brain illusion:</strong> Your own eye obeys the exact same optical law! The human eye is actually a rather imperfect lens — only the tiny central <strong>fovea</strong> (~1–2° of your view) sees sharp detail. Yet we perceive the world as a crisp 3D image with almost infinite DoF. That is an illusion synthesised by the brain behind the scenes: rapid, unconscious eye jumps called <strong>saccades</strong> (3–4 times per second) continuously aim the fovea at different depths while the eye muscles flex the lens (<strong>accommodation</strong>), stitching those sharp samples into one seamless mental picture.</p>
+              <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 text-xs">
+                <strong>Try tricking your brain right now:</strong> Hold one hand up in front of your face and spread your fingers. Fix your gaze on your fingers and notice how the background blurs. Now shift your gaze to the background — your fingers go soft. You have just revealed your eye’s own shallow DoF.
+              </div>
+              <p>Because only one single plane is truly sharp, DoF is about what looks <strong><em>acceptably</em> sharp</strong> — not a hard wall or yes/no boundary, but a <strong>fuzzy boundary</strong>. Up to a certain blur size, the brain says “still sharp”; beyond it, “out of focus.” For filmmakers, it is crucial to recognise that “sharp” and “blurred” are <strong>subjective, psycho-physiological</strong> terms — and understanding what governs the size of this <strong>zone of acceptable sharpness</strong> is the heart of the craft.</p>
               <div class="flex flex-wrap gap-1.5 pt-0.5">
                 <button type="button" data-sg-demo="shallow" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: f/1.4 shallow focus ↓</button>
               </div>
@@ -618,16 +689,16 @@
 
             <article id="sg-sec-2" class="space-y-2">
               <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">2. Beyond Technique: DoF as a Storytelling Tool</h4>
-              <p>Beginners often treat shallow DoF as an automatic badge of “cinematic” quality. In professional cinematography, DoF is never just decoration or a lighting side-effect—it is a psychological tool for guiding the audience’s eye, controlling pacing, and defining a character’s relationship to their world.</p>
+              <p>Beginners often treat shallow DoF as an automatic badge of “cinematic” quality. In cinematography, DoF is a psychological tool for guiding the audience’s eye, controlling pacing, and defining a character’s relationship to their world. We habitually associate <strong>Wide Shots (WS)</strong> with large DoF and <strong>Close-Ups (CU)</strong> with shallow DoF — yet a WS can be shot shallow and a CU can be kept deep!</p>
               <div class="grid sm:grid-cols-2 gap-2.5">
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
-                  <strong class="block text-xs sm:text-sm">Large (Deep) DoF: Letting the Eye Wander</strong>
-                  <p class="text-xs leading-relaxed">Keeping foreground props, midground actors, and distant backgrounds legible lets the viewer actively scan the frame and discover visual clues in their own time. In ensemble dramas, comedy, and suspense, staging action in depth creates dramatic irony without cutting back and forth.</p>
+                  <strong class="block text-xs sm:text-sm">Large (Deep) DoF: A Measure of Craft</strong>
+                  <p class="text-xs leading-relaxed">Keeping foreground, midground, and background legible lets the eye wander and discover visual clues in its own time — which means the brain also needs <strong>longer to read and decipher the image</strong>, directly affecting editing rhythm and shot duration. Because sharpness no longer points automatically, deep focus is often a harder measure of a director’s and cinematographer’s craft: you must guide attention using <strong>light, colour, movement, framing, and blocking</strong>.</p>
                   <button type="button" data-sg-demo="deep" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: f/11 deep focus ↓</button>
                 </div>
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
                   <strong class="block text-xs sm:text-sm">Shallow DoF: Directing Attention Directly</strong>
-                  <p class="text-xs leading-relaxed">Acts like a spotlight without changing the lighting ratio. Human vision locks onto crisp edges and ignores blur—creating intimacy, subjectivity, and isolation. Combined with a <strong>rack focus</strong>, shifting sharpness mid-shot becomes an in-camera edit.</p>
+                  <p class="text-xs leading-relaxed">Shallow DoF is the “easy” tool — human vision locks onto crisp edges and ignores blur, acting like a spotlight without changing the lighting ratio. It creates intimacy, subjectivity, and isolation. Combined with a <strong>rack focus</strong>, shifting sharpness between distances guides attention like an in-camera edit.</p>
                   <button type="button" data-sg-demo="isolate" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window: 85 mm f/1.4 isolation ↓</button>
                 </div>
               </div>
@@ -635,7 +706,7 @@
 
             <article id="sg-sec-3" class="space-y-2">
               <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">3. The Four Variables &amp; Why Beginners Over-Rely on Aperture</h4>
-              <p>Entry-level courses often teach one rule: “lower f-number = blurrier background.” That builds strong <strong>aperture-intuition</strong>—assuming aperture is the master lever. In reality, four variables govern DoF together:</p>
+              <p>Entry-level courses often teach one rule: “lower f-number = blurrier background.” That builds strong <strong>aperture-intuition</strong> — assuming aperture is the master lever. In reality, four variables govern DoF together:</p>
               <div class="overflow-x-auto">
                 <table class="sg-table">
                   <thead>
@@ -643,7 +714,7 @@
                       <th>Symbol</th>
                       <th>Variable</th>
                       <th>Definition</th>
-                      <th>Mathematical Impact</th>
+                      <th>Impact on DoF</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -651,13 +722,13 @@
                       <td class="font-mono font-bold">u</td>
                       <td><strong>Subject Distance</strong></td>
                       <td>Distance from the camera’s focal plane (sensor/film) to the subject.</td>
-                      <td><strong>u is squared.</strong> Cutting distance in half reduces DoF to roughly one-quarter.</td>
+                      <td><strong>u is squared.</strong> Halving distance shrinks DoF to roughly one-quarter.</td>
                     </tr>
                     <tr>
                       <td class="font-mono font-bold">f</td>
                       <td><strong>Focal Length</strong></td>
                       <td>Focal length of the lens (e.g., 24 mm, 50 mm, 100 mm).</td>
-                      <td><strong>f is squared in the denominator.</strong> Doubling focal length from the same spot cuts DoF to roughly one-quarter.</td>
+                      <td><strong>f is squared below the line.</strong> Doubling focal length from the same spot cuts DoF to roughly one-quarter.</td>
                     </tr>
                     <tr>
                       <td class="font-mono font-bold">N</td>
@@ -669,7 +740,7 @@
                       <td class="font-mono font-bold">c</td>
                       <td><strong>Circle of Confusion</strong></td>
                       <td>Max blur-spot diameter on the sensor before the eye sees it as unsharp at a given viewing size.</td>
-                      <td>Brings sensor size and viewing conditions into the math (typically diagonal ÷ 1500).</td>
+                      <td>Brings sensor size, magnification, and viewing distance into the math.</td>
                     </tr>
                   </tbody>
                 </table>
@@ -679,10 +750,14 @@
             <article id="sg-sec-4" class="space-y-2">
               <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">4. The DoF Equation: Why “Aperture-Intuition” Is Wrong</h4>
               <p>For typical shooting distances well beyond macro and well short of hyperfocal distance, total depth of field is approximated by:</p>
-              <div class="sg-formula rounded-lg px-3 py-2.5 text-center font-bold text-sm sm:text-base tracking-wide">
-                DoF &nbsp;≈&nbsp; ( 2 · u² · N · c ) &nbsp;/&nbsp; f²
+              <div class="sg-formula rounded-lg px-3 py-3 flex items-center justify-center gap-3 text-base sm:text-lg font-bold">
+                <span>DoF &nbsp;≈</span>
+                <span class="inline-flex flex-col items-center leading-tight">
+                  <span class="px-2 pb-1 border-b-2 border-current">2 · u² · N · c</span>
+                  <span class="px-2 pt-1">f²</span>
+                </span>
               </div>
-              <p>Aperture (<strong>N</strong>) is only linear (exponent 1), whereas subject distance (<strong>u</strong>) and focal length (<strong>f</strong>) are <strong>squared</strong>:</p>
+              <p>Aperture (<strong>N</strong>) is only linear (power of 1), whereas subject distance (<strong>u</strong>) and focal length (<strong>f</strong>) are <strong>squared</strong>:</p>
               <ul class="list-disc pl-5 space-y-1">
                 <li><strong>Aperture (N) is linear:</strong> Closing 1 stop (f/2.0 → f/2.8) multiplies DoF by only ~1.4×. Even a full 2-stop jump (f/4 → f/8) merely doubles DoF while costing 75% of your light.</li>
                 <li><strong>Subject distance (u) is squared:</strong> Halving your distance cuts DoF to <strong>one-quarter (¼)</strong>. Stepping twice as far back quadruples DoF with zero lighting change.</li>
@@ -697,21 +772,21 @@
 
             <article id="sg-sec-5" class="space-y-2">
               <h4 class="text-sm font-bold border-b border-[var(--border)] pb-1">5. Moving the Camera: Your Fastest, Most Practical Lever</h4>
-              <p>Because <strong>u</strong> is squared and costs zero stops of light, physically moving the camera is often the fastest way to reshape DoF on set:</p>
+              <p>Often you are working with a lens whose widest aperture limits how shallow your DoF can be — for example an <strong>f/4 or f/5.6</strong> zoom. To achieve a shallower DoF, you need to <strong>move</strong>: either move the camera closer to your subject, or move your subject closer to you. Because distance (<strong>u</strong>) is squared in the equation, its impact is gigantic — and it costs zero stops of light.</p>
               <div class="grid sm:grid-cols-3 gap-2">
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
-                  <strong class="block text-xs">Scenario A — Isolate with a Slow Kit Lens</strong>
-                  <p class="text-xs leading-relaxed">Locked at f/4 or f/5.6 with a busy wall behind? Move closer (e.g. 2 m → 1 m) and pull the subject away from the background—slicing DoF by 4× without needing an f/1.4 prime.</p>
+                  <strong class="block text-xs">Scenario A — Slow Kit Lens</strong>
+                  <p class="text-xs leading-relaxed">Locked at f/4 or f/5.6 with a busy wall behind? Move closer (e.g. 2 m → 1 m) and pull the subject away from the background — slicing DoF by 4× without needing an f/1.4 prime.</p>
                   <button type="button" data-sg-demo="scenA" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Show in Window: f/4 @ 1.2 m ↓</button>
                 </div>
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
-                  <strong class="block text-xs">Scenario B — Rescue a Tight Focus Pull</strong>
+                  <strong class="block text-xs">Scenario B — Tight Focus Pull</strong>
                   <p class="text-xs leading-relaxed">If your 1st AC struggles on a handheld interview, step back modestly (e.g. 1.5 m → 2.4 m) instead of stopping down to f/5.6 and needing bigger lights.</p>
                   <button type="button" data-sg-demo="scenB" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Show in Window: f/2.8 @ 2.4 m ↓</button>
                 </div>
                 <div class="rounded-lg surface-sub border border-[var(--border)] p-2.5 space-y-1.5">
-                  <strong class="block text-xs">Scenario C — Macro &amp; Tabletop Props</strong>
-                  <p class="text-xs leading-relaxed">Very close to a prop, u² becomes tiny—even f/16–f/22 leaves edges soft and risks diffraction. Backing off slightly restores usable depth cleanly.</p>
+                  <strong class="block text-xs">Scenario C — Macro Proximity</strong>
+                  <p class="text-xs leading-relaxed">Very close to a prop, u² becomes tiny — even f/16–f/22 leaves edges soft and risks diffraction. Backing off slightly restores usable depth cleanly.</p>
                   <button type="button" data-sg-demo="scenC" class="px-2 py-0.5 rounded border text-xs btn-idle font-semibold">Show in Window: close-up @ 0.65 m ↓</button>
                 </div>
               </div>
@@ -729,8 +804,9 @@
               </div>
 
               <div class="space-y-1.5">
-                <strong class="block text-xs sm:text-sm">Sensor Size &amp; the Circle of Confusion (Two Scenarios)</strong>
-                <p>The silicon sensor has zero effect on the light rays hitting it—DoF only exists once an image is enlarged to a viewing size (encoded by <strong>c</strong>). Which sensor looks shallower depends on what you hold constant:</p>
+                <strong class="block text-xs sm:text-sm">Acceptable CoC Depends on Magnification &amp; Viewing Distance</strong>
+                <p>The silicon sensor has zero effect on the light rays hitting it — DoF only exists once an image is enlarged to a viewing size (encoded by <strong>c</strong>). Crucially, acceptable CoC is a function of <strong>how large the final image is displayed and from what distance you watch it</strong>: a blur circle that passes as sharp on a phone screen can look visibly soft on a cinema screen.</p>
+                <p class="text-xs">Further reading on cinema viewing distances and immersion: <a href="https://flawlesstransmogrification.substack.com/p/dump-cinematic-do-immersive" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:var(--t-pop-live);"><em>Cinema Viewing Distances &amp; Immersion</em> (Substack ↗)</a></p>
                 <div class="overflow-x-auto">
                   <table class="sg-table">
                     <thead>
@@ -744,7 +820,7 @@
                       <tr>
                         <td><strong>Pure Lab Test</strong><br><span class="text-[var(--muted-foreground)]">Same lens, same distance, same f-stop (different framing)</span></td>
                         <td><strong>Smaller sensor</strong></td>
-                        <td>To fill the same screen, the smaller crop must be enlarged more—magnifying blur past the eye’s sharpness threshold (smaller <strong>c</strong>).</td>
+                        <td>To fill the same screen, the smaller crop must be enlarged more — magnifying blur past the eye’s sharpness threshold (smaller <strong>c</strong>).</td>
                       </tr>
                       <tr>
                         <td><strong>Real-World Set</strong><br><span class="text-[var(--muted-foreground)]">Matched framing (same FoV and f-stop)</span></td>
@@ -757,14 +833,10 @@
               </div>
 
               <details class="rounded-lg surface-sub border border-[var(--border)] p-2.5">
-                <summary class="cursor-pointer font-semibold text-xs sm:text-sm select-none">Advanced Deep Dive: Photosite (Pixel) Size &amp; the 24MP vs. 24MP Scenario</summary>
+                <summary class="cursor-pointer font-semibold text-xs sm:text-sm select-none">Deep Dive: Smartphone “Portrait” Mode &amp; Pixel Size</summary>
                 <div class="pt-2 space-y-1.5 text-xs leading-relaxed">
-                  <p>A common intuition is that blur looks shallower on smaller sensors because a blur circle spans more pixels. That only happens when two sensors share the same total resolution. If pixel pitch is identical (e.g., 48MP Full Frame vs. 12MP MFT), the smaller sensor still looks shallower at the same screen size because its pixels are stretched further. Tiny photosites do not create more blur—they simply sample the same physical blur more finely. Film obeys the same enlargement rule.</p>
-                  <ul class="list-disc pl-5 space-y-1">
-                    <li><strong>Same lens, same spot, same f-stop (50 mm f/2.8, 24MP FF vs. 24MP APS-C):</strong> A 0.03 mm blur spot spans ~5 px on Full Frame vs. ~7.5 px on APS-C. Scaled to the same 4K screen, APS-C looks blurrier (~1.5× greater enlargement).</li>
-                    <li><strong>Matched framing (50 mm f/2.8 FF vs. ~33 mm f/2.8 APS-C):</strong> Full Frame gives shallower DoF (~1–1.3 stops). The 50 mm entrance pupil is physically larger (17.8 mm vs. 11.8 mm), widening the light cone enough to cover more total pixels.</li>
-                    <li><strong>Real-world diffraction limit:</strong> Tighter pixels on the same-resolution APS-C sensor cause Airy discs to spill across multiple pixels sooner (around f/8–f/11 vs. f/13–f/16 on Full Frame), limiting how deep you can stop down cleanly.</li>
-                  </ul>
+                  <p><strong>Why phones need computational blur:</strong> Tiny smartphone sensors paired with short wide-angle lenses naturally produce almost infinite DoF — they simply cannot create strong shallow focus physically. Portrait mode uses depth sensing (dual cameras, dual-pixel disparity, or LiDAR) plus software masking to <em>simulate</em> DoF computationally. Notice the neat parallel: <strong>the eye + brain works the exact same way</strong> — an imperfect biological lens backed by a powerful processor!</p>
+                  <p><strong>Pixel size note:</strong> Blur does not become shallower purely because pixels are smaller; it looks shallower only when a smaller sensor’s image is enlarged more to fill the same final display size. Film obeys the exact same enlargement rule.</p>
                 </div>
               </details>
             </article>
@@ -6188,11 +6260,12 @@
   // }
   const STUDY_TOPICS = {
     all: 'All Topics',
-    core: 'Core DoF & Hyperfocal',
-    sensors: 'Sensors & Crop',
-    diffraction: 'Diffraction & Charts',
-    anamorphic: 'Anamorphic (CML)',
-    rack: 'Rack Focus'
+    story: 'Storytelling & Craft',
+    core: 'Core DoF & Framing',
+    sensors: 'Sensors & Mobile',
+    rack: 'Rack Focus & Editing',
+    diffraction: 'Exposure & Macro',
+    anamorphic: 'Anamorphic & Format'
   };
 
   const STUDY_DIFFICULTIES = {
@@ -6205,139 +6278,135 @@
   const STUDY_QUESTIONS = [
     // ---- FOUNDATION (4) ----
     {
-      id: 'core-front-rear-close',
+      id: 'art-limitations',
+      topic: 'story',
+      difficulty: 'foundation',
+      title: 'Technical Artifacts as Film Language',
+      prompt: 'Shallow DoF began as an unwanted physical side-effect of lenses — and artists later turned it into visual language. Think of two other technical limitations or imperfections in photography/cinematography that became creative tools (e.g., high-ISO noise, motion blur, lens flare, film grain). How do filmmakers use them to convey mood or meaning?',
+      hint: 'Ask yourself: when does a “flaw” stop distracting the audience and start signaling memory, urgency, dreaminess, or documentary grit?',
+      modelAnswer: 'High-ISO noise or coarse film grain signals raw immediacy, documentary authenticity, or night-time grit. Motion blur can evoke speed, panic, or an altered state of mind. Lens flare suggests blinding realism, heat, or nostalgia. Like shallow DoF, each began as a hardware constraint before artists adopted it as expressive grammar.',
+      faqSection: 'ref-tool-faq'
+    },
+    {
+      id: 'shallow-ws-deep-cu',
       topic: 'core',
       difficulty: 'foundation',
-      type: 'mcq',
-      title: 'Front vs. Rear DoF Up Close',
-      prompt: 'Load the close-up setup (FF, 50 mm, f/2.8, focus 1.2 m). Look at the Front / Rear DoF split readout. Roughly how is the sharp zone divided at close range?',
-      preset: { sensorId: 'ff', focalMm: 50, ap: 2.8, focusM: 1.2, heroM: 1.2, fgM: 0.85, bgM: 14, anamorphic: false },
-      hint: 'Check the “Front / Rear” percentage readout directly below the 4 parameter sliders — the ⅓-in-front / ⅔-behind rule only holds at medium distances.',
-      options: [
-        'Nearly 50% in front / 50% behind',
-        '10% in front / 90% behind',
-        '80% in front / 20% behind',
-        '0% in front / 100% behind'
-      ],
-      correctIndex: 0,
-      modelAnswer: 'At close focus distances (well below the hyperfocal distance H), Depth of Field splits almost evenly — roughly 48–50% in front of the focus plane and 50–52% behind it. As you focus closer to H, the rear share expands rapidly until it reaches ∞.',
+      title: 'Breaking the Stereotype: Shallow WS & Deep CU',
+      prompt: 'We habitually pair Wide Shots (WS) with deep DoF and Close-Ups (CU) with shallow DoF. Using the visualiser or your own reasoning, how could you intentionally shoot (a) a shallow-DoF Wide Shot, and (b) a large-DoF Close-Up?',
+      preset: { sensorId: 'ff', focalMm: 24, ap: 1.4, focusM: 1.1, heroM: 1.1, fgM: 0.65, bgM: 18, anamorphic: false },
+      hint: 'Remember the four levers together: aperture (N), distance (u), focal length (f), and sensor size (c) — not just f-stop alone.',
+      modelAnswer: '(a) Shallow WS: use a very fast aperture (e.g., f/1.4), a larger sensor (Full Frame or larger), place the foreground subject relatively close, and keep the background far away — or use the Brenizer/panorama method in stills. (b) Deep CU: stop down (f/8–f/16 with sufficient light), use a smaller sensor, or step slightly back with a longer framing crop rather than pushing right up to the minimum focus distance.',
       faqSection: 'ref-limits'
     },
     {
-      id: 'core-aperture-blur',
+      id: 'phone-portrait-mode',
+      topic: 'sensors',
+      difficulty: 'foundation',
+      title: 'Why Smartphones Need “Portrait” Mode',
+      prompt: 'Why is it inherently hard to create a shallow-DoF image physically on a smartphone? How does computational “Portrait” mode solve this — and how does that mirror the way your own eye and brain work together?',
+      hint: 'Look at two physical constraints on a phone: tiny sensor size and short focal length needed for wide selfie/standard framing.',
+      modelAnswer: 'Smartphones combine tiny sensors with very short focal lengths (needed for compact bodies and wide angles), producing naturally deep — almost infinite — DoF. Portrait mode uses depth sensing (dual cameras, dual-pixel disparity, or LiDAR) plus software masking to simulate optical blur computationally. It mirrors the exact same partnership as the human eye + brain: a physically limited lens supported by a powerful processing unit.',
+      faqSection: 'ref-fov'
+    },
+    {
+      id: 'move-closer-experiment',
       topic: 'core',
       difficulty: 'foundation',
-      type: 'live',
-      title: 'Dial In Shallow Portrait DoF',
-      prompt: 'Starting from FF 50 mm focused at 2.0 m, adjust ONLY the aperture (f-stop) until the Total Depth of Field becomes 0.25 m or less, then click Check Live Setup.',
-      preset: { sensorId: 'ff', focalMm: 50, ap: 5.6, focusM: 2.0, heroM: 2.0, fgM: 1.2, bgM: 16, anamorphic: false },
-      hint: 'Lower f-numbers (f/2.0, f/1.4) mean a wider physical entrance pupil, which shrinks Total DoF dramatically.',
-      checkLiveFn: (opt) => {
-        const ok = opt.dofM <= 0.25 && opt.sensor.id === 'ff' && Math.abs(opt.f - 50) < 1;
-        if (ok) return { ok: true, msg: `Spot on! ${opt.sensor.short} ${opt.f} mm at f/${opt.N} gives ${opt.dofM.toFixed(2)} m Total DoF.` };
-        if (opt.sensor.id !== 'ff' || Math.abs(opt.f - 50) >= 1) return { ok: false, msg: `Keep FF and 50 mm selected (currently ${opt.sensor.short} ${opt.f} mm).` };
-        return { ok: false, msg: `Current Total DoF is ${fmtDist(opt.dofM)}. Open the aperture wider (lower f-number) until it is ≤ 0.25 m.` };
-      },
-      modelAnswer: 'On Full Frame with a 50 mm lens focused at 2.0 m, f/2.8 gives ~0.27 m DoF, while opening to f/2.0 (~0.19 m) or f/1.4 (~0.13 m) brings Total DoF cleanly below 0.25 m.',
+      title: 'Hands-On Distance Experiment',
+      prompt: 'Try this with your own camera or phone (or test it in the visualiser): keep the aperture fixed at f/4 or f/5.6, start 4 m from your subject, then move to 2 m, and finally 1 m. Describe how much the DoF and background blur change without touching the f-stop.',
+      preset: { sensorId: 'ff', focalMm: 35, ap: 4.0, focusM: 2.0, heroM: 2.0, fgM: 1.0, bgM: 14, anamorphic: false },
+      hint: 'Because subject distance (u) is squared in the DoF equation, halving your distance shrinks DoF far more than opening the aperture by one stop.',
+      modelAnswer: 'Even with a “slow” f/4 or f/5.6 lens, stepping closer transforms the frame: cutting distance from 4 m to 2 m reduces total DoF to roughly one-quarter (¼×); moving to 1 m cuts it to roughly one-sixteenth (¹⁄₁₆×) of the 4 m shot — costing zero stops of light.',
       faqSection: 'ref-pupil'
-    },
-    {
-      id: 'core-hyperfocal-near',
-      topic: 'core',
-      difficulty: 'foundation',
-      type: 'numeric',
-      title: 'The Hyperfocal Half-Distance Rule',
-      prompt: 'Load FF 24 mm at f/8. Click the “H” focus button (Hyperfocal) so the horizon stays sharp. What is the resulting Near Limit in metres?',
-      preset: { sensorId: 'ff', focalMm: 24, ap: 8.0, focusM: 10.0, heroM: 3.0, fgM: 1.2, bgM: 22, anamorphic: false },
-      hint: 'Once focused at H, everything from roughly H ÷ 2 to infinity (∞) looks acceptably sharp. Check the “Near Limit” readout below the sliders.',
-      unit: 'm',
-      tolerance: 0.15,
-      expectedFn: () => computeOptics({ ...state, sensorId: 'ff', focalMm: 24, apIdx: nearestApertureIdx(8.0), focusM: computeOptics({ ...state, sensorId: 'ff', focalMm: 24, apIdx: nearestApertureIdx(8.0) }).H_m }).nearM,
-      liveValueFn: (opt) => +opt.nearM.toFixed(2),
-      modelAnswer: 'For Full Frame 24 mm at f/8 (CoC ≈ 28.8 µm), H ≈ 2.52 m. Focusing at H puts the Near Limit at H ÷ 2 ≈ 1.26 m — giving sharp coverage from 1.26 m all the way to ∞.',
-      faqSection: 'ref-hyperfocal'
-    },
-    {
-      id: 'rack-storytelling',
-      topic: 'rack',
-      difficulty: 'foundation',
-      type: 'reflection',
-      title: 'Rack Focus vs. Cutting',
-      prompt: 'Load the Rack Focus setup, then open Scene Distances & Rack Focus and press the ⇄ Pull button to shift focus smoothly between FG (1.2 m) and Subject (3.6 m). Describe one dramatic moment where pulling focus works better than cutting to a new shot.',
-      preset: { sensorId: 's35', focalMm: 75, ap: 2.0, focusM: 1.2, heroM: 3.6, fgM: 1.2, bgM: 18, subjectType: 'female', fgType: 'clapper', anamorphic: false },
-      hint: 'Think about keeping both characters/objects connected in the same continuous space and timing a reveal.',
-      modelAnswer: 'A rack focus preserves continuous time and spatial tension in a single shot — e.g., holding focus on a prop in the foreground while a character enters blurred behind it, then revealing the character’s reaction without breaking rhythm via a cut.',
-      faqSection: 'ref-tool-faq'
     },
 
     // ---- INTERMEDIATE (4) ----
     {
-      id: 'sensor-crop-match',
-      topic: 'sensors',
+      id: 'why-ws-deep-easy',
+      topic: 'core',
       difficulty: 'intermediate',
-      type: 'live',
-      title: 'Matching Horizontal Framing Across Sensors',
-      prompt: 'With Full Frame 50 mm f/2.8 on A-Cam and Super 35 (4-Perf) on B-Cam in Compare Mode, adjust B-Cam’s Focal Length until the horizontal Field of View (hFOV) matches A-Cam within ±2.5°.',
-      preset: { sensorId: 's35', focalMm: 50, ap: 2.8, focusM: 2.5, heroM: 2.5, fgM: 1.2, bgM: 16, pinA: { sensorId: 'ff', focalMm: 50, apIdx: APERTURES.indexOf(2.8), focusM: 2.5 }, anamorphic: false },
-      hint: 'Super 35 is narrower than Full Frame (crop ≈ 1.44×). You need a wider (shorter) focal length — roughly 50 ÷ 1.44 — to capture the same horizontal angle.',
-      checkLiveFn: (opt) => {
-        const refOpt = computeOptics({ ...state, sensorId: 'ff', focalMm: 50, apIdx: nearestApertureIdx(2.8) });
-        const diff = Math.abs(opt.hFOV - refOpt.hFOV);
-        const ok = opt.sensor.id === 's35' && diff <= 2.5;
-        if (ok) return { ok: true, msg: `Great match! S35 ${opt.f} mm gives ${opt.hFOV.toFixed(1)}° H vs. FF 50 mm (${refOpt.hFOV.toFixed(1)}° H). Notice DoF is now deeper (${fmtDist(opt.dofM)})!` };
-        if (opt.sensor.id !== 's35') return { ok: false, msg: `Switch Sensor Size to Super 35 (currently ${opt.sensor.short}).` };
-        return { ok: false, msg: `S35 ${opt.f} mm gives ${opt.hFOV.toFixed(1)}° H; aim close to ${refOpt.hFOV.toFixed(1)}° H (±2.5°).` };
-      },
-      modelAnswer: 'Full Frame 50 mm gives ~39.6° horizontal FOV. On Super 35 (24.89 mm wide, crop ≈ 1.45×), a ~35 mm lens produces ~39.1° H — and at the same f/2.8 stop, yields noticeably deeper DoF because of the shorter focal length.',
-      faqSection: 'ref-fov'
+      title: 'Why Is a Deep WS Easy — and a Shallow WS Hard?',
+      prompt: 'Using the DoF equation’s relationship between focal length (f) and subject distance (u), explain in plain language why it is inherently easier to get large DoF in a Wide Shot than a Close-Up — and inherently harder to get shallow DoF in a Wide Shot.',
+      preset: { sensorId: 'ff', focalMm: 24, ap: 2.8, focusM: 3.5, heroM: 3.5, fgM: 1.2, bgM: 18, anamorphic: false },
+      hint: 'Compare both numbers together: in a Wide Shot, f is small AND u is usually large (remember: u is squared on top, f is squared on the bottom).',
+      modelAnswer: 'In a Wide Shot, focal length (f) is short (making f² small) and subjects are typically further away (making u² large) — both push total DoF dramatically deeper. Making a WS shallow fights physics on both fronts: you need an unusually fast lens, a very large sensor, and/or a subject placed very close to the glass. Conversely, in a Close-Up, u is tiny and f is often longer, making shallow DoF effortless and deep DoF demanding.',
+      faqSection: 'ref-limits'
     },
     {
-      id: 'diffraction-trigger',
+      id: 'deep-focus-craft',
+      topic: 'story',
+      difficulty: 'intermediate',
+      title: 'Why Deep Focus Tests Craft',
+      prompt: 'A large-DoF image (often a Wide Shot) is frequently seen as a stronger test of a director’s and cinematographer’s mastery than a shallow Medium Shot or Close-Up. Why? List the visual tools you must control instead of relying on blur.',
+      preset: { sensorId: 'ff', focalMm: 24, ap: 11, focusM: 2.6, heroM: 2.6, fgM: 1.2, bgM: 16, anamorphic: false },
+      hint: 'When everything is equally sharp, nothing shouts “look here” automatically — what else guides the human eye across a frame?',
+      modelAnswer: 'Shallow DoF is the “easy” spotlight: blur automatically suppresses everything except the sharp subject. In deep focus, the eye is free to wander, so the director and cinematographer must choreograph attention intentionally using light & contrast, colour accents, movement, framing/leading lines, and actor blocking across depth planes.',
+      faqSection: 'ref-tool-faq'
+    },
+    {
+      id: 'rack-vs-deep-staging',
+      topic: 'rack',
+      difficulty: 'intermediate',
+      title: 'Rack Focus vs. Deep Staging in Depth',
+      prompt: 'Imagine two characters (or a character and an important prop) at different distances from the camera. Outline two practical ways to play the same dramatic beat: (a) using a rack focus, and (b) holding deep focus without pulling focus. How does each feel different to the audience?',
+      preset: { sensorId: 's35', focalMm: 75, ap: 2.0, focusM: 1.2, heroM: 3.6, fgM: 1.2, bgM: 18, subjectType: 'female', fgType: 'clapper', anamorphic: false },
+      hint: 'Press ⇄ Pull in Scene Distances & Rack Focus to feel the timing of a focus shift, then imagine opening up focus depth and letting the actors move or light shift.',
+      modelAnswer: '(a) Rack focus forcefully redirects attention at an exact beat — acting like an in-camera cut that controls suspense and timing (ideal for reveals or reactions). (b) Deep focus preserves both elements simultaneously, letting the viewer feel the connection or irony between them and choose when to look across — guided by a glance, a step into light, or a line delivery.',
+      faqSection: 'ref-tool-faq'
+    },
+    {
+      id: 'macro-apertures-tradeoffs',
       topic: 'diffraction',
       difficulty: 'intermediate',
-      type: 'live',
-      title: 'Spot the Diffraction Limit',
-      prompt: 'On Micro Four Thirds (25 mm) with the Siemens Star & Line-Pair targets visible, stop down until the yellow/red Diffraction limit banner activates (Airy disc diameter exceeds CoC).',
-      preset: { sensorId: 'mft', focalMm: 25, ap: 4.0, focusM: 2.8, heroM: 2.8, fgM: 1.2, bgM: 14, subjectType: 'chart', bgType: 'linepair', hfPattern: 'lines', anamorphic: false },
-      hint: 'Smaller sensors have smaller CoC limits (~14.4 µm on MFT). Stop down toward f/11–f/22 and watch the Airy disc (µm) readout inside the Aperture card.',
-      checkLiveFn: (opt) => {
-        if (opt.diffractionLimited) return { ok: true, msg: `Triggered at f/${opt.N}! Airy disc (${(opt.airyMm * 1000).toFixed(1)} µm) exceeds CoC (${(opt.c * 1000).toFixed(1)} µm). Watch fine line pairs soften.` };
-        return { ok: false, msg: `Not diffraction-limited yet: Airy ${(opt.airyMm * 1000).toFixed(1)} µm vs. CoC ${(opt.c * 1000).toFixed(1)} µm. Stop down further!` };
-      },
-      modelAnswer: 'Diffraction diameter is d ≈ 2.44 × λ × N (≈ 1.34 × N µm for green light). On MFT (CoC ≈ 14.4 µm), diffraction crosses the CoC limit above f/11 (at f/11 d ≈ 14.8 µm; at f/22 d ≈ 29.5 µm), softening fine repeating patterns even inside DoF.',
+      title: 'Macro Photography: f/11–f/32 & Its Side-Effects',
+      prompt: 'Why do macro photographers routinely stop down to f/11–f/32 and beyond? What interconnected practical side-effects does that trigger (exposure/lighting, heat, ISO/noise, and optical sharpness)?',
+      preset: { sensorId: 'mft', focalMm: 25, ap: 16, focusM: 0.75, heroM: 0.75, fgM: 0.5, bgM: 10, subjectType: 'chart', bgType: 'linepair', anamorphic: false },
+      hint: 'Check what happens to the Airy disc (µm) vs. CoC readout when you stop down past f/11 on a smaller sensor, and think about how much light you lose every 2 stops.',
+      modelAnswer: 'At macro proximity, subject distance (u²) is tiny, creating razor-thin DoF — stopping down is essential just to keep key subject details acceptably sharp. Side-effects cascade: (1) massive light loss requiring intense lighting (generating heat on delicate subjects) or flash; (2) higher ISO (benefiting from dual-native ISO cameras to manage noise); and (3) diffraction softening, where the Airy disc grows larger than CoC/pixel pitch and blurs fine textures even inside DoF.',
       faqSection: 'ref-diffraction'
     },
-    {
-      id: 'anamorphic-fov-mcq',
-      topic: 'anamorphic',
-      difficulty: 'intermediate',
-      type: 'mcq',
-      title: 'Anamorphic Equivalent Framing',
-      prompt: 'You switch from a spherical lens to a 50 mm 2.0× Anamorphic lens on the same sensor. Which statement accurately describes its horizontal Field of View and vertical Depth of Field?',
-      preset: { sensorId: 's35', focalMm: 50, ap: 2.0, focusM: 3.0, heroM: 3.0, fgM: 1.3, bgM: 18, anamorphic: true, squeeze: 2.0 },
-      hint: 'Toggle Anamorphic on/off and check the Focal Length readout: “H equiv. = f ÷ S” while vertical DoF stays at f.',
-      options: [
-        'Horizontal width ≈ 25 mm spherical; vertical DoF matches 50 mm spherical',
-        'Horizontal width ≈ 100 mm spherical; vertical DoF matches 25 mm spherical',
-        'Horizontal width ≈ 50 mm spherical; vertical DoF doubles',
-        'Horizontal width ≈ 25 mm spherical; vertical DoF matches 25 mm spherical'
-      ],
-      correctIndex: 0,
-      modelAnswer: 'A 2.0× anamorphic element squeezes twice the horizontal angle onto the gate (50 ÷ 2.0 = 25 mm horizontal equivalent), while vertical magnification — and therefore vertical DoF — stays identical to a 50 mm spherical lens.',
-      faqSection: 'ref-cml-anamorphic'
-    },
 
-    // ---- ADVANCED (1 — ready to expand!) ----
+    // ---- ADVANCED (4) ----
     {
-      id: 'anamorphic-mumps-vfx',
+      id: 'blurred-attention-tension',
+      topic: 'story',
+      difficulty: 'advanced',
+      title: 'Drawing Attention to the Out-of-Focus Frame',
+      prompt: 'Usually we look at whatever is sharp. Can you think of a film scene (for example, Son of Saul) where a director/cinematographer shoots shallow DoF yet deliberately makes your attention crave the blurred part of the image? How would you design a shot like that to create tension?',
+      preset: { sensorId: 'ff', focalMm: 85, ap: 1.4, focusM: 1.5, heroM: 1.5, fgM: 0.85, bgM: 10, bgType: 'figure', anamorphic: false },
+      hint: 'Think about sound, motion, colour, or human silhouettes happening just outside the focus plane while staying locked on a sharp foreground face.',
+      modelAnswer: 'By holding shallow focus tightly on a character’s face while staging crucial action, movement, bright colour, or off-plane sound behind them (as in Son of Saul), the filmmaker forces the audience to strain past the sharp subject to decipher what is happening in the blur — generating unease, moral claustrophobia, and psychological tension without graphically showing everything.',
+      faqSection: 'ref-tool-faq'
+    },
+    {
+      id: 'editing-reading-time',
+      topic: 'rack',
+      difficulty: 'advanced',
+      title: 'Editing Rhythm: Deep WS vs. Shallow CU',
+      prompt: 'Because the eye can wander across more legible details in a large-DoF Wide Shot, how does DoF influence editing pace and shot duration? Compare how long you need to hold a deep-focus WS versus a shallow-focus CU for the audience to “read” the image.',
+      hint: 'Think about how quickly the brain processes a single sharp face versus scanning foreground, midground, and background relationships.',
+      modelAnswer: 'A shallow-focus CU pre-filters information for the brain, so viewers grasp its meaning rapidly — allowing tighter cutting. A deep-focus WS packs multiple active planes into one frame, so the viewer needs more saccades and time to scan and decipher relationships. Cutting away too quickly from a deep WS leaves the image feeling rushed or unread; holding it longer turns the shot into an active discovery.',
+      faqSection: 'ref-tool-faq'
+    },
+    {
+      id: 'coc-viewing-distance',
+      topic: 'sensors',
+      difficulty: 'advanced',
+      title: 'Display Size, Viewing Distance & CoC',
+      prompt: 'Explain why “acceptable sharpness” (CoC) is not fixed inside the camera alone. How does the exact same shot behave differently on a smartphone screen held at arm’s length versus a cinema screen — and what does that mean for judging focus on set?',
+      hint: 'Think about magnification and the angle the blur circle covers on your retina when you enlarge the image or sit closer to it.',
+      modelAnswer: 'The sensor captures light identically regardless of playback. DoF only becomes real when the image is enlarged and viewed from a specific distance: a tiny blur circle that looks razor-sharp on a phone or small on-camera monitor can magnify into visibly soft focus on a giant cinema screen viewed from the front rows. That is why focus pullers use large calibrated monitors and peaking/magnification rather than trusting small thumbnails.',
+      faqSection: 'ref-coc'
+    },
+    {
+      id: 'anamorphic-feel',
       topic: 'anamorphic',
       difficulty: 'advanced',
-      type: 'reflection',
-      title: 'CML Debate: Why Anamorphic “Feels” Shallower & VFX Blur',
-      prompt: 'Switch Anamorphic 2.0× on with the Night Sky & Stars backdrop (∞) and inspect out-of-focus star shapes. Explain (a) why cinematographers experience shallower DoF with anamorphic lenses even though vertical DoF equals spherical f, and (b) what “ellipses of confusion” require during VFX compositing.',
-      preset: { sensorId: 's35', focalMm: 50, ap: 2.0, focusM: 2.8, heroM: 2.8, fgM: 1.2, bgM: 18, lighting: 'golden', infBg: 'stars', anamorphic: true, squeeze: 2.0 },
-      hint: 'Compare what focal length gives the horizontal width of a 25 mm spherical lens, and notice the 2:1 vertical stretch on out-of-focus pinpoint lights.',
-      modelAnswer: '(a) Because 2× anamorphic captures double the horizontal width, DPs step up to longer focal lengths (e.g., 50 mm instead of 25 mm, or 180 mm instead of 100 mm for close-ups) to fill the frame — that longer focal length is what narrows DoF. (b) Out-of-focus highlights stretch vertically into 2:1 “ellipses of confusion” on screen (4× on the squeezed negative). CG/VFX elements look noticeably fake if composited with ordinary circular defocus.',
+      title: 'Why Anamorphic “Feels” Shallower & VFX Blur',
+      prompt: 'Toggle Anamorphic 2.0× on with the Night Sky & Stars backdrop (∞) and inspect out-of-focus highlights. Explain (a) why cinematographers experience shallower DoF on anamorphic lenses even though vertical DoF equals spherical f, and (b) why VFX must match “ellipses of confusion.”',
+      preset: { sensorId: 's35', focalMm: 50, ap: 2.0, focusM: 2.8, heroM: 2.8, fgM: 1.2, bgM: 18, infBg: 'stars', anamorphic: true, squeeze: 2.0 },
+      hint: 'Compare what spherical focal length matches the horizontal width of a 50 mm 2× anamorphic lens, and look at the stretched oval shape of out-of-focus stars.',
+      modelAnswer: '(a) A 2× anamorphic lens squeezes double the horizontal width onto the sensor, so DPs step up to longer focal lengths (e.g., 50 mm instead of 25 mm) for the same horizontal framing — that longer focal length is what narrows DoF. (b) Out-of-focus highlights stretch vertically into 2:1 oval “ellipses of confusion” on screen; adding circular CG defocus breaks realism immediately.',
       faqSection: 'ref-cml-anamorphic'
     }
   ];
@@ -6595,36 +6664,22 @@
       const renderPrintCard = (q) => {
         qCounter += 1;
         const r = studyState.responses[q.id] || {};
-        let ansHtml = '';
-        if (q.type === 'mcq') {
-          ansHtml = `<ul class="pq-opts">${q.options.map((o, oi) => {
-            const chosen = String(r.value) === String(oi);
-            const mark = chosen ? '☑' : '☐';
-            const corrNote = (studyState.includeAnswersPdf && oi === q.correctIndex) ? ' <strong>(Correct)</strong>' : '';
-            return `<li>${mark} ${escHtml(o)}${corrNote}</li>`;
-          }).join('')}</ul>`;
-        } else if (q.type === 'numeric') {
-          ansHtml = `<p class="pq-resp"><strong>Your answer:</strong> ${r.value !== '' && r.value !== undefined ? `${escHtml(r.value)} ${escHtml(q.unit || '')}` : '_____________________ ' + escHtml(q.unit || '')}</p>`;
-        } else {
-          ansHtml = r.value && String(r.value).trim()
-            ? `<div class="pq-text-ans"><strong>Your notes / answer:</strong><p>${escHtml(r.value).replace(/\n/g, '<br>')}</p></div>`
-            : `<div class="pq-lines"><strong>Your notes / answer:</strong><div class="pq-line"></div><div class="pq-line"></div><div class="pq-line"></div></div>`;
-        }
-        const statusHtml = r.checkedMsg ? `<p class="pq-status"><strong>Self-check:</strong> ${escHtml(r.checkedMsg)}</p>` : '';
+        const ansHtml = r.value && String(r.value).trim()
+          ? `<div class="pq-text-ans"><strong>Your notes / answer:</strong><p>${escHtml(r.value).replace(/\n/g, '<br>')}</p></div>`
+          : `<div class="pq-lines"><strong>Your notes / answer:</strong><div class="pq-line"></div><div class="pq-line"></div><div class="pq-line"></div></div>`;
         const snapHtml = r.setupNote ? `<p class="pq-meta"><strong>Recorded camera setup:</strong> ${escHtml(r.setupNote)}</p>` : '';
         const modelHtml = studyState.includeAnswersPdf
-          ? `<div class="pq-model"><strong>Worked answer:</strong> ${escHtml(q.modelAnswer)}</div>`
+          ? `<div class="pq-model"><strong>Hint:</strong> ${escHtml(q.hint)}<br/><strong>Potential answer:</strong> ${escHtml(q.modelAnswer)}</div>`
           : '';
         return `
           <article class="pq-card">
             <div class="pq-head">
-              <strong>Q${qCounter}. ${escHtml(q.title)}</strong>
+              <strong>P${qCounter}. ${escHtml(q.title)}</strong>
               <span class="pq-badge">${escHtml(STUDY_DIFFICULTIES[q.difficulty] || q.difficulty)} · ${escHtml(STUDY_TOPICS[q.topic] || q.topic)}</span>
             </div>
             <p class="pq-prompt">${escHtml(q.prompt)}</p>
             ${ansHtml}
             ${snapHtml}
-            ${statusHtml}
             ${modelHtml}
           </article>`;
       };
@@ -6641,16 +6696,16 @@
         <div class="pq-doc">
           <header class="pq-doc-header">
             <div>
-              <h1>Depth of Field Studio — Practice Worksheet</h1>
-              <p class="pq-sub">BA (Hons) Film Production · Self-Guided Optical DoF &amp; Cinematography Practice</p>
+              <h1>Depth of Field Studio — Self-Guided Practice Workbook</h1>
+              <p class="pq-sub">BA (Hons) Film Production · Creative &amp; Technical Problem-Solving Notes</p>
             </div>
             <div class="pq-doc-meta">
               <div><strong>Student:</strong> ${studyState.studentName.trim() ? escHtml(studyState.studentName.trim()) : '_______________________'}</div>
               <div><strong>Date:</strong> ${escHtml(dateStr)}</div>
-              <div><strong>Set:</strong> ${studyState.randomId ? 'Random Question' : `${questions.length} Qs · ${escHtml(STUDY_DIFFICULTIES[studyState.difficulty])}`}</div>
+              <div><strong>Set:</strong> ${studyState.randomId ? 'Random Prompt' : `${questions.length} prompts · ${escHtml(STUDY_DIFFICULTIES[studyState.difficulty])}`}</div>
             </div>
           </header>
-          ${bodyHtml || '<p>No questions match the active filters.</p>'}
+          ${bodyHtml || '<p>No prompts match the active filters.</p>'}
           <footer class="pq-doc-footer">
             © 2027 György László · Depth of Field Studio · Content licensed under CC BY-NC-SA 4.0 (no paid reuse; share alike).
           </footer>
@@ -6666,70 +6721,37 @@
     };
 
     const renderQuestionCard = (q, displayNum) => {
-      const typeLabelMap = { mcq: 'Multiple Choice', numeric: 'Numeric', live: 'Live Sim Check', reflection: 'Reflection' };
       const r = ensureResp(q.id);
-      let inputHtml = '';
-      if (q.type === 'mcq') {
-        inputHtml = `<div class="space-y-1.5 pt-1">${q.options.map((o, oi) => `
-          <label class="flex items-start gap-2 rounded-md border border-[var(--border)] px-2.5 py-1.5 cursor-pointer text-xs surface-card">
-            <input type="radio" name="sq-${escHtml(q.id)}" value="${oi}" ${String(r.value) === String(oi) ? 'checked' : ''} data-sq-mcq="${escHtml(q.id)}" class="mt-0.5 accent-[#2563eb]" />
-            <span>${escHtml(o)}</span>
-          </label>`).join('')}</div>`;
-      } else if (q.type === 'numeric') {
-        inputHtml = `
-          <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
-            <input type="number" step="any" value="${escHtml(r.value)}" data-sq-num="${escHtml(q.id)}" placeholder="Enter value" class="rounded-md px-2.5 py-1 text-xs w-32 font-mono tabular-nums" aria-label="Numeric answer for ${escHtml(q.title)}" />
-            <span class="font-mono font-semibold">${escHtml(q.unit || '')}</span>
-            ${q.liveValueFn ? `<button type="button" data-sq-uselive="${escHtml(q.id)}" class="px-2 py-1 rounded border text-xs btn-idle">Use live reading</button>` : ''}
-          </div>`;
-      } else if (q.type === 'live') {
-        inputHtml = `
-          <div class="pt-1 space-y-1.5">
-            ${r.setupNote ? `<div class="text-xs font-mono text-[var(--muted-foreground)]">Last checked: ${escHtml(r.setupNote)}</div>` : ''}
-            <textarea rows="2" data-sq-text="${escHtml(q.id)}" placeholder="Optional notes about what you observed in the viewfinder…" class="w-full rounded-md px-2.5 py-1.5 text-xs">${escHtml(r.value)}</textarea>
-          </div>`;
-      } else {
-        inputHtml = `<textarea rows="3" data-sq-text="${escHtml(q.id)}" placeholder="Write your answer / observations here (included in the printable PDF)…" class="w-full rounded-md px-2.5 py-1.5 text-xs mt-1">${escHtml(r.value)}</textarea>`;
-      }
-
-      const feedbackHtml = r.checkedMsg
-        ? `<div class="rounded-md px-2.5 py-1.5 text-xs font-medium border ${r.checkedOk ? 'border-emerald-500' : 'border-amber-500'}" style="color:${r.checkedOk ? 'var(--t-good)' : 'var(--t-warn)'}; background:var(--t-sub);">${escHtml(r.checkedMsg)}</div>`
-        : '';
+      const hasNotes = !!(r.value && String(r.value).trim());
+      const doneMark = hasNotes ? `<span class="text-xs font-bold" style="color:var(--t-good);" title="Notes recorded">✓</span>` : '';
       const hintHtml = r.showHint
-        ? `<div class="rounded-md px-2.5 py-1.5 text-xs surface-sub border border-[var(--border)]"><strong>Hint:</strong> ${escHtml(q.hint)}</div>`
-        : '';
-      const answerHtml = r.showAnswer
-        ? `<div class="rounded-md px-2.5 py-2 text-xs surface-sub border border-[var(--border)] space-y-1.5">
-            <div><strong>Worked Answer:</strong> ${escHtml(q.modelAnswer)}</div>
-            ${q.faqSection ? `<button type="button" data-sq-faq="${escHtml(q.faqSection)}" class="px-2 py-0.5 rounded border text-xs btn-idle">Open in Reference ↗</button>` : ''}
+        ? `<div class="rounded-md px-3 py-2 text-xs surface-card border border-[var(--border)] space-y-1.5">
+            <div><strong>Hint:</strong> ${escHtml(q.hint)}</div>
+            <div class="pt-1 border-t border-[var(--border)]"><strong>Potential answer:</strong> ${escHtml(q.modelAnswer)}</div>
+            ${q.faqSection ? `<button type="button" data-sq-faq="${escHtml(q.faqSection)}" class="px-2 py-0.5 rounded border text-xs btn-idle">Open in References ↗</button>` : ''}
           </div>`
         : '';
 
-      const doneMark = r.checkedOk === true ? `<span class="text-xs font-bold" style="color:var(--t-good);" title="Checked correct">✓</span>` : '';
       return `
-        <article class="study-q-card rounded-lg border border-[var(--border)] surface-sub p-3 space-y-2">
+        <article id="pq-card-${escHtml(q.id)}" class="study-q-card rounded-lg border border-[var(--border)] surface-sub p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <span class="px-2 py-0.5 rounded font-mono font-bold btn-active">Q${displayNum}</span>
+              <span class="px-2 py-0.5 rounded font-mono font-bold btn-active">P${displayNum}</span>
               <strong class="text-sm font-semibold">${escHtml(q.title)}</strong>
               ${doneMark}
             </div>
             <div class="flex flex-wrap items-center gap-1 text-xs">
               <span class="px-2 py-0.5 rounded-full border border-[var(--border)] surface-card">${escHtml(STUDY_TOPICS[q.topic])}</span>
-              <span class="px-2 py-0.5 rounded-full border border-[var(--border)] surface-card font-mono">${escHtml(typeLabelMap[q.type])}</span>
             </div>
           </div>
           <p class="text-xs sm:text-sm leading-relaxed">${escHtml(q.prompt)}</p>
-          ${inputHtml}
-          <div class="flex flex-wrap items-center gap-1.5 pt-1">
-            ${q.preset ? `<button type="button" data-sq-load="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Load Setup</button>` : ''}
-            ${q.type !== 'reflection' ? `<button type="button" data-sq-check="${escHtml(q.id)}" class="px-2.5 py-1 rounded text-xs btn-primary-action font-semibold">${q.type === 'live' ? 'Check Live Setup' : 'Check Answer'}</button>` : ''}
-            <button type="button" data-sq-hint="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle">${r.showHint ? 'Hide Hint' : 'Show Hint'}</button>
-            <button type="button" data-sq-ans="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle">${r.showAnswer ? 'Hide Answer' : 'Reveal Worked Answer'}</button>
+          <textarea rows="3" data-sq-text="${escHtml(q.id)}" placeholder="Write your thoughts, observations, or scene notes here (saved automatically &amp; included in Print / Save PDF)…" class="w-full rounded-md px-2.5 py-1.5 text-xs">${escHtml(r.value)}</textarea>
+          ${r.setupNote ? `<div class="text-[11px] font-mono text-[var(--muted-foreground)]">Recorded setup: ${escHtml(r.setupNote)}</div>` : ''}
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            ${q.preset ? `<button type="button" data-sq-load="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">Show in Window ↓</button>` : ''}
+            <button type="button" data-sq-hint="${escHtml(q.id)}" class="px-2.5 py-1 rounded border text-xs btn-idle font-semibold">${r.showHint ? 'Hide Hint &amp; Answer' : 'Show Hint &amp; Potential Answer'}</button>
           </div>
-          ${feedbackHtml}
           ${hintHtml}
-          ${answerHtml}
         </article>`;
     };
 
@@ -6783,7 +6805,7 @@
       document.getElementById('studyTopicSelect').value = studyState.topic;
       const randomBtn = document.getElementById('studyRandomBtn');
       const showAllBtn = document.getElementById('studyShowAllBtn');
-      randomBtn.textContent = studyState.randomId ? 'Next Random ↻' : '🎲 Random Question';
+      randomBtn.textContent = studyState.randomId ? 'Next Random ↻' : '🎲 Random Prompt';
       showAllBtn.classList.toggle('hidden', !studyState.randomId);
 
       const list = document.getElementById('studyQuestionsList');
@@ -6797,7 +6819,7 @@
         const q = visible[0];
         list.innerHTML = `
           <div class="flex items-center justify-between text-xs px-1 text-[var(--muted-foreground)]">
-            <span>Random self-test question · <strong>${escHtml(STUDY_DIFFICULTIES[q.difficulty])}</strong></span>
+            <span>Random problem prompt · <strong>${escHtml(STUDY_DIFFICULTIES[q.difficulty])}</strong></span>
           </div>
           ${renderQuestionCard(q, 1)}`;
       } else {
@@ -6806,12 +6828,12 @@
         list.innerHTML = tiers.map(tier => {
           const tierQs = visible.filter(q => q.difficulty === tier);
           if (!tierQs.length) return '';
-          const doneCount = tierQs.filter(q => (studyState.responses[q.id] || {}).checkedOk === true).length;
+          const notedCount = tierQs.filter(q => !!((studyState.responses[q.id] || {}).value || '').trim()).length;
           return `
             <div class="space-y-2">
               <div class="sg-diff-head flex items-center justify-between pb-1 pt-1">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">${escHtml(STUDY_DIFFICULTIES[tier])}</h3>
-                <span class="text-xs font-mono text-[var(--muted-foreground)]">${doneCount}/${tierQs.length} checked</span>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">${notedCount}/${tierQs.length} noted</span>
               </div>
               <div class="space-y-2.5">
                 ${tierQs.map(q => { qNum += 1; return renderQuestionCard(q, qNum); }).join('')}
@@ -6823,35 +6845,12 @@
       // Wire dynamic card interactions
       list.querySelectorAll('[data-sq-load]').forEach(b => b.addEventListener('click', () => {
         const q = STUDY_QUESTIONS.find(x => x.id === b.dataset.sqLoad);
-        if (q) applyStudyPreset(q.preset, `“${q.title}”`);
-      }));
-      list.querySelectorAll('[data-sq-check]').forEach(b => b.addEventListener('click', () => {
-        const q = STUDY_QUESTIONS.find(x => x.id === b.dataset.sqCheck);
-        if (q) checkQuestion(q);
+        if (q && q.preset) previewInWindow(q.preset, `“${q.title}”`, 'practice', `pq-card-${q.id}`);
       }));
       list.querySelectorAll('[data-sq-hint]').forEach(b => b.addEventListener('click', () => {
         const r = ensureResp(b.dataset.sqHint); r.showHint = !r.showHint; persistStudy(); renderStudyPanel();
       }));
-      list.querySelectorAll('[data-sq-ans]').forEach(b => b.addEventListener('click', () => {
-        const r = ensureResp(b.dataset.sqAns); r.showAnswer = !r.showAnswer; persistStudy(); renderStudyPanel();
-      }));
       list.querySelectorAll('[data-sq-faq]').forEach(b => b.addEventListener('click', () => openStudyHub('reference', b.dataset.sqFaq)));
-      list.querySelectorAll('[data-sq-uselive]').forEach(b => b.addEventListener('click', () => {
-        const q = STUDY_QUESTIONS.find(x => x.id === b.dataset.sqUselive);
-        if (q && q.liveValueFn) {
-          const r = ensureResp(q.id);
-          r.value = String(q.liveValueFn(computeOptics()));
-          recordSetupNote(r);
-          persistStudy();
-          renderStudyPanel();
-        }
-      }));
-      list.querySelectorAll('[data-sq-mcq]').forEach(inp => inp.addEventListener('change', (e) => {
-        const r = ensureResp(e.target.dataset.sqMcq); r.value = e.target.value; r.checkedMsg = ''; persistStudy();
-      }));
-      list.querySelectorAll('[data-sq-num]').forEach(inp => inp.addEventListener('input', (e) => {
-        const r = ensureResp(e.target.dataset.sqNum); r.value = e.target.value; r.checkedMsg = ''; persistStudy();
-      }));
       list.querySelectorAll('[data-sq-text]').forEach(inp => inp.addEventListener('input', (e) => {
         const r = ensureResp(e.target.dataset.sqText); r.value = e.target.value; recordSetupNote(r); persistStudy();
       }));
@@ -6874,8 +6873,82 @@
       if (anchorId) {
         if (studyState.tab === 'reference') scrollInside('studyRefScroll', anchorId);
         else if (studyState.tab === 'guide') scrollInside('studyGuideScroll', anchorId);
+        else if (studyState.tab === 'practice') {
+          requestAnimationFrame(() => {
+            const card = document.getElementById(anchorId);
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        }
       }
     };
+
+    // Shared Option A preview helper (Guide & Practice → scroll to Image Window + border pulse + Back pill)
+    let lastReturnTab = 'guide';
+    let lastReturnAnchorId = null;
+    const backToGuideBtn = document.getElementById('backToGuideBtn');
+    const simContainerEl = document.getElementById('simContainer');
+    const previewInWindow = (preset, label, returnTab, anchorId) => {
+      lastReturnTab = returnTab;
+      lastReturnAnchorId = anchorId || null;
+      applyStudyPreset(preset, label);
+      if (backToGuideBtn) {
+        backToGuideBtn.textContent = returnTab === 'practice' ? '↑ Back to Practice' : '↑ Back to Guide';
+        backToGuideBtn.classList.remove('hidden');
+      }
+      if (simContainerEl) {
+        simContainerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        simContainerEl.classList.remove('preview-pulse');
+        void simContainerEl.offsetWidth;
+        simContainerEl.classList.add('preview-pulse');
+        setTimeout(() => simContainerEl.classList.remove('preview-pulse'), 1250);
+      }
+      showToast(`Showing in Window: ${label}`);
+    };
+
+    // Interactive SVG focus diagrams in Guide Section 1 (Lens → Sensor & Eye → Retina)
+    const wireFocusDiagram = (sliderId, topRayId, botRayId, topExtId, botExtId, focusPtId, blurBarId, stateId, lensX, topY, botY, planeX, midY, eyeLensId) => {
+      const slider = document.getElementById(sliderId);
+      if (!slider) return;
+      const update = () => {
+        const shift = parseFloat(slider.value); // -45 (in front) .. 0 (sharp) .. +45 (behind)
+        const fx = planeX + shift;
+        const t = (planeX - lensX) / Math.max(20, fx - lensX);
+        const yTopAtPlane = midY + (topY - midY) * (1 - t);
+        const yBotAtPlane = midY + (botY - midY) * (1 - t);
+        const rTop = document.getElementById(topRayId);
+        const rBot = document.getElementById(botRayId);
+        const fPt = document.getElementById(focusPtId);
+        const bBar = document.getElementById(blurBarId);
+        const lbl = document.getElementById(stateId);
+        if (rTop) { rTop.setAttribute('x2', fx); rTop.setAttribute('y2', midY); }
+        if (rBot) { rBot.setAttribute('x2', fx); rBot.setAttribute('y2', midY); }
+        if (topExtId && botExtId) {
+          const ex = 262;
+          const tE = (ex - fx) / Math.max(20, fx - lensX);
+          const eTop = document.getElementById(topExtId);
+          const eBot = document.getElementById(botExtId);
+          if (eTop) { eTop.setAttribute('x1', fx); eTop.setAttribute('y1', midY); eTop.setAttribute('x2', ex); eTop.setAttribute('y2', midY + (midY - topY) * tE); eTop.setAttribute('opacity', shift < 0 ? '0.45' : '0'); }
+          if (eBot) { eBot.setAttribute('x1', fx); eBot.setAttribute('y1', midY); eBot.setAttribute('x2', ex); eBot.setAttribute('y2', midY + (midY - botY) * tE); eBot.setAttribute('opacity', shift < 0 ? '0.45' : '0'); }
+        }
+        if (fPt) fPt.setAttribute('cx', fx);
+        if (eyeLensId) {
+          const el = document.getElementById(eyeLensId);
+          if (el) el.setAttribute('rx', (7 - shift * 0.045).toFixed(2));
+        }
+        const blurHalf = Math.abs(yTopAtPlane - midY);
+        const sharp = Math.abs(shift) <= 3;
+        if (bBar) {
+          bBar.setAttribute('y1', sharp ? midY : (midY - blurHalf));
+          bBar.setAttribute('y2', sharp ? midY : (midY + blurHalf));
+          bBar.setAttribute('opacity', sharp ? '0' : '0.9');
+        }
+        if (lbl) lbl.textContent = sharp ? 'Sharp point' : (shift < 0 ? 'Blur circle (front)' : 'Blur circle (behind)');
+      };
+      slider.addEventListener('input', update);
+      update();
+    };
+    wireFocusDiagram('lensDiagSlider', 'lensRayTop', 'lensRayBot', 'lensRayTopExt', 'lensRayBotExt', 'lensFocusPt', 'lensBlurBar', 'lensDiagState', 108, 22, 74, 220, 48, null);
+    wireFocusDiagram('eyeDiagSlider', 'eyeRayTop', 'eyeRayBot', null, null, 'eyeFocusPt', 'eyeBlurBar', 'eyeDiagState', 112, 28, 68, 224, 48, 'eyeLensShape');
 
     // Populate topic dropdown dynamically from STUDY_TOPICS
     document.getElementById('studyTopicSelect').innerHTML = Object.entries(STUDY_TOPICS).map(([k, lbl]) => `<option value="${k}">${escHtml(lbl)}</option>`).join('');
@@ -6891,32 +6964,21 @@
     document.getElementById('refGoGuideCocBtn').addEventListener('click', () => openStudyTab('guide', 'sg-sec-6'));
     document.querySelectorAll('[data-sg-jump]').forEach(btn => btn.addEventListener('click', () => scrollInside('studyGuideScroll', btn.dataset.sgJump)));
     document.querySelectorAll('[data-ref-jump]').forEach(btn => btn.addEventListener('click', () => scrollInside('studyRefScroll', btn.dataset.refJump)));
-    let lastGuideAnchorId = null;
-    const backToGuideBtn = document.getElementById('backToGuideBtn');
-    const simContainerEl = document.getElementById('simContainer');
     document.querySelectorAll('[data-sg-demo]').forEach(btn => btn.addEventListener('click', () => {
       const demo = STUDY_GUIDE_DEMOS[btn.dataset.sgDemo];
       if (!demo) return;
       const sec = btn.closest('article[id]');
-      lastGuideAnchorId = sec ? sec.id : null;
-      applyStudyPreset(demo.preset, demo.label);
-      if (backToGuideBtn) backToGuideBtn.classList.remove('hidden');
-      if (simContainerEl) {
-        simContainerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        simContainerEl.classList.remove('preview-pulse');
-        void simContainerEl.offsetWidth;
-        simContainerEl.classList.add('preview-pulse');
-        setTimeout(() => simContainerEl.classList.remove('preview-pulse'), 1250);
-      }
-      showToast(`Showing in Window: ${demo.label}`);
+      previewInWindow(demo.preset, demo.label, 'guide', sec ? sec.id : null);
     }));
     if (backToGuideBtn) {
       backToGuideBtn.addEventListener('click', () => {
         backToGuideBtn.classList.add('hidden');
         if (state.uiMode !== 'study') document.getElementById('modeStudyBtn').click();
-        openStudyTab('guide', lastGuideAnchorId);
-        const panel = document.getElementById('studyPanel');
-        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        openStudyTab(lastReturnTab, lastReturnAnchorId);
+        if (lastReturnTab === 'guide') {
+          const panel = document.getElementById('studyPanel');
+          if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
     }
     ['modeBaseBtn', 'modeAdvBtn'].forEach(id => {
